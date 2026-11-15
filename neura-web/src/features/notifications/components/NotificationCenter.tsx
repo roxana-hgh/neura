@@ -93,10 +93,10 @@ function NotificationCenter() {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="relative size-8" aria-label={`Notifications${count ? `, ${count} items` : ""}`}>
-          {urgent ? <BellRing className="size-4" /> : <Bell className="size-4" />}
+          {urgent ? <BellRing className="size-4.5 sm:size-5" /> : <Bell className="size-4.5 sm:size-5" />}
           {count > 0 && (
             <span className={cn(
-              "absolute top-0.5 right-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-0.5 text-[9px] font-semibold leading-none ring-2 ring-background",
+              "absolute top-0.75 right-0.75 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-0.5 text-[9px] font-semibold leading-none ring-2 ring-background",
               urgent ? "bg-rose-500 text-white" : "bg-primary text-primary-foreground",
             )}>
               {count > 9 ? "9+" : count}
