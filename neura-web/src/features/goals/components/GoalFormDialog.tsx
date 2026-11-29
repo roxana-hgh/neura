@@ -3,14 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format, isValid, parse } from "date-fns";
-import { Bell, CalendarIcon, Check, ChevronDown } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Bell, CalendarIcon, Check } from "lucide-react";
+import ResponsiveModal, { ModalActions, ModalBody } from "@/components/shared/ResponsiveModal";
+import MoreOptions from "@/components/shared/MoreOptions";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { useWeekStartsOn } from "@/hooks/useWeekStartsOn";
 import { useCreateGoal, useUpdateGoal } from "@/features/goals/hooks/useGoals";
@@ -126,11 +126,15 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
   const startDateValue = parseDayKey(startDate);
   const endDateValue = parseDayKey(endDate);
 
-  const toggleMore = () => {
-    const next = !showMore;
+  const setMore = (next: boolean) => {
     setShowMore(next);
     try { localStorage.setItem(MORE_KEY, next ? "1" : "0"); } catch { /* storage unavailable */ }
   };
+
+  // an error inside the folded part must be visible, or Save looks broken
+  useEffect(() => {
+    if (errors.targetValue || errors.startValue) setShowMore(true);
+  }, [errors.targetValue, errors.startValue]);
 
   const applyPeriod = (p: GoalPeriod, nextOffset = offset) => {
     setValue("period", p);
@@ -197,19 +201,31 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
     isSub && m.value === "milestone" ? { ...m, label: "Checkbox", description: "Done or not done" } : m,
   );
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-          <DialogHeader>
-            <DialogTitle>
-              {isEdit ? (isSub ? "Edit sub-goal" : "Edit goal") : parent ? "New sub-goal" : "New goal"}
-            </DialogTitle>
-            <DialogDescription>
-              {parent ? `A smaller step toward “${parent.title}”.` : isEdit ? "Changes are kept in the goal's history." : "Only the name is required — everything else can wait."}
-            </DialogDescription>
-          </DialogHeader>
+  const extras = [
+    !isEdit && !parent && presets.length > 0 && `${presets.length} reminder${presets.length === 1 ? "" : "s"}`,
+    metric !== "manual" && (metricOptions.find((m) => m.value === metric)?.label ?? ""),
+  ].filter(Boolean) as string[];
 
+  return (
+    <ResponsiveModal
+      open={open}
+      onOpenChange={onOpenChange}
+      preventOutsideClose
+      mobileHeight="tall"
+      title={
+        <span className="text-lg font-semibold leading-none">
+          {isEdit ? (isSub ? "Edit sub-goal" : "Edit goal") : parent ? "New sub-goal" : "New goal"}
+        </span>
+      }
+      description="Goal details"
+      headerExtra={
+        <p className="text-sm text-muted-foreground">
+          {parent ? `A smaller step toward “${parent.title}”.` : isEdit ? "Changes are kept in the goal's history." : "Only the name is required — everything else can wait."}
+        </p>
+      }
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
+        <ModalBody className="space-y-5">
           <div className="space-y-2">
             <Input
               placeholder={parent ? "e.g. Run 10 km without stopping" : "What do you want to achieve?"}
@@ -314,6 +330,7 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
             </div>
           )}
 
+          <MoreOptions open={showMore} onOpenChange={setMore} summary={extras}>
           {!isEdit && !parent && (
             <div className="space-y-2">
               <Label className="flex items-center gap-1.5"><Bell className="size-3.5" /> Reminders</Label>
@@ -329,18 +346,6 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
             </div>
           )}
 
-          <div>
-            <button
-              type="button"
-              onClick={toggleMore}
-              className="inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
-            >
-              <ChevronDown className={cn("size-4 transition-transform", showMore && "rotate-180")} />
-              More options
-            </button>
-
-            {showMore && (
-              <div className="mt-4 space-y-5">
                 <div className="space-y-2">
                   <Label htmlFor="goal-success">Success looks like</Label>
                   <Input id="goal-success" placeholder="How will you know you made it?" {...register("successCriteria")} />
@@ -424,19 +429,15 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
                   <Label htmlFor="goal-description">Notes</Label>
                   <Textarea id="goal-description" rows={3} placeholder="Why it matters, how you'll approach it…" {...register("description")} />
                 </div>
-              </div>
-            )}
-          </div>
+          </MoreOptions>
+        </ModalBody>
 
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={isPending}>
-              {isPending && <Spinner />}
-              {isPending ? "Saving…" : isEdit ? "Save changes" : parent ? "Add sub-goal" : "Create goal"}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+        <ModalActions
+          submitLabel={isEdit ? "Save changes" : parent ? "Add sub-goal" : "Create goal"}
+          busy={isPending}
+          onCancel={() => onOpenChange(false)}
+        />
+      </form>
+    </ResponsiveModal>
   );
 }

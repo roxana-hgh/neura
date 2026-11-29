@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { addMonths, addWeeks, format, max, parseISO } from "date-fns";
 import { Bell, Repeat } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import ResponsiveModal, { ModalActions, ModalBody } from "@/components/shared/ResponsiveModal";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
 import { formatWhen } from "@/features/reminders/lib/reminderTime";
 import {
   useDeleteGoal, useExtendGoal, useGoalLinkedReminders, useSetGoalStatus,
@@ -74,18 +72,18 @@ export function CloseGoalDialog({ goal, open, onOpenChange, status }: BaseProps 
     });
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{completing ? "Complete" : "Cancel"} “{goal.title}”?</DialogTitle>
-          <DialogDescription>
-            {completing
-              ? goal.progress < 100 ? `Progress is at ${goal.progress}% — you decide when it's done.` : "You reached your target. Nice work!"
-              : "The goal stays in your history. You can reopen it any time."}
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-4">
+    <ResponsiveModal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={<span className="text-lg font-semibold leading-snug">{completing ? "Complete" : "Cancel"} “{goal.title}”?</span>}
+      description="Goal action"
+      headerExtra={<p className="text-sm text-muted-foreground">
+          {completing
+            ? goal.progress < 100 ? `Progress is at ${goal.progress}% — you decide when it's done.` : "You reached your target. Nice work!"
+            : "The goal stays in your history. You can reopen it any time."}
+        </p>}
+    >
+      <ModalBody className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="close-note">{completing ? "How did it go?" : "Why?"} <span className="font-normal text-muted-foreground">(optional)</span></Label>
             <Input id="close-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder={completing ? "A short reflection" : "e.g. priorities changed"} />
@@ -120,17 +118,17 @@ export function CloseGoalDialog({ goal, open, onOpenChange, status }: BaseProps 
               <p className="mt-2 text-[11px] text-muted-foreground">Reopening the goal turns them back on.</p>
             </div>
           )}
-        </div>
-
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>Not now</Button>
-          <Button onClick={confirm} disabled={setStatus.isPending} variant={completing ? "default" : "outline"}>
-            {setStatus.isPending && <Spinner />}
-            {completing ? "Mark complete" : "Cancel goal"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </ModalBody>
+      <ModalActions
+        submitLabel={completing ? "Mark complete" : "Cancel goal"}
+        cancelLabel="Not now"
+        cancelOnMobile
+        onCancel={() => onOpenChange(false)}
+        onSubmit={confirm}
+        busy={setStatus.isPending}
+        tone={completing ? "default" : "outline"}
+      />
+    </ResponsiveModal>
   );
 }
 
@@ -168,13 +166,14 @@ export function ExtendGoalDialog({ goal, open, onOpenChange }: BaseProps) {
     });
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>Change the deadline</DialogTitle>
-          <DialogDescription>Currently ends {format(parseISO(goal.endDate), "MMM d, yyyy")}.</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-4">
+    <ResponsiveModal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={<span className="text-lg font-semibold leading-none">Change the deadline</span>}
+      description="Change the goal's end date"
+      headerExtra={<p className="text-sm text-muted-foreground">Currently ends {format(parseISO(goal.endDate), "MMM d, yyyy")}.</p>}
+    >
+      <ModalBody className="space-y-4">
           <div className="flex flex-wrap gap-1.5">
             {options.map((o) => (
               <button
@@ -201,13 +200,16 @@ export function ExtendGoalDialog({ goal, open, onOpenChange }: BaseProps) {
           <p className="text-[11px] text-muted-foreground">
             The deadline reminder and reminders that run until the goal ends move to the new date.
           </p>
-        </div>
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={confirm} disabled={!valid || extend.isPending}>{extend.isPending && <Spinner />} Save</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </ModalBody>
+      <ModalActions
+        submitLabel="Save"
+        cancelOnMobile
+        onCancel={() => onOpenChange(false)}
+        onSubmit={confirm}
+        busy={extend.isPending}
+        disabled={!valid}
+      />
+    </ResponsiveModal>
   );
 }
 
@@ -228,16 +230,19 @@ export function DeleteGoalDialog({ goal, open, onOpenChange, onDeleted }: BasePr
     });
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Delete “{goal.title}”?</DialogTitle>
-          <DialogDescription>
-            {goal.parentId ? "The sub-goal and its history" : "The goal, its sub-goals and its history"} will be removed.
-            Linked tasks and notes are kept. This can't be undone{goal.parentId ? "" : " — archiving keeps it out of the way instead"}.
-          </DialogDescription>
-        </DialogHeader>
-
+    <ResponsiveModal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={<span className="text-lg font-semibold leading-snug">Delete “{goal.title}”?</span>}
+      description="Delete this goal"
+      headerExtra={
+        <p className="text-sm text-muted-foreground">
+          {goal.parentId ? "The sub-goal and its history" : "The goal, its sub-goals and its history"} will be removed.
+          Linked tasks and notes are kept. This can't be undone{goal.parentId ? "" : " — archiving keeps it out of the way instead"}.
+        </p>
+      }
+    >
+      <ModalBody className="space-y-4">
         {manual.length > 0 && (
           <div className="space-y-2 rounded-lg border border-border p-3 text-sm">
             <p className="font-medium">{manual.length} reminder{manual.length === 1 ? "" : "s"} you added to this goal</p>
@@ -253,13 +258,15 @@ export function DeleteGoalDialog({ goal, open, onOpenChange, onDeleted }: BasePr
           </div>
         )}
 
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={confirm} disabled={remove.isPending} className="bg-red-500 text-white hover:bg-red-600">
-            {remove.isPending && <Spinner />} Delete
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </ModalBody>
+      <ModalActions
+        submitLabel="Delete"
+        cancelOnMobile
+        onCancel={() => onOpenChange(false)}
+        onSubmit={confirm}
+        busy={remove.isPending}
+        tone="danger"
+      />
+    </ResponsiveModal>
   );
 }

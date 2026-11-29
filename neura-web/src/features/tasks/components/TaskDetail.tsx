@@ -1,11 +1,5 @@
 import { useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import ResponsiveModal, { ModalBody, ModalFooter } from "@/components/shared/ResponsiveModal";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -40,11 +34,13 @@ import {
   useToggleSubTask,
   useToggleTask,
   useUpdateSubtask,
+  useUpdateTask,
 } from "@/features/tasks/hooks/useTasks";
 import { atTime, dueDay, isPastDue } from "@/features/tasks/utils/dueDate";
 import { cn } from "@/lib/utils";
 import { formatDueTime } from "@/lib/time";
-import EditTask from "@/features/tasks/components/EditTask";
+import TaskForm from "@/features/tasks/components/TaskForm";
+import { toast } from "@/lib/toast";
 import { ReminderFormDialog } from "@/features/reminders/components/ReminderFormDialog";
 import LinkedNotesSection from "@/features/notes/components/links/LinkedNotesSection";
 import AlertDialog from "@/components/shared/AlertDialog";
@@ -62,6 +58,7 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
   const controlled = openProp !== undefined;
   const open = controlled ? openProp : openState;
   const setOpen = (next: boolean) => (controlled ? onOpenChange?.(next) : setOpenState(next));
+  const [editing, setEditing] = useState(false);
   const [alertOpen, setAlertOpen] = useState(false);
   const [remindOpen, setRemindOpen] = useState(false);
   const [addingSubtask, setAddingSubtask] = useState(false);
@@ -87,6 +84,7 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
   const [isAddingSubtaskPending, setIsAddingSubtaskPending] = useState(false);
   const lists = useTasksStore((s) => s.lists);
   const { mutate: deleteTask } = useDeleteTask();
+  const { mutate: updateTask, isPending: isUpdating } = useUpdateTask();
 
   const parentList = task.list_id
     ? lists.find((l) => l.id === task.list_id)
@@ -176,30 +174,38 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
 
   return (
     <>
-      <Dialog open={open} onOpenChange={setOpen}>
-        {!controlled && <DialogTrigger asChild>
-          {trigger ?? (
-            <button
-              type="button"
-              aria-label="View task details"
-              className={cn(
-                "text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 transition-all duration-200 hover:scale-110",
-                isOutdated && "opacity-60 text-muted-foreground",
-              )}
-            >
-              <ExternalLink size={18} strokeWidth={1.5} />
-            </button>
-          )}
-        </DialogTrigger>}
-
-        <DialogContent className=" overflow-hidden border-neutral-200/60 dark:border-neutral-700/40 bg-white/98 dark:bg-neutral-900/80 backdrop-blur-xl p-0 shadow-2xl">
-          {/* Subtle ambient effect */}
-          <div className="absolute inset-0 bg-linear-to-br from-neutral-100/50 via-transparent to-neutral-200/40 dark:from-neutral-900/10 dark:via-transparent dark:to-neutral-950/10 pointer-events-none" />
-
-          <div className="relative overflow-y-auto max-h-[85vh] custom-scrollbar">
-            <DialogHeader className="p-4  sm:p-6 pb-3 border-b border-neutral-200 dark:border-neutral-800/50">
-              <DialogTitle className="text-base font-normal tracking-tight">
-                <div className="flex items-center gap-2.5 group">
+      <ResponsiveModal
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (!next) setEditing(false);
+        }}
+        variant="drawer"
+        mobileHeight="tall"
+        preventOutsideClose={editing}
+        description="Task details"
+        trigger={
+          controlled
+            ? undefined
+            : (trigger ?? (
+                <button
+                  type="button"
+                  aria-label="View task details"
+                  className={cn(
+                    "text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 transition-all duration-200 hover:scale-110",
+                    isOutdated && "opacity-60 text-muted-foreground",
+                  )}
+                >
+                  <ExternalLink size={18} strokeWidth={1.5} />
+                </button>
+              ))
+        }
+        title={
+          editing ? (
+            <span className="text-lg font-semibold leading-none">Edit task</span>
+          ) : (
+            <div className="text-base font-normal tracking-tight">
+              <div className="flex items-center gap-2.5 group">
                   {isTaskPending ? (
                     <div className="size-4! aspect-square! rounded-full border-2 border-neutral-400 border-t-transparent animate-spin" />
                   ) : (
@@ -231,11 +237,47 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
                     {task.title}
                   </Label>
                 </div>
-              </DialogTitle>
-              {task.goal && <TaskGoalBadge goal={task.goal} className="mt-1 w-fit text-xs" />}
-            </DialogHeader>
-
-            <div className="px-6 py-4 space-y-4">
+            </div>
+          )
+        }
+        headerExtra={
+          !editing && task.goal ? <TaskGoalBadge goal={task.goal} className="mt-1 w-fit text-xs" /> : undefined
+        }
+      >
+        {editing ? (
+          <TaskForm
+            initialValues={{
+              title: task.title,
+              priority: task.priority,
+              description: task.description,
+              due_date: task.due_date,
+              due_time: task.due_time,
+              list_id: task.list_id,
+              tags: task.tags,
+              repeat: task.repeat,
+              repeat_interval: task.repeat_interval,
+              repeat_weekdays: task.repeat_weekdays,
+              repeat_until: task.repeat_until,
+            }}
+            submitLabel="Save changes"
+            isPending={isUpdating}
+            onCancel={() => setEditing(false)}
+            onSubmit={(values) =>
+              updateTask(
+                { id: task.id, values },
+                {
+                  onSuccess: () => {
+                    toast.success("Task updated successfully!");
+                    setEditing(false);
+                  },
+                  onError: (error) => toast.error(`Error updating task: ${error.message}`),
+                },
+              )
+            }
+          />
+        ) : (
+          <>
+            <ModalBody className="space-y-4 sm:py-4">
               {/* Metadata cards */}
               <div className="grid grid-cols-3 gap-2">
                 {/* Due Date */}
@@ -550,14 +592,14 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
                   )}
                 </div>
               </div>
+            </ModalBody>
 
-              {/* Created date - minimal footer */}
-              <div className="pt-3 border-t border-neutral-100 dark:border-neutral-900/40">
-                <div className="flex items-center justify-between">
-                  <p className="text-[10px] text-neutral-500 dark:text-neutral-500 uppercase tracking-wide">
-                    Created {formatDate(task.created_at)}
-                  </p>
-                  <div
+            <ModalFooter>
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] text-neutral-500 dark:text-neutral-500 uppercase tracking-wide">
+                  Created {formatDate(task.created_at)}
+                </p>
+                <div
                     className="task-action max-sm:flex flex items-center justify-self-end"
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -573,7 +615,16 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
                         <Bell />
                       </Button>
                     )}
-                    <EditTask task={task} />
+                    <Button
+                      size="icon-xs"
+                      aria-label="Edit task"
+                      title="Edit"
+                      className="text-muted-foreground/90"
+                      variant="ghost"
+                      onClick={() => setEditing(true)}
+                    >
+                      <Pencil />
+                    </Button>
                     <Button
                       size="icon-xs"
                       aria-label="remove task"
@@ -584,12 +635,11 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
                       <Trash className="hover:text-red-400" />
                     </Button>
                   </div>
-                </div>
               </div>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+            </ModalFooter>
+          </>
+        )}
+      </ResponsiveModal>
       <ReminderFormDialog
         open={remindOpen}
         onOpenChange={setRemindOpen}

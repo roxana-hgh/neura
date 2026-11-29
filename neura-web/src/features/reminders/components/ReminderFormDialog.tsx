@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { endOfDay, format, parseISO } from "date-fns";
-import { AlignLeft, Repeat, Trash2 } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Repeat, Trash2 } from "lucide-react";
+import ResponsiveModal, { ModalActions, ModalBody } from "@/components/shared/ResponsiveModal";
+import MoreOptions from "@/components/shared/MoreOptions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -87,7 +88,7 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
   const isPending = createReminder.isPending || updateReminder.isPending;
 
   const [link, setLink] = useState<ReminderLink | null>(null);
-  const [showDetails, setShowDetails] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const { register, control, handleSubmit, reset, setValue, formState: { errors } } = useForm<ReminderFormValues>({
@@ -100,13 +101,24 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
     if (!open) return;
     reset(defaultValues(reminder, defaults));
     setLink(reminder ? linkOf(reminder) : defaults?.link ?? null);
-    setShowDetails(reminder ? !!reminder.description : !!defaults?.description);
+    // the folded part opens by itself when it already holds something
+    setMoreOpen(
+      reminder
+        ? !!reminder.description || reminder.repeat !== "none" || !!linkOf(reminder)
+        : !!defaults?.description || !!defaults?.link,
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, reminder]);
 
   const [date, time, repeat, interval, weekdays, hasEnd, endDate] = useWatch({
     control, name: ["date", "time", "repeat", "interval", "weekdays", "hasEnd", "endDate"],
   });
+  const description = useWatch({ control, name: "description" });
+
+  // an error inside the folded part must be visible, or Save looks broken
+  useEffect(() => {
+    if (errors.interval || errors.endDate) setMoreOpen(true);
+  }, [errors.interval, errors.endDate]);
 
   const setRepeat = (value: ReminderRepeat) => {
     setValue("repeat", value);
@@ -162,31 +174,28 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
   };
 
   const summary = describeRepeat({ repeat, interval: interval || 1, weekdays });
+  const extras = [repeat !== "none" && "Repeat", !!link && "Link", !!description && "Details"].filter(Boolean) as string[];
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-md">
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <DialogHeader>
-              <DialogTitle>{isEdit ? "Edit reminder" : "New reminder"}</DialogTitle>
-              <DialogDescription className="sr-only">Title, time, repeat and link of the reminder.</DialogDescription>
-            </DialogHeader>
-
-            <div className="space-y-2">
-              <Input placeholder="Remind me to…" autoFocus={!isEdit} aria-label="Title" {...register("title")} />
-              {errors.title && <p className="text-xs text-destructive">{errors.title.message}</p>}
-              {showDetails ? (
-                <Textarea placeholder="Details (optional)" rows={2} {...register("description")} />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setShowDetails(true)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-                >
-                  <AlignLeft className="size-3.5" /> Add details
-                </button>
-              )}
+      <ResponsiveModal
+        open={open}
+        onOpenChange={onOpenChange}
+        preventOutsideClose
+        title={<span className="text-lg font-semibold leading-none">{isEdit ? "Edit reminder" : "New reminder"}</span>}
+        description="Title, time, repeat and link of the reminder."
+      >
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
+          <ModalBody className="space-y-4">
+            <div>
+              <Input
+                placeholder="Remind me to…"
+                autoFocus={!isEdit}
+                aria-label="Title"
+                className="h-11 text-base md:text-base"
+                {...register("title")}
+              />
+              {errors.title && <p className="mt-1 text-xs text-destructive">{errors.title.message}</p>}
             </div>
 
             <div className="space-y-2">
@@ -231,6 +240,12 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
                 })}
               </div>
             </div>
+
+            <MoreOptions open={moreOpen} onOpenChange={setMoreOpen} summary={extras}>
+              <div className="space-y-2">
+                <Label htmlFor="reminder-details">Details</Label>
+                <Textarea id="reminder-details" placeholder="Optional" rows={2} className="max-h-40" {...register("description")} />
+              </div>
 
             <div className="space-y-2">
               <Label className="flex items-center gap-1.5"><Repeat className="size-3.5" /> Repeat</Label>
@@ -316,20 +331,28 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
               <ReminderLinkPicker value={link} onChange={setLink} locked={lockLink} />
             </div>
 
-            <DialogFooter className="flex-row items-center gap-2 sm:justify-between">
-              {isEdit ? (
-                <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => setConfirmDelete(true)}>
-                  <Trash2 className="size-4" /> Delete
+            </MoreOptions>
+          </ModalBody>
+
+          <ModalActions
+            submitLabel={isEdit ? "Save" : "Create"}
+            busy={isPending}
+            onCancel={() => onOpenChange(false)}
+            leading={
+              isEdit ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="h-8 rounded-full px-3 text-xs text-destructive hover:text-destructive"
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  <Trash2 className="size-3.5" /> Delete
                 </Button>
-              ) : <span />}
-              <div className="flex gap-2">
-                <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-                <Button type="submit" disabled={isPending}>{isPending ? "Saving…" : isEdit ? "Save" : "Create"}</Button>
-              </div>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+              ) : undefined
+            }
+          />
+        </form>
+      </ResponsiveModal>
 
       <AlertDialog
         open={confirmDelete}

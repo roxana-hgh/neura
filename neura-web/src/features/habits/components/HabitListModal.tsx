@@ -1,6 +1,6 @@
 import { Flame, Pencil, Trash2 } from "lucide-react";
 import { format } from "date-fns";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import ResponsiveModal, { ModalBody } from "@/components/shared/ResponsiveModal";
 import { Button } from "@/components/ui/button";
 import { useHabits } from "@/features/habits/hooks/useHabits";
 import { durationLabel, fromDayKey } from "@/features/habits/lib/habitDate";
@@ -43,14 +43,15 @@ export function HabitListModal({ open, onOpenChange, onEdit, onDelete }: HabitLi
   const archived = data?.habits.filter((h) => h.isArchived) ?? [];
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Manage habits</DialogTitle>
-          <DialogDescription>Archived habits ended their duration. Edit one to extend it.</DialogDescription>
-        </DialogHeader>
-
-        <div className="max-h-[60vh] space-y-4 overflow-y-auto py-1">
+    <ResponsiveModal
+      open={open}
+      onOpenChange={onOpenChange}
+      mobileHeight="tall"
+      title={<span className="text-lg font-semibold leading-none">Manage habits</span>}
+      description="Manage your habits"
+      headerExtra={<p className="text-sm text-muted-foreground">Archived habits ended their duration. Edit one to extend it.</p>}
+    >
+      <ModalBody className="space-y-4 sm:py-4">
           {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
           {!isLoading && data?.habits.length === 0 && <p className="text-sm text-muted-foreground">No habits yet.</p>}
 
@@ -67,8 +68,7 @@ export function HabitListModal({ open, onOpenChange, onEdit, onDelete }: HabitLi
                 </section>
               ),
           )}
-        </div>
-      </DialogContent>
-    </Dialog>
+      </ModalBody>
+    </ResponsiveModal>
   );
 }

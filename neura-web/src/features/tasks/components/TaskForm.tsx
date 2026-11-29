@@ -4,25 +4,18 @@ import { parse as parseNaturalDate } from "chrono-node";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@/components/ui/input-group";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, Plus } from "lucide-react";
-import { format } from "date-fns";
+import { CalendarIcon, Folder, Plus } from "lucide-react";
+import { format, isToday, isTomorrow } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 
 import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -31,15 +24,17 @@ import type { TaskFormInput, TaskFormValues } from "@/features/tasks/schemas/tas
 import type { Task } from "@/features/tasks/types/task";
 import { useTasksStore } from "@/features/tasks/stores/tasksStore";
 import { getListColorClass } from "@/features/tasks/utils/colorMapper";
+import { PRIORITY_STYLES } from "@/features/tasks/utils/calendar";
 import { useTaskTags } from "@/features/tasks/hooks/useTaskTags";
 import TagChip from "@/features/tasks/components/tags/TagChip";
 import TagPicker from "@/features/tasks/components/tags/TagPicker";
 import TaskRepeatPicker, { type TaskRepeatValue } from "@/features/tasks/components/TaskRepeatPicker";
 import { dueDay } from "@/features/tasks/utils/dueDate";
 import { formatDueTime } from "@/lib/time";
+import { cn } from "@/lib/utils";
 import TimePicker from "@/components/shared/TimePicker";
-
-
+import { ModalActions, ModalBody } from "@/components/shared/ResponsiveModal";
+import MoreOptions from "@/components/shared/MoreOptions";
 
 interface IProps {
   initialValues?: Partial<Task>;
@@ -49,29 +44,45 @@ interface IProps {
   defaultListId?: string | number | null;
   onSubmit: (task: TaskFormValues) => void;
   submitLabel: string;
+  /** Mutation state from the caller. Without it the button spins after the first submit. */
+  isPending?: boolean;
+  /** Adds a Cancel button next to Save (hidden on phones, where ✕ / swipe-down close) */
+  onCancel?: () => void;
 }
 
 function formatDateValue(value: Date | null | undefined): string {
   return value ? format(value, "yyyy-MM-dd") : "";
 }
 
-/** Right-hand hint above the date field: "Tue, Nov 10 · 2:30 PM" */
-function formatDueHint(date: Date | undefined, time: string | null): string {
-  if (!date) return "";
-  return format(date, "EEE, MMM d") + (time ? ` · ${formatDueTime(time)}` : "");
+/** "Today", "Tomorrow" or "Tue, Nov 10", plus " · 2:30 PM" when a time is set */
+function formatDueChip(date: Date | undefined, time: string | null): string {
+  if (!date) return "Due date";
+  const day = isToday(date) ? "Today" : isTomorrow(date) ? "Tomorrow" : format(date, "EEE, MMM d");
+  return time ? `${day} · ${formatDueTime(time)}` : day;
 }
 
-function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel }: IProps) {
+const chipClass = "h-8 gap-1.5 rounded-full px-3 text-xs font-normal";
+
+function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPending, onCancel }: IProps) {
   const lists = useTasksStore((s) => s.lists);
   const { data: allTags } = useTaskTags();
   // the task's own tags render right away, before GET /tasks/tags answers
   const tagsById = new Map([...(initialValues?.tags ?? []), ...(allTags ?? [])].map((t) => [t.id, t]));
 
-  const [open, setOpen] = useState(false);
+  const [dateOpen, setDateOpen] = useState(false);
   const initialDay = initialValues?.due_date ? dueDay({ due_date: initialValues.due_date }) : null;
   const [dateInput, setDateInput] = useState<string>(formatDateValue(initialDay));
   const [date, setDate] = useState<Date | undefined>(initialDay ?? undefined);
   const [loader, setLoader] = useState(false);
+  const busy = isPending ?? loader;
+
+  // "More options" starts open when it already holds something (editing, or prefilled from a brainstorm)
+  const [moreOpen, setMoreOpen] = useState(
+    () =>
+      !!initialValues?.description ||
+      !!initialValues?.tags?.length ||
+      (!!initialValues?.repeat && initialValues.repeat !== "none"),
+  );
 
   // Resolve the effective default list_id:
   // 1. If editing an existing task, use its own list_id
@@ -111,8 +122,17 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel }: IProp
     setDate(day ?? undefined);
   }, [initialValues?.due_date]);
 
+  // an error inside the folded part must be visible, or Save looks broken
+  useEffect(() => {
+    if (errors.description || errors.repeat_interval) setMoreOpen(true);
+  }, [errors.description, errors.repeat_interval]);
+
   const dueTime = useWatch({ control, name: "due_time" }) ?? null;
   const setDueTime = (time: string | null) => setValue("due_time", time, { shouldDirty: true });
+  const priority = useWatch({ control, name: "priority" }) ?? "medium";
+  const listId = useWatch({ control, name: "list_id" });
+  const tagIds = useWatch({ control, name: "tag_ids" }) ?? [];
+  const description = useWatch({ control, name: "description" });
 
   const [repeat, repeatInterval, repeatWeekdays, repeatUntil] = useWatch({
     control,
@@ -158,256 +178,274 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel }: IProp
     });
   };
 
+  const currentList = listId != null ? lists.find((l) => String(l.id) === String(listId)) : undefined;
+
+  // what the folded part holds, so it isn't a black box
+  const extras = [
+    repeatValue.repeat !== "none" && "Repeat",
+    tagIds.length > 0 && `${tagIds.length} ${tagIds.length === 1 ? "tag" : "tags"}`,
+    !!description && "Description",
+  ].filter(Boolean) as string[];
+
   return (
-    <form onSubmit={handleSubmit(onValidSubmit)}>
-      <div className="grid grid-cols-2 gap-4 mb-3">
-
+    <form
+      onSubmit={handleSubmit(onValidSubmit)}
+      onKeyDown={(e) => {
+        // Ctrl/⌘ + Enter saves from anywhere, including the description
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+          e.preventDefault();
+          void handleSubmit(onValidSubmit)();
+        }
+      }}
+      className="flex min-h-0 flex-1 flex-col"
+    >
+      <ModalBody className="space-y-4">
         {/* ── Title ── */}
-        <div className="col-span-2">
-          <Label className="mb-2">Title</Label>
-          <Input {...register("title")} placeholder="Task title" />
-          {errors.title && (
-            <p className="text-sm text-red-500 mt-1">{errors.title.message}</p>
-          )}
+        <div>
+          <Label htmlFor="task-title" className="sr-only">
+            Title
+          </Label>
+          <Input
+            id="task-title"
+            {...register("title")}
+            autoFocus
+            autoComplete="off"
+            enterKeyHint="done"
+            placeholder="What needs to be done?"
+            className="h-11 text-base md:text-base"
+          />
+          {errors.title && <p className="mt-1 text-sm text-red-500">{errors.title.message}</p>}
         </div>
 
-        {/* ── Due date + time ── */}
-        <div className="col-span-2">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Due Date */}
-            <div className="col-span-1">
-              <div className="flex justify-between items-end mb-2">
-                <Label>Due Date</Label>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {formatDueHint(date, dueTime)}
-                </span>
-              </div>
-              <InputGroup>
-                <InputGroupInput
-                  value={dateInput}
-                  placeholder="Tomorrow 8pm, next week…"
-                  onChange={(e) => {
-                    const nextValue = e.target.value;
-                    setDateInput(nextValue);
+        {/* ── The three fields people actually set: date, priority, list ── */}
+        <div className="flex flex-wrap gap-2">
+          {/* Date + time */}
+          <Popover open={dateOpen} onOpenChange={setDateOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                className={cn(chipClass, date && "border-primary/40 bg-primary/5")}
+                aria-label="Due date"
+              >
+                <CalendarIcon className="size-3.5" />
+                {formatDueChip(date, dueTime)}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto space-y-3 p-3" align="start" sideOffset={8}>
+              <Input
+                value={dateInput}
+                placeholder="Tomorrow 8pm, next week…"
+                aria-label="Type a date"
+                autoComplete="off"
+                onChange={(e) => {
+                  const nextValue = e.target.value;
+                  setDateInput(nextValue);
 
-                    if (!nextValue) {
-                      setDate(undefined);
-                      return;
-                    }
+                  if (!nextValue) {
+                    setDate(undefined);
+                    return;
+                  }
 
-                    // "tomorrow 5pm" also fills the time; "tomorrow" alone leaves it as it was
-                    const [result] = parseNaturalDate(nextValue);
-                    setDate(result?.date() ?? undefined);
-                    if (result?.start.isCertain("hour")) {
-                      setDueTime(format(result.date(), "HH:mm"));
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "ArrowDown") {
-                      e.preventDefault();
-                      setOpen(true);
-                    }
-                  }}
+                  // "tomorrow 5pm" also fills the time; "tomorrow" alone leaves it as it was
+                  const [result] = parseNaturalDate(nextValue);
+                  setDate(result?.date() ?? undefined);
+                  if (result?.start.isCertain("hour")) {
+                    setDueTime(format(result.date(), "HH:mm"));
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    setDateOpen(false);
+                  }
+                }}
+              />
+              <Calendar
+                mode="single"
+                selected={date}
+                captionLayout="dropdown"
+                defaultMonth={date}
+                onSelect={(selected) => {
+                  setDate(selected);
+                  setDateInput(formatDateValue(selected));
+                }}
+                className="p-0"
+              />
+              <div>
+                <Label className="mb-1.5 block text-xs text-muted-foreground">
+                  {date ? "Time (optional)" : "Pick a date first"}
+                </Label>
+                <TimePicker
+                  value={date ? dueTime : null}
+                  onChange={setDueTime}
+                  disabled={!date}
+                  hint="Due by"
+                  placeholder="All day"
+                  aria-label="Deadline time"
                 />
-                <InputGroupAddon align="inline-end">
-                  <Popover open={open} onOpenChange={setOpen}>
-                    <PopoverTrigger asChild>
-                      <InputGroupButton
-                        variant="ghost"
-                        size="icon-xs"
-                        aria-label="Select date"
-                        className="px-1"
-                      >
-                        <CalendarIcon />
-                        <span className="sr-only">Select date</span>
-                      </InputGroupButton>
-                    </PopoverTrigger>
-                    <PopoverContent
-                      className="w-auto overflow-hidden p-0"
-                      align="end"
-                      sideOffset={8}
-                    >
-                      <Calendar
-                        mode="single"
-                        selected={date}
-                        captionLayout="dropdown"
-                        defaultMonth={date}
-                        onSelect={(selected) => {
-                          setDate(selected);
-                          setDateInput(formatDateValue(selected));
-                          setOpen(false);
-                        }}
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </InputGroupAddon>
-              </InputGroup>
-            </div>
-
-            {/* Time (optional) */}
-            <div className="col-span-1">
-              <div className="flex justify-between items-end mb-2">
-                <Label>Time</Label>
-                <span className="text-xs text-muted-foreground">
-                  {date ? "Optional" : "Pick a date first"}
-                </span>
+                {errors.due_time && <p className="mt-1 text-sm text-red-500">{errors.due_time.message}</p>}
               </div>
-              <TimePicker
-                value={date ? dueTime : null}
-                onChange={setDueTime}
-                disabled={!date}
-                hint="Due by"
-                placeholder="All day"
-                aria-label="Deadline time"
-              />
-              {errors.due_time && (
-                <p className="text-sm text-red-500 mt-1">{errors.due_time.message}</p>
-              )}
-            </div>
-          </div>
-        </div>
+              <div className="flex items-center justify-between">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={!date}
+                  onClick={() => {
+                    setDate(undefined);
+                    setDateInput("");
+                    setDueTime(null);
+                  }}
+                >
+                  Clear
+                </Button>
+                <Button type="button" size="sm" onClick={() => setDateOpen(false)}>
+                  Done
+                </Button>
+              </div>
+            </PopoverContent>
+          </Popover>
 
-        {/* ── Priority + List ── */}
-        <div className="col-span-2">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Priority */}
-            <div className="col-span-1">
-              <Label className="mb-2">Priority</Label>
-              <Controller
-                name="priority"
-                control={control}
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select priority" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="high">High</SelectItem>
-                      <SelectItem value="medium">Medium</SelectItem>
-                      <SelectItem value="low">Low</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.priority && (
-                <p className="text-sm text-red-500 mt-1">
-                  {errors.priority.message}
-                </p>
-              )}
-            </div>
-
-            {/* List */}
-            <div className="col-span-1">
-              <Label className="mb-2">List</Label>
-              <Controller
-                name="list_id"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    // Select requires string values — we convert null to the
-                    // sentinel string "none" and convert back on change
-                    value={field.value != null ? String(field.value) : "none"}
-                    onValueChange={(val) =>
-                      field.onChange(val === "none" ? null : val)
-                    }
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="No list" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">
-                        <span className="text-muted-foreground">No list</span>
-                      </SelectItem>
-                      {lists.map((list) => (
-                        <SelectItem key={list.id} value={String(list.id)}>
-                          <span className="flex items-center gap-2">
-                            <span
-                              className={`inline-block w-2 h-2 rounded-full ${getListColorClass(list.color)}`}
-                            />
-                            {list.name}
-                          </span>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.list_id && (
-                <p className="text-sm text-red-500 mt-1">
-                  {errors.list_id.message}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* ── Repeat ── */}
-        <div className="col-span-2">
-          <TaskRepeatPicker
-            value={repeatValue}
-            onChange={setRepeat}
-            dueDate={date}
-            error={errors.repeat_interval?.message}
-          />
-        </div>
-
-        {/* ── Tags ── */}
-        <div className="col-span-2">
-          <Label className="mb-2">Tags</Label>
+          {/* Priority */}
           <Controller
-            name="tag_ids"
+            name="priority"
             control={control}
-            render={({ field }) => {
-              const ids = field.value ?? [];
-              return (
-                <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input px-2 py-1.5 shadow-xs dark:bg-input/30">
-                  {ids.map((id) => {
-                    const tag = tagsById.get(id);
-                    return tag ? (
-                      <TagChip
-                        key={id}
-                        tag={tag}
-                        onRemove={() => field.onChange(ids.filter((x) => x !== id))}
+            render={({ field }) => (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button type="button" variant="outline" className={chipClass} aria-label="Priority">
+                    <span className={cn("size-2 rounded-full", PRIORITY_STYLES[priority].dot)} />
+                    {PRIORITY_STYLES[priority].label}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  <DropdownMenuRadioGroup value={field.value} onValueChange={field.onChange}>
+                    {(["high", "medium", "low"] as const).map((p) => (
+                      <DropdownMenuRadioItem key={p} value={p}>
+                        <span className={cn("me-2 inline-block size-2 rounded-full", PRIORITY_STYLES[p].dot)} />
+                        {PRIORITY_STYLES[p].label}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          />
+
+          {/* List */}
+          <Controller
+            name="list_id"
+            control={control}
+            render={({ field }) => (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className={cn(chipClass, "max-w-48")}
+                    aria-label="List"
+                  >
+                    {currentList ? (
+                      <span className={cn("size-2 shrink-0 rounded-full", getListColorClass(currentList.color))} />
+                    ) : (
+                      <Folder className="size-3.5" />
+                    )}
+                    <span className="truncate">{currentList?.name ?? "No list"}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="max-h-64 overflow-y-auto">
+                  <DropdownMenuRadioGroup
+                    // radio values are strings: null becomes the sentinel "none" and back
+                    value={field.value != null ? String(field.value) : "none"}
+                    onValueChange={(val) => field.onChange(val === "none" ? null : val)}
+                  >
+                    <DropdownMenuRadioItem value="none">
+                      <span className="text-muted-foreground">No list</span>
+                    </DropdownMenuRadioItem>
+                    {lists.map((list) => (
+                      <DropdownMenuRadioItem key={list.id} value={String(list.id)}>
+                        <span className={cn("me-2 inline-block size-2 rounded-full", getListColorClass(list.color))} />
+                        {list.name}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          />
+        </div>
+        {errors.priority && <p className="text-sm text-red-500">{errors.priority.message}</p>}
+        {errors.list_id && <p className="text-sm text-red-500">{errors.list_id.message}</p>}
+
+        {/* ── Everything else is one tap away ── */}
+        <MoreOptions open={moreOpen} onOpenChange={setMoreOpen} summary={extras}>
+            {/* Repeat */}
+            <TaskRepeatPicker
+              value={repeatValue}
+              onChange={setRepeat}
+              dueDate={date}
+              error={errors.repeat_interval?.message}
+            />
+
+            {/* Tags */}
+            <div>
+              <Label className="mb-2">Tags</Label>
+              <Controller
+                name="tag_ids"
+                control={control}
+                render={({ field }) => {
+                  const ids = field.value ?? [];
+                  return (
+                    <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input px-2 py-1.5 shadow-xs dark:bg-input/30">
+                      {ids.map((id) => {
+                        const tag = tagsById.get(id);
+                        return tag ? (
+                          <TagChip
+                            key={id}
+                            tag={tag}
+                            onRemove={() => field.onChange(ids.filter((x) => x !== id))}
+                          />
+                        ) : null;
+                      })}
+                      <TagPicker
+                        selectedIds={ids}
+                        onChange={field.onChange}
+                        trigger={
+                          <button
+                            type="button"
+                            className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          >
+                            <Plus className="size-3" />
+                            {ids.length ? "Add" : "Add tags"}
+                          </button>
+                        }
                       />
-                    ) : null;
-                  })}
-                  <TagPicker
-                    selectedIds={ids}
-                    onChange={field.onChange}
-                    trigger={
-                      <button
-                        type="button"
-                        className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                      >
-                        <Plus className="size-3" />
-                        {ids.length ? "Add" : "Add tags"}
-                      </button>
-                    }
-                  />
-                </div>
-              );
-            }}
-          />
-        </div>
+                    </div>
+                  );
+                }}
+              />
+            </div>
 
-        {/* ── Description ── */}
-        <div className="col-span-2 mb-3">
-          <Label className="mb-2">Description</Label>
-          <Textarea
-            {...register("description")}
-            placeholder="Add a description..."
-          />
-          {errors.description && (
-            <p className="text-sm text-red-500 mt-1">
-              {errors.description.message}
-            </p>
-          )}
-        </div>
-      </div>
+            {/* Description */}
+            <div>
+              <Label htmlFor="task-description" className="mb-2">
+                Description
+              </Label>
+              <Textarea
+                id="task-description"
+                {...register("description")}
+                placeholder="Add a description..."
+                className="max-h-40"
+              />
+              {errors.description && (
+                <p className="mt-1 text-sm text-red-500">{errors.description.message}</p>
+              )}
+            </div>
+        </MoreOptions>
+      </ModalBody>
 
-      <Button type="submit" className="w-full" disabled={loader}>
-        {loader ? <Spinner /> : submitLabel}
-      </Button>
+      <ModalActions submitLabel={submitLabel} busy={busy} onCancel={onCancel} />
     </form>
   );
 }

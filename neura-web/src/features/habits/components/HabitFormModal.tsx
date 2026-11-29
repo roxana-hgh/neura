@@ -1,12 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import { Check } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import ResponsiveModal, { ModalActions, ModalBody } from "@/components/shared/ResponsiveModal";
+import MoreOptions from "@/components/shared/MoreOptions";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import DatePicker from "@/components/shared/DatePicker";
 import { useCreateHabit, useUpdateHabit } from "@/features/habits/hooks/useHabits";
@@ -61,10 +61,19 @@ export function HabitFormModal({ habit, open, onOpenChange }: HabitFormModalProp
     defaultValues: defaultValues(habit),
   });
 
+  const [moreOpen, setMoreOpen] = useState(false);
+
   // refill whenever the dialog opens (new habit or a different one to edit)
   useEffect(() => {
-    if (open) reset(defaultValues(habit));
+    if (!open) return;
+    reset(defaultValues(habit));
+    // the start date is only worth a look when it isn't today
+    setMoreOpen(!!habit && habit.startKey !== toDayKey(new Date()));
   }, [open, habit, reset]);
+
+  useEffect(() => {
+    if (errors.startDate) setMoreOpen(true);
+  }, [errors.startDate]);
 
   const [color, startDate, hasDuration, durationValue, durationUnit] = useWatch({
     control,
@@ -99,34 +108,27 @@ export function HabitFormModal({ habit, open, onOpenChange }: HabitFormModalProp
     else createHabit.mutate(input, { onSuccess });
   };
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-          <DialogHeader>
-            <DialogTitle>{isEdit ? "Edit habit" : "New habit"}</DialogTitle>
-            <DialogDescription>
-              {isEdit ? "Changes apply to the whole history of this habit." : "Small daily actions add up."}
-            </DialogDescription>
-          </DialogHeader>
+  const summary = startDate && startDate !== todayKey ? [`Starts ${format(fromDayKey(startDate), "MMM d")}`] : [];
 
+  return (
+    <ResponsiveModal
+      open={open}
+      onOpenChange={onOpenChange}
+      preventOutsideClose
+      title={<span className="text-lg font-semibold leading-none">{isEdit ? "Edit habit" : "New habit"}</span>}
+      description={isEdit ? "Edit this habit" : "Create a habit"}
+      headerExtra={
+        <p className="text-sm text-muted-foreground">
+          {isEdit ? "Changes apply to the whole history of this habit." : "Small daily actions add up."}
+        </p>
+      }
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
+        <ModalBody className="space-y-5">
           <div className="space-y-2">
             <Label htmlFor="habit-title">Title</Label>
             <Input id="habit-title" placeholder="e.g. Read 10 pages, Workout, Meditate" autoFocus {...register("title")} />
             {errors.title && <p className="text-xs text-destructive">{errors.title.message}</p>}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="habit-start">Start date</Label>
-            <DatePicker
-              id="habit-start"
-              value={startDate}
-              max={todayKey}
-              onChange={(day) => setValue("startDate", day, { shouldValidate: true })}
-              className="w-44"
-            />
-            {errors.startDate && <p className="text-xs text-destructive">{errors.startDate.message}</p>}
-            <p className="text-[11px] text-muted-foreground">Pick an earlier date to fill in past days.</p>
           </div>
 
           <div className="space-y-2">
@@ -221,14 +223,29 @@ export function HabitFormModal({ habit, open, onOpenChange }: HabitFormModalProp
             </div>
           </div>
 
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={isPending}>
-              {isPending ? "Saving…" : isEdit ? "Save changes" : "Create habit"}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          <MoreOptions open={moreOpen} onOpenChange={setMoreOpen} summary={summary}>
+          <div className="space-y-2">
+            <Label htmlFor="habit-start">Start date</Label>
+            <DatePicker
+              id="habit-start"
+              value={startDate}
+              max={todayKey}
+              onChange={(day) => setValue("startDate", day, { shouldValidate: true })}
+              className="w-44"
+            />
+            {errors.startDate && <p className="text-xs text-destructive">{errors.startDate.message}</p>}
+            <p className="text-[11px] text-muted-foreground">Pick an earlier date to fill in past days.</p>
+          </div>
+
+          </MoreOptions>
+        </ModalBody>
+
+        <ModalActions
+          submitLabel={isEdit ? "Save changes" : "Create habit"}
+          busy={isPending}
+          onCancel={() => onOpenChange(false)}
+        />
+      </form>
+    </ResponsiveModal>
   );
 }

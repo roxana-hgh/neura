@@ -1,13 +1,11 @@
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import ResponsiveModal, { ModalActions, ModalBody } from "@/components/shared/ResponsiveModal";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { useUpdateGoalTask } from "@/features/goals/hooks/useGoals";
 import { goalTaskFormSchema, type GoalTaskFormValues } from "@/features/goals/schemas/goal.schema";
@@ -72,14 +70,16 @@ export function GoalTaskDialog({ goalId, task, open, onOpenChange }: {
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Edit task</DialogTitle>
-          <DialogDescription>Changes show everywhere this task appears.</DialogDescription>
-        </DialogHeader>
-
-        <form id="goal-task-form" onSubmit={handleSubmit(submit)} className="space-y-4">
+    <ResponsiveModal
+      open={open}
+      onOpenChange={onOpenChange}
+      preventOutsideClose
+      title={<span className="text-lg font-semibold leading-none">Edit task</span>}
+      description="Changes show everywhere this task appears."
+      headerExtra={<p className="text-sm text-muted-foreground">Changes show everywhere this task appears.</p>}
+    >
+      <form onSubmit={handleSubmit(submit)} className="flex min-h-0 flex-1 flex-col">
+        <ModalBody className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="goal-task-title">Title</Label>
             <Input id="goal-task-title" dir="auto" maxLength={100} {...register("title")} />
@@ -141,15 +141,10 @@ export function GoalTaskDialog({ goalId, task, open, onOpenChange }: {
               </Label>
             )}
           />
-        </form>
+        </ModalBody>
 
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="submit" form="goal-task-form" disabled={update.isPending}>
-            {update.isPending && <Spinner />} Save
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <ModalActions submitLabel="Save" busy={update.isPending} onCancel={() => onOpenChange(false)} />
+      </form>
+    </ResponsiveModal>
   );
 }

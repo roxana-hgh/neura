@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Lightbulb } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import ResponsiveModal from "@/components/shared/ResponsiveModal";
 import TaskForm from "@/features/tasks/components/TaskForm";
 import { useCreateTask } from "@/features/tasks/hooks/useTasks";
 import type { TaskFormValues } from "@/features/tasks/schemas/task.schema";
@@ -60,25 +60,29 @@ export function BrainstormConvertDialogs({ target, onClose, onConverted }: Brain
 
   return (
     <>
-      <Dialog open={target?.kind === "task"} onOpenChange={(open) => !open && onClose()}>
-        <DialogContent onPointerDownOutside={(e) => e.preventDefault()}>
-          <DialogHeader>
-            <DialogTitle>Turn into a task</DialogTitle>
-            <DialogDescription>Give it a clear title and the details you need. It leaves your inbox once saved.</DialogDescription>
-          </DialogHeader>
-          {item && taskFields && (
-            <div className="space-y-4">
+      <ResponsiveModal
+        open={target?.kind === "task"}
+        onOpenChange={(open) => !open && onClose()}
+        title={<span className="text-lg font-semibold leading-none">Turn into a task</span>}
+        description="Give it a clear title and the details you need. It leaves your inbox once saved."
+        preventOutsideClose
+      >
+        {item && taskFields && (
+          <>
+            <div className="shrink-0 px-4 pb-2 sm:px-6">
               <Original content={item.content} />
-              <TaskForm
-                key={item.id}
-                initialValues={{ title: taskFields.title, description: taskFields.description || null }}
-                onSubmit={handleTask}
-                submitLabel="Create task"
-              />
             </div>
-          )}
-        </DialogContent>
-      </Dialog>
+            <TaskForm
+              key={item.id}
+              initialValues={{ title: taskFields.title, description: taskFields.description || null }}
+              onSubmit={handleTask}
+              submitLabel="Create task"
+              isPending={createTask.isPending}
+              onCancel={onClose}
+            />
+          </>
+        )}
+      </ResponsiveModal>
 
       <ReminderFormDialog
         open={target?.kind === "reminder"}

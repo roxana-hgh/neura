@@ -1,14 +1,7 @@
 import { useState } from "react";
 import { Pencil } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import ResponsiveModal from "@/components/shared/ResponsiveModal";
 import TaskForm from "@/features/tasks/components/TaskForm";
 import type { TaskFormValues } from "@/features/tasks/schemas/task.schema";
 import type { Task } from "@/features/tasks/types/task";
@@ -24,7 +17,7 @@ interface IProps {
 function EditTask({ task, trigger }: IProps) {
   const [open, setOpen] = useState(false);
 
-  const { mutate: updateTask } = useUpdateTask();
+  const { mutate: updateTask, isPending } = useUpdateTask();
 
   const submitHandler = (data: TaskFormValues) => {
     updateTask(
@@ -42,9 +35,14 @@ function EditTask({ task, trigger }: IProps) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {trigger ?? (
+    <ResponsiveModal
+      open={open}
+      onOpenChange={setOpen}
+      title={<span className="text-lg font-semibold leading-none">Edit task</span>}
+      description="Update the details of this task"
+      preventOutsideClose
+      trigger={
+        trigger ?? (
           <Button
             type="button"
             size="icon-xs"
@@ -53,32 +51,29 @@ function EditTask({ task, trigger }: IProps) {
           >
             <Pencil className="w-4 h-4 text-muted-foreground" />
           </Button>
-        )}
-      </DialogTrigger>
-
-      <DialogContent className="overflow-y-auto max-h-[85vh] custom-scrollbar" onPointerDownOutside={(e) => e.preventDefault()}>
-        <DialogHeader>
-          <DialogTitle>Edit Task</DialogTitle>
-          <DialogDescription>
-            Update the details of this task.
-          </DialogDescription>
-        </DialogHeader>
-
-        <TaskForm
-          initialValues={{
-            title: task.title,
-            priority: task.priority,
-            description: task.description,
-            due_date: task.due_date,
-            due_time: task.due_time,
-            list_id: task.list_id,
-            tags: task.tags,
-          }}
-          onSubmit={submitHandler}
-          submitLabel="Save Changes"
-        />
-      </DialogContent>
-    </Dialog>
+        )
+      }
+    >
+      <TaskForm
+        initialValues={{
+          title: task.title,
+          priority: task.priority,
+          description: task.description,
+          due_date: task.due_date,
+          due_time: task.due_time,
+          list_id: task.list_id,
+          tags: task.tags,
+          repeat: task.repeat,
+          repeat_interval: task.repeat_interval,
+          repeat_weekdays: task.repeat_weekdays,
+          repeat_until: task.repeat_until,
+        }}
+        onSubmit={submitHandler}
+        submitLabel="Save changes"
+        isPending={isPending}
+        onCancel={() => setOpen(false)}
+      />
+    </ResponsiveModal>
   );
 }
 
