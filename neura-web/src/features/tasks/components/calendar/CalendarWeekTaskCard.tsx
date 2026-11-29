@@ -7,7 +7,7 @@ import { useToggleTask } from "@/features/tasks/hooks/useTasks";
 import { useTasksStore } from "@/features/tasks/stores/tasksStore";
 import { getListColorClass } from "@/features/tasks/utils/colorMapper";
 import { isTaskOverdue, PRIORITY_STYLES } from "@/features/tasks/utils/calendar";
-import { formatDueTime } from "@/features/tasks/utils/dueDate";
+import { formatDueTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 // Full task card for the week view: checkbox, title, priority, subtasks, list

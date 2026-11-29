@@ -527,6 +527,24 @@ body {
   display: none;
 }
 
+/* ── Number input (native spin buttons hidden) ─────────────────── */
+
+/* The browser's spin buttons can't be themed, so hide them; typing and arrow keys still work */
+
+/* Chrome, Edge, Safari */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 @media (max-width: 1023px) {
   input:-webkit-autofill {
     -webkit-text-fill-color: #fff;

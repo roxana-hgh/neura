@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import AlertDialog from "@/components/shared/AlertDialog";
+import DatePicker from "@/components/shared/DatePicker";
+import TimePicker from "@/components/shared/TimePicker";
 import { ReminderLinkPicker } from "@/features/reminders/components/ReminderLinkPicker";
 import { useCreateReminder, useDeleteReminder, useUpdateReminder } from "@/features/reminders/hooks/useReminders";
 import {
@@ -102,8 +104,8 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, reminder]);
 
-  const [date, time, repeat, interval, weekdays, hasEnd] = useWatch({
-    control, name: ["date", "time", "repeat", "interval", "weekdays", "hasEnd"],
+  const [date, time, repeat, interval, weekdays, hasEnd, endDate] = useWatch({
+    control, name: ["date", "time", "repeat", "interval", "weekdays", "hasEnd", "endDate"],
   });
 
   const setRepeat = (value: ReminderRepeat) => {
@@ -189,9 +191,20 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
 
             <div className="space-y-2">
               <Label>When</Label>
-              <div className="flex gap-2">
-                <Input type="date" className="flex-1" {...register("date")} aria-label="Date" />
-                <Input type="time" className="w-28" {...register("time")} aria-label="Time" />
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <DatePicker
+                  aria-label="Date"
+                  value={date}
+                  onChange={(day) => setValue("date", day, { shouldValidate: true })}
+                />
+                <TimePicker
+                  aria-label="Time"
+                  value={time}
+                  onChange={(t) => t && setValue("time", t, { shouldValidate: true })}
+                  required
+                  hint="Remind at"
+                  formatTime={(t) => t}
+                />
               </div>
               {(errors.date || errors.time) && (
                 <p className="text-xs text-destructive">{errors.date?.message ?? errors.time?.message}</p>
@@ -282,7 +295,15 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
                     >
                       On date
                     </button>
-                    {hasEnd && <Input type="date" min={date} className="h-8 w-40" {...register("endDate")} />}
+                    {hasEnd && (
+                      <DatePicker
+                        aria-label="End date"
+                        value={endDate}
+                        min={date}
+                        onChange={(day) => setValue("endDate", day, { shouldValidate: true })}
+                        className="h-8 w-40"
+                      />
+                    )}
                   </div>
                   {errors.endDate && <p className="text-xs text-destructive">{errors.endDate.message}</p>}
                   {summary && <p className="text-[11px] text-muted-foreground">{summary} at {time}</p>}

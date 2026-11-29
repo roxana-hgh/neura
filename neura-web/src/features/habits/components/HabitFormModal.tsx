@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import DatePicker from "@/components/shared/DatePicker";
 import { useCreateHabit, useUpdateHabit } from "@/features/habits/hooks/useHabits";
 import { HABIT_COLORS, habitFormSchema, type HabitFormValues } from "@/features/habits/schemas/habit.schema";
 import {
@@ -117,7 +118,13 @@ export function HabitFormModal({ habit, open, onOpenChange }: HabitFormModalProp
 
           <div className="space-y-2">
             <Label htmlFor="habit-start">Start date</Label>
-            <Input id="habit-start" type="date" max={todayKey} className="w-44" {...register("startDate")} />
+            <DatePicker
+              id="habit-start"
+              value={startDate}
+              max={todayKey}
+              onChange={(day) => setValue("startDate", day, { shouldValidate: true })}
+              className="w-44"
+            />
             {errors.startDate && <p className="text-xs text-destructive">{errors.startDate.message}</p>}
             <p className="text-[11px] text-muted-foreground">Pick an earlier date to fill in past days.</p>
           </div>

@@ -1,29 +1,46 @@
 import { useState } from "react";
 import { Clock, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { formatDueTime, parseTimeInput, snapTime } from "@/features/tasks/utils/dueDate";
+import { formatDueTime, parseTimeInput, snapTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
-interface IProps {
-  /** "HH:mm" (24h), or null for all day */
+interface TimePickerProps {
+  /** "HH:mm" (24h), or null for none */
   value: string | null;
   onChange: (value: string | null) => void;
-  /** No due date yet: a time on its own means nothing */
   disabled?: boolean;
+  /** A time is required: no remove button, and emptying the field keeps the current time */
+  required?: boolean;
+  /** Helper line under the field once a time is set, e.g. "Due by" → "Due by 8:30 PM" */
+  hint?: string;
+  /** How "HH:mm" is shown in the field; it can still be typed as "930", "2:30 pm", … */
+  formatTime?: (time: string) => string;
+  placeholder?: string;
+  "aria-label"?: string;
 }
 
-/** Optional deadline time: one field, type it ("930", "14:30", "2:30 pm"); snaps to 5 minutes. */
-function DueTimePicker({ value, onChange, disabled }: IProps) {
+/** Time of day in one field, type it ("930", "14:30", "2:30 pm"); applies on Enter / blur and snaps to 5 minutes. */
+function TimePicker({
+  value,
+  onChange,
+  disabled,
+  required,
+  hint,
+  formatTime = formatDueTime,
+  placeholder = "Time",
+  "aria-label": ariaLabel = "Time",
+}: TimePickerProps) {
   // null = not editing, the field shows the saved value
   const [draft, setDraft] = useState<string | null>(null);
-  const text = draft ?? (value ? formatDueTime(value) : "");
+  const text = draft ?? (value ? formatTime(value) : "");
   const parsed = draft?.trim() ? parseTimeInput(draft) : null;
   const invalid = !!draft?.trim() && !parsed;
+  const prefix = hint ? `${hint} ` : "";
 
   const commit = () => {
     if (draft === null) return;
     if (!draft.trim()) {
-      onChange(null);
+      if (!required) onChange(null);
       setDraft(null);
     } else if (parsed) {
       onChange(snapTime(parsed));
@@ -49,17 +66,17 @@ function DueTimePicker({ value, onChange, disabled }: IProps) {
               setDraft(null);
             }
           }}
-          placeholder="All day"
-          aria-label="Deadline time"
+          placeholder={placeholder}
+          aria-label={ariaLabel}
           aria-invalid={invalid}
           autoComplete="off"
           enterKeyHint="done"
           className="pe-9 tabular-nums"
         />
-        {value && !disabled && draft === null ? (
+        {value && !disabled && draft === null && !required ? (
           <button
             type="button"
-            aria-label="Remove time (all day)"
+            aria-label="Remove time"
             onClick={() => onChange(null)}
             className="absolute end-2 top-1/2 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
@@ -76,13 +93,13 @@ function DueTimePicker({ value, onChange, disabled }: IProps) {
         {invalid
           ? "Try 930, 14:30 or 2:30 pm"
           : parsed
-            ? `Due by ${formatDueTime(snapTime(parsed))}`
+            ? `${prefix}${formatTime(snapTime(parsed))}`
             : value
-              ? `Due by ${formatDueTime(value)}`
+              ? `${prefix}${formatTime(value)}`
               : "Type 930, 14:30 or 2:30 pm"}
       </p>
     </div>
   );
 }
 
-export default DueTimePicker;
+export default TimePicker;

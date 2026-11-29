@@ -58,7 +58,7 @@ function DurationSelector() {
               if (value >= MIN && value <= MAX) setDurationMinutes(value);
             }}
             aria-label="Session length in minutes"
-            className="w-12 rounded-md bg-transparent text-center text-base font-semibold text-foreground tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring/50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            className="w-12 rounded-md bg-transparent text-center text-base font-semibold text-foreground tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           />
           min
         </label>

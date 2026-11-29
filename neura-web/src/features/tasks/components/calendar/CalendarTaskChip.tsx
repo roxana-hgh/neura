@@ -1,6 +1,6 @@
 import type { Task } from "@/features/tasks/types/task";
 import { isTaskOverdue, PRIORITY_STYLES } from "@/features/tasks/utils/calendar";
-import { formatDueTime } from "@/features/tasks/utils/dueDate";
+import { formatDueTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 // Compact one-line task used inside month cells; the left bar shows priority

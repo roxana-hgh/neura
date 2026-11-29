@@ -41,8 +41,9 @@ import {
   useToggleTask,
   useUpdateSubtask,
 } from "@/features/tasks/hooks/useTasks";
-import { atTime, dueDay, formatDueTime, isPastDue } from "@/features/tasks/utils/dueDate";
+import { atTime, dueDay, isPastDue } from "@/features/tasks/utils/dueDate";
 import { cn } from "@/lib/utils";
+import { formatDueTime } from "@/lib/time";
 import EditTask from "@/features/tasks/components/EditTask";
 import { ReminderFormDialog } from "@/features/reminders/components/ReminderFormDialog";
 import LinkedNotesSection from "@/features/notes/components/links/LinkedNotesSection";

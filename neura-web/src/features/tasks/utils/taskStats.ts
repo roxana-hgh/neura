@@ -1,6 +1,7 @@
 import { differenceInCalendarDays, format, isThisYear, startOfDay, subDays } from "date-fns";
 import type { Task } from "@/features/tasks/types/task";
-import { formatDueTime, isPastDue } from "@/features/tasks/utils/dueDate";
+import { isPastDue } from "@/features/tasks/utils/dueDate";
+import { formatDueTime } from "@/lib/time";
 
 export type DueTone = "overdue" | "today" | "soon" | "later" | "none";
 

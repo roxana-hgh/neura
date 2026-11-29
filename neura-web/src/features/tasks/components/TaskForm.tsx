@@ -34,9 +34,10 @@ import { getListColorClass } from "@/features/tasks/utils/colorMapper";
 import { useTaskTags } from "@/features/tasks/hooks/useTaskTags";
 import TagChip from "@/features/tasks/components/tags/TagChip";
 import TagPicker from "@/features/tasks/components/tags/TagPicker";
-import DueTimePicker from "@/features/tasks/components/DueTimePicker";
 import TaskRepeatPicker, { type TaskRepeatValue } from "@/features/tasks/components/TaskRepeatPicker";
-import { dueDay, formatDueTime } from "@/features/tasks/utils/dueDate";
+import { dueDay } from "@/features/tasks/utils/dueDate";
+import { formatDueTime } from "@/lib/time";
+import TimePicker from "@/components/shared/TimePicker";
 
 
 
@@ -251,7 +252,14 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel }: IProp
                   {date ? "Optional" : "Pick a date first"}
                 </span>
               </div>
-              <DueTimePicker value={date ? dueTime : null} onChange={setDueTime} disabled={!date} />
+              <TimePicker
+                value={date ? dueTime : null}
+                onChange={setDueTime}
+                disabled={!date}
+                hint="Due by"
+                placeholder="All day"
+                aria-label="Deadline time"
+              />
               {errors.due_time && (
                 <p className="text-sm text-red-500 mt-1">{errors.due_time.message}</p>
               )}
