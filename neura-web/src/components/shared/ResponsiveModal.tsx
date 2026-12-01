@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Check } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -55,13 +54,13 @@ export function ModalBody({ className, ...props }: React.ComponentProps<"div">) 
   );
 }
 
-/** Fixed bottom bar for the actions. Keeps clear of the phone's home indicator. */
+/** Fixed bottom row for the actions, under a hairline (like `DialogFooter`). Keeps clear of the phone's home indicator. */
 export function ModalFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "shrink-0 border-t border-border bg-background px-4 pt-3 sm:px-6",
-        "pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+        "shrink-0 border-t border-border/70 bg-background px-4 pt-3 sm:px-6",
+        "pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3.5",
         className,
       )}
       {...props}
@@ -100,19 +99,20 @@ export function ModalActions({
   cancelOnMobile = false,
   hint = !onSubmit,
 }: ModalActionsProps) {
+  const showCancel = !!onCancel;
+  // phones: the primary action fills the bar unless something sits next to it
+  const fillOnMobile = !leading && !(cancelOnMobile && showCancel);
+
   return (
     <ModalFooter className="flex items-center gap-2">
-      {leading && <div className="me-auto">{leading}</div>}
-      <div className={cn("flex items-center gap-2", leading ? "" : "w-full justify-end")}>
-        {onCancel && (
+      {leading && <div className="me-auto flex items-center gap-1">{leading}</div>}
+      <div className={cn("flex items-center gap-2", !leading && "w-full justify-end")}>
+        {showCancel && (
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             onClick={onCancel}
-            className={cn(
-              "h-8 rounded-full px-3.5 text-xs font-medium text-muted-foreground hover:text-foreground",
-              !cancelOnMobile && "hidden sm:inline-flex",
-            )}
+            className={cn("max-sm:h-9", cancelOnMobile ? "max-sm:flex-1" : "hidden sm:inline-flex")}
           >
             {cancelLabel}
           </Button>
@@ -121,26 +121,29 @@ export function ModalActions({
           type={onSubmit ? "button" : "submit"}
           onClick={onSubmit}
           disabled={busy || disabled}
-          variant={tone === "outline" ? "outline" : "default"}
+          aria-busy={busy || undefined}
+          variant={tone === "danger" ? "destructive" : tone === "outline" ? "outline" : "default"}
           className={cn(
-            "h-9 gap-1.5 rounded-full px-5 text-xs font-semibold shadow-sm transition-all active:scale-[0.97] sm:h-8 sm:min-w-24",
-            !leading && (cancelOnMobile && onCancel ? "" : "flex-1 sm:flex-none"),
-            tone === "default" && "shadow-primary/25 hover:shadow-md hover:shadow-primary/30",
-            tone === "danger" && "bg-red-500 text-white shadow-red-500/25 hover:bg-red-600 hover:shadow-md",
+            "sm:min-w-20 max-sm:h-9",
+            fillOnMobile && "max-sm:flex-1",
+            cancelOnMobile && showCancel && "max-sm:flex-1",
           )}
         >
-          {busy ? (
-            <Spinner className="size-3.5" />
-          ) : (
-            <>
-              {tone !== "danger" && <Check className="size-3.5" strokeWidth={2.5} />}
-              {submitLabel}
-              {hint && (
-                <kbd className="ms-1 hidden rounded bg-primary-foreground/20 px-1 py-px font-sans text-[10px] font-medium sm:inline">
-                  Ctrl↵
-                </kbd>
+          {busy && <Spinner className="size-3" />}
+          {submitLabel}
+          {hint && !busy && (
+            <kbd
+              className={cn(
+                "-me-1.5 hidden rounded-full px-1.5 py-px font-sans text-[10px] font-medium sm:inline",
+                tone === "outline"
+                  ? "bg-muted text-muted-foreground"
+                  : tone === "danger"
+                    ? "bg-white/20 text-white/85"
+                    : "bg-primary-foreground/15 text-primary-foreground/75",
               )}
-            </>
+            >
+              Ctrl ↵
+            </kbd>
           )}
         </Button>
       </div>
@@ -209,7 +212,7 @@ function ResponsiveModal({
         className={cn(
           "gap-0 p-0",
           isMobile
-            ? cn("rounded-t-2xl", mobileHeight === "tall" ? "h-[92dvh]" : "max-h-[92dvh]")
+            ? cn("rounded-t-3xl", mobileHeight === "tall" ? "h-[92dvh]" : "max-h-[92dvh]")
             : "w-full sm:max-w-md",
           className,
         )}

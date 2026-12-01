@@ -45,8 +45,8 @@ function LeaveFocusDialog({ blocker, timer }: Props) {
             {canSave && ` You've focused for ${formatDuration(timer.elapsedSeconds)} so far.`}
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter className="gap-2 sm:gap-2">
-          <Button variant="ghost" className="text-destructive hover:text-destructive" disabled={isPending} onClick={() => blocker.proceed?.()}>
+        <DialogFooter>
+          <Button variant="destructive-soft" className="sm:me-auto" disabled={isPending} onClick={() => blocker.proceed?.()}>
             Discard & leave
           </Button>
           {canSave && (

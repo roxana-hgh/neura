@@ -594,47 +594,36 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
               </div>
             </ModalBody>
 
-            <ModalFooter>
-              <div className="flex items-center justify-between">
-                <p className="text-[10px] text-neutral-500 dark:text-neutral-500 uppercase tracking-wide">
-                  Created {formatDate(task.created_at)}
-                </p>
-                <div
-                    className="task-action max-sm:flex flex items-center justify-self-end"
-                    onClick={(e) => e.stopPropagation()}
+            <ModalFooter className="flex items-center justify-between gap-2">
+              <p className="truncate text-xs text-muted-foreground">
+                Created {formatDate(task.created_at)}
+              </p>
+              <div className="task-action flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                {!task.completed && (
+                  <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    aria-label="Remind me about this task"
+                    title="Remind me"
+                    className="text-muted-foreground hover:text-foreground"
+                    onClick={() => setRemindOpen(true)}
                   >
-                    {!task.completed && (
-                      <Button
-                        size="icon-xs"
-                        aria-label="Remind me about this task"
-                        title="Remind me"
-                        className="text-muted-foreground/90"
-                        variant="ghost"
-                        onClick={() => setRemindOpen(true)}
-                      >
-                        <Bell />
-                      </Button>
-                    )}
-                    <Button
-                      size="icon-xs"
-                      aria-label="Edit task"
-                      title="Edit"
-                      className="text-muted-foreground/90"
-                      variant="ghost"
-                      onClick={() => setEditing(true)}
-                    >
-                      <Pencil />
-                    </Button>
-                    <Button
-                      size="icon-xs"
-                      aria-label="remove task"
-                      className="text-muted-foreground/90"
-                      variant="ghost"
-                      onClick={() => setAlertOpen(true)}
-                    >
-                      <Trash className="hover:text-red-400" />
-                    </Button>
-                  </div>
+                    <Bell />
+                  </Button>
+                )}
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label="Delete task"
+                  title="Delete"
+                  className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => setAlertOpen(true)}
+                >
+                  <Trash />
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
+                  <Pencil /> Edit
+                </Button>
               </div>
             </ModalFooter>
           </>

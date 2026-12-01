@@ -47,12 +47,12 @@ export default function DeleteFolderDialog({ folder, onOpenChange, onDeleted }: 
               : `It has ${count} ${count === 1 ? "note" : "notes"}. Keep them (they move to “Unfiled”) or delete them with the folder.`}
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter className="gap-2 sm:gap-2">
-          <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+        <DialogFooter>
+          <Button type="button" variant="outline" className="sm:me-auto" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
           {count > 0 && (
-            <Button type="button" variant="outline" className="text-destructive" disabled={remove.isPending} onClick={() => run(true)}>
+            <Button type="button" variant="destructive-soft" disabled={remove.isPending} onClick={() => run(true)}>
               Delete notes too
             </Button>
           )}

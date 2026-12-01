@@ -43,7 +43,7 @@ export function BrainstormEditor({ item, onDone, className }: BrainstormEditorPr
         dir="auto"
         aria-label="Edit brainstorm"
         className={cn(
-          "field-sizing-content min-h-16 w-full resize-none rounded-md border border-input bg-transparent px-3 py-2 text-sm leading-relaxed outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30",
+          "field-sizing-content min-h-16 w-full resize-none rounded-xl border border-input bg-card px-3 py-2 text-sm leading-relaxed shadow-xs outline-none transition-[border-color,box-shadow] hover:border-foreground/20 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 dark:bg-input/20",
           className,
         )}
       />

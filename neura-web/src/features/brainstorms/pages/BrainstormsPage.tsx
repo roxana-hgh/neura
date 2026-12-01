@@ -217,7 +217,7 @@ export function BrainstormsPage() {
               </Tabs>
               <div className="flex items-center gap-1.5">
                 {list.length > 0 && (
-                  <label className="flex h-8 items-center gap-1.5 rounded-md border border-input px-2 focus-within:border-ring dark:bg-input/30">
+                  <label className="flex h-8 items-center gap-1.5 rounded-xl border border-input bg-card px-2 shadow-xs transition-[border-color,box-shadow] hover:border-foreground/20 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/25 dark:bg-input/20">
                     <Search className="size-3.5 text-muted-foreground" />
                     <input
                       value={search}

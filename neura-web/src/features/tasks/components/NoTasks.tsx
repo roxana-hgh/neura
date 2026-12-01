@@ -28,8 +28,8 @@ function NoTasks({
           initialDueDate={initialDueDate}
           trigger={
 
-            <Button variant="outline" type="button" className="flex items-center gap-0.5" size="sm">
-              <Plus className="size-3.5" /> <span className="text-xs">Add task</span>
+            <Button variant="outline" type="button" size="sm">
+              <Plus /> Add task
             </Button>
           }
         />

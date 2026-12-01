@@ -48,7 +48,7 @@ function LinkExistingPopover({ goalId, type }: { goalId: string; type: "task" | 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-muted-foreground">
+        <Button variant="ghost" size="sm" className="text-muted-foreground">
           <Link2 className="size-3.5" /> Link existing
         </Button>
       </PopoverTrigger>
@@ -446,7 +446,7 @@ export function GoalNotesSection({ goal }: { goal: GoalDetail }) {
       action={
         <div className="flex items-center">
           <LinkExistingPopover goalId={goal.id} type="note" />
-          <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-muted-foreground" onClick={() => navigate(`/note/new?goal=${goal.id}`)}>
+          <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => navigate(`/note/new?goal=${goal.id}`)}>
             <Plus className="size-3.5" /> New
           </Button>
         </div>

@@ -38,7 +38,7 @@ function SessionFilters({ range, onRangeChange, tag, onTagChange }: Props) {
       </div>
 
       <Select value={tag} onValueChange={(v) => onTagChange(v as FocusSessionTag | "all")}>
-        <SelectTrigger size="sm" className="w-36 rounded-full">
+        <SelectTrigger size="sm" className="w-36">
           <SelectValue placeholder="Category" />
         </SelectTrigger>
         <SelectContent>

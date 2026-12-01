@@ -137,8 +137,8 @@ export function HabitsPage() {
                     <p className="text-sm text-muted-foreground">Pick something small you can do every day.</p>
                   </div>
                
-                  <Button type="button" onClick={openCreate} className="flex items-center gap-0.5" size="sm">
-                  <Plus className="size-3.5" /> <span className="text-xs">New habit</span>
+                  <Button type="button" onClick={openCreate} size="sm">
+                  <Plus /> New habit
                 </Button>
                 </>
               ) : (

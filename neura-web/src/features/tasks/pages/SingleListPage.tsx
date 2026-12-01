@@ -117,8 +117,8 @@ function SingleList() {
                 defaultListId={list.id}
                 trigger={
                  
-                  <Button type="button" className="flex items-center gap-0.5" size="sm">
-                  <Plus className="size-3.5" /> <span className="text-xs">New task</span>
+                  <Button type="button" size="sm">
+                  <Plus /> New task
                 </Button>
                 }
               />

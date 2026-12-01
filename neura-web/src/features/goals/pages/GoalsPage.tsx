@@ -67,8 +67,8 @@ export function GoalsPage() {
         description="What you're working toward this week, month and year."
         actions={
 
-          <Button type="button" className="flex items-center gap-0.5" size="sm" onClick={() => create()}>
-            <Plus className="size-3.5" /> <span className="text-xs">New goal</span>
+          <Button type="button" size="sm" onClick={() => create()}>
+            <Plus /> New goal
           </Button>
         }
       />
@@ -106,7 +106,7 @@ export function GoalsPage() {
             description="Pick a time frame and a name — you can add steps, tasks and reminders later."
             action={
               <div className="flex flex-col items-center gap-3">
-                <Button size="sm" onClick={() => create()}> <Plus className="size-3.5" /> <span className="text-xs">New goal</span></Button>
+                <Button size="sm" onClick={() => create()}> <Plus /> New goal</Button>
                 <div className="flex flex-wrap justify-center gap-1.5">
                   {EXAMPLES.map((e) => (
                     <button

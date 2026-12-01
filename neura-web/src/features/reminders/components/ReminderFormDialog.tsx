@@ -340,12 +340,7 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
             onCancel={() => onOpenChange(false)}
             leading={
               isEdit ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="h-8 rounded-full px-3 text-xs text-destructive hover:text-destructive"
-                  onClick={() => setConfirmDelete(true)}
-                >
+                <Button type="button" variant="destructive-soft" onClick={() => setConfirmDelete(true)}>
                   <Trash2 className="size-3.5" /> Delete
                 </Button>
               ) : undefined

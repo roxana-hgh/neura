@@ -216,7 +216,7 @@ src/
 │       │                          # GoalsAndRemindersRow ("Goals in progress" + "Up next")
 │       └── pages/                 # DashboardPage (tasks, notes, lists, habits heatmap, charts, daily plan)
 ├── components/
-│   ├── ui/                        # shadcn/ui primitives: generated, keep stock (button, dialog, sidebar, chart, …)
+│   ├── ui/                        # shadcn/ui primitives: stock, except the restyled button / field / dialog files (see "UI")
 │   └── shared/
 │       ├── AlertDialog.tsx        # Confirm dialog used for deletes
 │       ├── PageHeader.tsx         # Page title block: eyebrow + title + description + actions
@@ -299,6 +299,12 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
 **UI**
 - Use the shadcn primitives from `@/components/ui/*` and the `cn()` helper.
 - Pages share one visual language (modeled on Habits): `PageHeader` at the top, `StatTile` rows for numbers, `SectionCard` / `rounded-xl border border-border bg-card` for panels, `EmptyState` for empty lists, and `animate-pulse` skeletons instead of full-screen loaders. The primary page action is `Button size="sm"` with a leading `Plus` icon ("New task", "New list", "New habit"). Tasks, Dashboard and Settings no longer use the older `.glass` class.
+- **Buttons and fields are styled once, in the primitives**: `button.tsx`, `input.tsx`, `textarea.tsx`, `select.tsx` (`SelectTrigger`), `input-group.tsx`, `dialog.tsx` and `sheet.tsx` are deliberately customised (the rest of `components/ui` stays stock). Shape language: buttons are **pills** (`rounded-full`, compact, 13px text), fields are `rounded-xl`, dialogs `rounded-2xl`, phone sheets `rounded-t-3xl`. Don't override a Button's height, radius or text size per page (`h-7`, `rounded-md`, `text-xs` spans); pick a `size` instead:
+  - Buttons sit one step below fields: `xs` / `icon-xs` = h-6, `sm` / `icon-sm` = h-7 (page actions, toolbars), `default` / `icon` = h-8 (dialog footers), `lg` / `icon-lg` = h-9 (= `Input`, `SelectTrigger`; use it next to an input). Icons inside size themselves (`<Plus /> New task`).
+  - Variants: `default`, `outline` (secondary actions, Cancel), `ghost` (toolbars), `destructive` (the confirm of a delete), `destructive-soft` (a secondary delete / discard, e.g. the Delete on the left of an edit footer), `secondary`, `link`.
+  - A hand-made field (a tag box, a bare `<textarea>`) copies the field surface: `rounded-xl border border-input bg-card shadow-xs hover:border-foreground/20 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 dark:bg-input/20`.
+  - Validation messages: `<p className="mt-1.5 text-xs font-medium text-destructive">`.
+- **Modal footers** are a row under a hairline (`border-t border-border/70`, no tint): `ModalActions` / `ModalFooter` in `ResponsiveModal`, or `DialogFooter` in a plain `Dialog` (it bleeds to the dialog's edges, so put it last in `DialogContent`). Order: optional `leading` / `sm:me-auto` action on the left, then **Cancel (`outline`) → primary** on the right; on phones the buttons fill the width at h-9.
 - Add new primitives with the shadcn CLI. `components.json` aliases: `@/components`, `@/components/ui`, `@/lib`, `@/lib/utils`, `@/hooks`.
 - Light/dark theming is done with CSS variables in `index.css`.
 

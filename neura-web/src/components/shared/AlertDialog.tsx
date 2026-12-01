@@ -27,7 +27,7 @@ function AlertDialog({
   onConfirm,
   onCancel,
   acceptButtonText = "Accept",
-  cancelButtonText = "cancel",
+  cancelButtonText = "Cancel",
   AcceptButtonVariant = "primary",
   open,
   setOpen,
@@ -44,20 +44,23 @@ function AlertDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen} >
-      <DialogContent className="max-w-sm">
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="sm:max-w-sm" showCloseButton={false}>
         <DialogHeader>
-          {title &&  <DialogTitle>{title}</DialogTitle> }
-         
+          {title && <DialogTitle>{title}</DialogTitle>}
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <div className="flex gap-2">
-            <Button size="sm" className={AcceptButtonVariant === "danger" ? "text-white bg-red-500 border-red-400 hover:bg-red-600" : ""} onClick={onAcceptHandler}>{acceptButtonText}</Button>
-            <Button size="sm" onClick={onCancelHandler} variant="ghost">
-              {cancelButtonText}
-            </Button>
-          </div>
+          <Button variant="outline" onClick={onCancelHandler}>
+            {cancelButtonText}
+          </Button>
+          <Button
+            autoFocus
+            variant={AcceptButtonVariant === "danger" ? "destructive" : "default"}
+            onClick={onAcceptHandler}
+          >
+            {acceptButtonText}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

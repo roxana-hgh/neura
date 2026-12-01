@@ -4,6 +4,8 @@ import type { colors } from "@/types/color";
 import { ListSchema, type ListFormInput, type ListFormValues } from "@/features/tasks/schemas/list.schema";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { DialogClose, DialogFooter } from "@/components/ui/dialog";
+import { Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -50,7 +52,7 @@ function ListForm({ initialValues, onSubmit, submitLabel }: IProps) {
         <Label className="mb-2">Name</Label>
         <Input {...register("name")} placeholder="e.g. Work, Shopping, Ideas…" />
         {errors.name && (
-          <p className="text-sm text-red-500 mt-1">{errors.name.message}</p>
+          <p className="mt-1.5 text-xs font-medium text-destructive">{errors.name.message}</p>
         )}
       </div>
 
@@ -86,7 +88,7 @@ function ListForm({ initialValues, onSubmit, submitLabel }: IProps) {
           )}
         />
         {errors.color && (
-          <p className="text-sm text-red-500 mt-1">{errors.color.message}</p>
+          <p className="mt-1.5 text-xs font-medium text-destructive">{errors.color.message}</p>
         )}
       </div>
 
@@ -95,13 +97,22 @@ function ListForm({ initialValues, onSubmit, submitLabel }: IProps) {
         <Label className="mb-2">Description (optional)</Label>
         <Textarea {...register("description")} placeholder="Add a description for this list…" className="resize-none" rows={3} />
         {errors.description && (
-          <p className="text-sm text-red-500 mt-1">{errors.description.message}</p>
+          <p className="mt-1.5 text-xs font-medium text-destructive">{errors.description.message}</p>
         )}
       </div>
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
-        {submitLabel}
-      </Button>
+      {/* ListForm always sits in a Dialog (AddNewList / EditList) */}
+      <DialogFooter>
+        <DialogClose asChild>
+          <Button type="button" variant="outline">
+            Cancel
+          </Button>
+        </DialogClose>
+        <Button type="submit" className="min-w-24" disabled={isSubmitting}>
+          {isSubmitting && <Spinner />}
+          {submitLabel}
+        </Button>
+      </DialogFooter>
     </form>
   );
 }

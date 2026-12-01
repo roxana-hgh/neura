@@ -143,7 +143,7 @@ export default function FolderFormDialog({ open, onOpenChange, folder, onSaved }
         </form>
 
         <DialogFooter>
-          <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
           <Button type="submit" form="folder-form" disabled={saving}>

@@ -235,7 +235,7 @@ export function GoalDetailPage() {
                   title="No reminders"
                   description="Add a weekly review or a nudge before the deadline."
                   className="py-5"
-                  action={<Button size="sm" variant="outline" onClick={() => setDialog("reminder")}><Plus className="size-3.5" /> <span className="text-xs">Add reminder</span></Button>}
+                  action={<Button size="sm" variant="outline" onClick={() => setDialog("reminder")}><Plus /> Add reminder</Button>}
                 />
               }
             />

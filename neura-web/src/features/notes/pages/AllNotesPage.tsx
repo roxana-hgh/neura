@@ -72,11 +72,11 @@ function AllNotesPage() {
         </div>
         <div className="flex items-center gap-1.5">
           <Button size="sm" variant="outline" onClick={() => setFolderDialog({ folder: null })}>
-            <FolderPlus className="size-3.5" /> <span className="text-xs">New folder</span>
+            <FolderPlus /> New folder
           </Button>
           <Button size="sm" asChild className="hidden sm:inline-flex">
             <Link to={newNoteHref}>
-              <Plus className="size-3.5" /> <span className="text-xs">New note</span>
+              <Plus /> New note
             </Link>
           </Button>
         </div>
@@ -169,7 +169,7 @@ function AllNotesPage() {
               : "Every note is in a folder."}
           </p>
           {current && (
-            <Button asChild size="sm" className="mt-1 rounded-full">
+            <Button asChild size="sm" className="mt-1">
               <Link to={newNoteHref}>
                 <Plus /> New note in {current.name}
               </Link>
@@ -185,7 +185,7 @@ function AllNotesPage() {
           <p className="max-w-xs text-sm text-muted-foreground">
             Capture ideas, checklists and anything on your mind.
           </p>
-          <Button asChild className="mt-2 rounded-full">
+          <Button asChild className="mt-2">
             <Link to="/note/new">
               <Plus /> Write your first note
             </Link>

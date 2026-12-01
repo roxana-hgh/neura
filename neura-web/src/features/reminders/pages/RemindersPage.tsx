@@ -37,8 +37,8 @@ export function RemindersPage() {
         description="Anything you want to remember at a certain time, on its own or tied to a goal, task or note."
         actions={
 
-          <Button type="button" className="flex items-center gap-0.5" size="sm" onClick={() => setCreateOpen(true)}>
-            <Plus className="size-3.5" /> <span className="text-xs">New reminder</span>
+          <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
+            <Plus /> New reminder
           </Button>
         }
       />

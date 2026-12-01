@@ -61,7 +61,7 @@ function formatDueChip(date: Date | undefined, time: string | null): string {
   return time ? `${day} · ${formatDueTime(time)}` : day;
 }
 
-const chipClass = "h-8 gap-1.5 rounded-full px-3 text-xs font-normal";
+const chipClass = "h-7 gap-1.5 px-3 text-xs font-normal";
 
 function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPending, onCancel }: IProps) {
   const lists = useTasksStore((s) => s.lists);
@@ -214,7 +214,7 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
             placeholder="What needs to be done?"
             className="h-11 text-base md:text-base"
           />
-          {errors.title && <p className="mt-1 text-sm text-red-500">{errors.title.message}</p>}
+          {errors.title && <p className="mt-1.5 text-xs font-medium text-destructive">{errors.title.message}</p>}
         </div>
 
         {/* ── The three fields people actually set: date, priority, list ── */}
@@ -284,7 +284,7 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
                   placeholder="All day"
                   aria-label="Deadline time"
                 />
-                {errors.due_time && <p className="mt-1 text-sm text-red-500">{errors.due_time.message}</p>}
+                {errors.due_time && <p className="mt-1.5 text-xs font-medium text-destructive">{errors.due_time.message}</p>}
               </div>
               <div className="flex items-center justify-between">
                 <Button
@@ -375,8 +375,8 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
             )}
           />
         </div>
-        {errors.priority && <p className="text-sm text-red-500">{errors.priority.message}</p>}
-        {errors.list_id && <p className="text-sm text-red-500">{errors.list_id.message}</p>}
+        {errors.priority && <p className="text-xs font-medium text-destructive">{errors.priority.message}</p>}
+        {errors.list_id && <p className="text-xs font-medium text-destructive">{errors.list_id.message}</p>}
 
         {/* ── Everything else is one tap away ── */}
         <MoreOptions open={moreOpen} onOpenChange={setMoreOpen} summary={extras}>
@@ -397,7 +397,7 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
                 render={({ field }) => {
                   const ids = field.value ?? [];
                   return (
-                    <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input px-2 py-1.5 shadow-xs dark:bg-input/30">
+                    <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-xl border border-input bg-card px-2 py-1.5 shadow-xs transition-colors hover:border-foreground/20 dark:bg-input/20">
                       {ids.map((id) => {
                         const tag = tagsById.get(id);
                         return tag ? (
@@ -439,7 +439,7 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
                 className="max-h-40"
               />
               {errors.description && (
-                <p className="mt-1 text-sm text-red-500">{errors.description.message}</p>
+                <p className="mt-1.5 text-xs font-medium text-destructive">{errors.description.message}</p>
               )}
             </div>
         </MoreOptions>

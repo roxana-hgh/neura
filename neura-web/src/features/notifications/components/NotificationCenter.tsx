@@ -196,7 +196,7 @@ function NotificationCenter() {
               <p className="truncate text-[13px] font-medium">Never miss a reminder</p>
               <p className="truncate text-[11px] text-muted-foreground">Even when Neura is closed</p>
             </div>
-            <Button size="xs" className="h-7 shrink-0 px-2.5" disabled={enablePush.isPending} onClick={() => enablePush.mutate()}>
+            <Button size="sm" className="shrink-0" disabled={enablePush.isPending} onClick={() => enablePush.mutate()}>
               Turn on
             </Button>
             <button

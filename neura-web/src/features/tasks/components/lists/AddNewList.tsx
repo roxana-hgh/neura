@@ -49,8 +49,8 @@ function AddNewList({ iconOnlyTrigger, isSmall = false }: Iprops) {
             <Plus size={12} />
           </Button>
         ) : (
-          <Button type="button" size={isSmall ? "xs" : "sm"} className="flex items-center gap-0.5">
-            <Plus className="size-3.5" /> <span className="text-xs">New list</span>
+          <Button type="button" size={isSmall ? "xs" : "sm"}>
+            <Plus /> New list
           </Button>
         )}
       </DialogTrigger>

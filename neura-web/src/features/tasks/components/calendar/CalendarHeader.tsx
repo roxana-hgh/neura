@@ -105,7 +105,7 @@ export function CalendarHeader({
         <div className="ml-auto sm:ml-0 flex items-center gap-1">
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="outline" size="sm" onClick={onToday} className="h-8 text-xs">
+              <Button variant="outline" size="sm" onClick={onToday}>
                 Today
               </Button>
             </TooltipTrigger>
@@ -115,7 +115,7 @@ export function CalendarHeader({
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="outline" size="icon" onClick={onPrev} className="size-8" aria-label={`Previous ${unit}`}>
+              <Button variant="outline" size="icon-sm" onClick={onPrev} aria-label={`Previous ${unit}`}>
                 <ChevronLeft className="size-4" />
               </Button>
             </TooltipTrigger>
@@ -125,7 +125,7 @@ export function CalendarHeader({
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="outline" size="icon" onClick={onNext} className="size-8" aria-label={`Next ${unit}`}>
+              <Button variant="outline" size="icon-sm" onClick={onNext} aria-label={`Next ${unit}`}>
                 <ChevronRight className="size-4" />
               </Button>
             </TooltipTrigger>

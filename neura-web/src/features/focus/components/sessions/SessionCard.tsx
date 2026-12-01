@@ -45,13 +45,13 @@ function SessionCard({ session, onEdit, onDelete }: Props) {
 
         {/* Always visible on touch screens, on hover / focus on larger ones */}
         <div className="flex gap-0.5 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
-          <Button size="icon-sm" variant="ghost" className="size-7 rounded-full" aria-label="Edit session" onClick={onEdit}>
+          <Button size="icon-sm" variant="ghost" className="text-muted-foreground hover:text-foreground" aria-label="Edit session" onClick={onEdit}>
             <LucidePencil />
           </Button>
           <Button
             size="icon-sm"
             variant="ghost"
-            className="size-7 rounded-full text-muted-foreground hover:text-destructive"
+            className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
             aria-label="Delete session"
             onClick={onDelete}
           >

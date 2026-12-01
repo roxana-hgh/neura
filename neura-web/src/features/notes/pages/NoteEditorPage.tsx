@@ -36,7 +36,7 @@ function NoteEditorPage() {
         <FileQuestion className="size-10 text-muted-foreground" />
         <h2 className="text-lg font-semibold">Note not found</h2>
         <p className="text-sm text-muted-foreground">It may have been deleted.</p>
-        <Button asChild variant="outline" size="sm" className="mt-2 rounded-full">
+        <Button asChild variant="outline" size="sm" className="mt-2">
           <Link to="/notes">Back to notes</Link>
         </Button>
       </div>
