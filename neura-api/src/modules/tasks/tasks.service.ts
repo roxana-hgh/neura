@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
 import { HttpError, notFound } from "@/utils/http-error";
 import { dayKey, isTimeOfDay } from "@/utils/date";
 import { ownedTagIds } from "@/modules/tasks/tags.service";
@@ -293,4 +294,48 @@ export async function rollRepeat(userId: string, id: string, completed: boolean,
 
 export async function deleteTask(userId: string, id: string) {
   await prisma.task.delete({ where: { id, userId } });
+}
+
+/**
+ * Saves the manual order used by the task list's "Custom" sort.
+ *
+ * `ids` is the order the client shows, top to bottom, for the tasks it has. Those tasks take over
+ * the slots they already occupy in the user's full order, so tasks hidden by the current page or
+ * filters keep their place. Everyone is renumbered from 1, leaving 0 for tasks that were never
+ * placed by hand (new ones), which sort first by due date — the same order the client uses.
+ */
+export async function reorderTasks(userId: string, ids: string[]) {
+  const all = await prisma.task.findMany({
+    where: { userId },
+    select: { id: true, position: true },
+    orderBy: [
+      { position: "asc" },
+      { dueDate: { sort: "asc", nulls: "last" } },
+      { dueTime: { sort: "asc", nulls: "last" } },
+      { createdAt: "asc" },
+    ],
+  });
+
+  const owned = new Map(all.map((t) => [t.id, t.position]));
+  const moved = [...new Set(ids)].filter((id) => owned.has(id));
+  if (moved.length < 2) return;
+
+  const movedSet = new Set(moved);
+  const order = all.map((t) => t.id);
+  const slots = order.reduce<number[]>((acc, id, i) => (movedSet.has(id) ? [...acc, i] : acc), []);
+  slots.forEach((slot, i) => (order[slot] = moved[i]));
+
+  const updates = order
+    .map((id, i) => ({ id, position: i + 1 }))
+    .filter(({ id, position }) => owned.get(id) !== position);
+  if (!updates.length) return;
+
+  // raw, so reordering doesn't bump `updatedAt` (rollRepeat reads it to spot an untouched occurrence)
+  const values = Prisma.join(updates.map((u) => Prisma.sql`(${u.id}::text, ${u.position}::int)`));
+  await prisma.$executeRaw`
+    UPDATE "Task" AS t
+    SET "position" = v.pos
+    FROM (VALUES ${values}) AS v(id, pos)
+    WHERE t."id" = v.id AND t."userId" = ${userId}
+  `;
 }

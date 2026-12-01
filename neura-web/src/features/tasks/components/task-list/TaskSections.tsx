@@ -43,6 +43,7 @@ function TaskSections({ tasks, mainLabel, defaultListId }: Iprops) {
           defaultOpen={section.defaultOpen}
           tone={section.key === "overdue" ? "danger" : "default"}
           defaultListId={defaultListId}
+          sortable={viewMode === "custom" && section.key === "main"}
           showCount
         />
       ))}

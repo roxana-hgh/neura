@@ -5,12 +5,13 @@ import * as subtasks from "@/modules/tasks/subtasks.controller";
 import * as tags from "@/modules/tasks/tags.controller";
 
 // Mounted at /api/tasks (behind requireAuth).
-// Static paths (/calendar, /lists, /tags) must be registered before /:id.
+// Static paths (/calendar, /reorder, /lists, /tags) must be registered before /:id.
 const router = Router();
 
 router.get("/", tasks.listTasks);
 router.post("/", tasks.createTask);
 router.get("/calendar", tasks.listCalendarTasks);
+router.patch("/reorder", tasks.reorderTasks);
 
 // Lists
 router.get("/lists", lists.listLists);

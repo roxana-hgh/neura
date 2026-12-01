@@ -27,6 +27,7 @@ export const mapTask = (raw: any): Task => ({
   subtasks: raw.subtasks ?? null,
   goal: raw.goal ?? null,
   tags: raw.tags ?? [],
+  position: raw.position ?? 0,
   repeat: raw.repeat ?? "none",
   repeat_interval: raw.repeatInterval ?? 1,
   repeat_weekdays: raw.repeatWeekdays ?? [],
@@ -111,6 +112,20 @@ export function useUpdateTask() {
       return mapTask(data);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["tasks"] }),
+  });
+}
+
+/** Saves the manual order of the given tasks, top to bottom (the "Custom" sort). */
+export function useReorderTasks() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (taskIds: (string | number)[]) => {
+      await api.patch("/tasks/reorder", { task_ids: taskIds.map(String) });
+    },
+    // returned, so the mutation only settles once the saved order is back from the server
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["tasks"] }),
+    onError: () => toast.error("Couldn't save the new order"),
   });
 }
 

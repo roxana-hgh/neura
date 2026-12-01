@@ -1,7 +1,7 @@
 import { Plus, Target } from "lucide-react";
 import AddNewTask from "@/features/tasks/components/AddTask";
 import TasksSearch from "@/features/tasks/components/TaskSearch";
-import TaskViewToggle from "@/features/tasks/components/TaskViewToggle";
+import TaskSortMenu from "@/features/tasks/components/TaskSortMenu";
 import TasksSummary from "@/features/tasks/components/TasksSummary";
 import TaskSections from "@/features/tasks/components/task-list/TaskSections";
 import { useTasks } from "@/features/tasks/hooks/useTasks";
@@ -38,7 +38,7 @@ function TasksPage() {
         actions={
           <>
             <TasksSearch className="order-last w-full sm:order-first sm:w-60" />
-            <TaskViewToggle />
+            <TaskSortMenu />
             <TagFilter tasks={pageTasks} />
             <Tooltip>
               <TooltipTrigger asChild>

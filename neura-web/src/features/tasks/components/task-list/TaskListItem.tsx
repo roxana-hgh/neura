@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { CalendarDays, ListChecks, Repeat, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -20,9 +21,11 @@ interface Iprops {
   task: Task;
   /** Dashboard widget mode: no description and no edit/delete actions */
   compact?: boolean;
+  /** Grip button rendered before the checkbox; only set in the "Custom" sort */
+  dragHandle?: ReactNode;
 }
 
-function TaskListItem({ task, compact = false }: Iprops) {
+function TaskListItem({ task, compact = false, dragHandle }: Iprops) {
   const list = useTasksStore((s) => s.lists.find((l) => l.id === task.list_id));
   const [alertOpen, setAlertOpen] = useState(false);
   const [isTaskPending, setIsTaskPending] = useState(false);
@@ -53,8 +56,11 @@ function TaskListItem({ task, compact = false }: Iprops) {
         className={cn(
           "task-item group flex w-full items-start gap-3 rounded-lg transition-colors hover:bg-muted/40",
           compact ? "px-2 py-2" : "px-2 py-2.5 sm:px-3",
+          dragHandle && "gap-2 pl-1 sm:pl-1.5",
         )}
       >
+        {dragHandle}
+
         {/* ── Checkbox (kept outside the TaskDetail trigger) ── */}
         <div className="flex h-5 items-center" onClick={(e) => e.stopPropagation()}>
           {isTaskPending ? (

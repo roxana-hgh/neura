@@ -2,7 +2,7 @@ import { differenceInCalendarDays, startOfDay } from "date-fns";
 import type { Task } from "@/features/tasks/types/task";
 import { compareDueTime } from "@/features/tasks/utils/dueDate";
 
-export type TaskViewMode = "sorted" | "grouped";
+export type TaskViewMode = "sorted" | "grouped" | "custom";
 
 export interface TaskSection {
   key: string;
@@ -28,6 +28,14 @@ function byCompletedAt(a: Task, b: Task) {
   return tb - ta;
 }
 
+/**
+ * Manual order. Tasks never placed by hand have position 0, so a brand new task comes first;
+ * among them the default due-date order decides. Mirrors `reorderTasks` on the API.
+ */
+function byPosition(a: Task, b: Task) {
+  return a.position - b.position || byDueDate(a, b);
+}
+
 /** Calendar days between today and the task's due date (negative = overdue). */
 function daysUntilDue(task: Task, today: Date) {
   return differenceInCalendarDays(startOfDay(new Date(task.due_date!)), today);
@@ -40,6 +48,7 @@ function daysUntilDue(task: Task, today: Date) {
  *   then overdue tasks, then completed tasks (collapsed).
  * - "grouped": Overdue, Today, Tomorrow, Next 7 Days, Upcoming, No Date,
  *   then completed tasks (collapsed).
+ * - "custom": every open task in one draggable section, then completed tasks (collapsed).
  *
  * Empty sections are omitted, except the main section in "sorted" mode.
  */
@@ -53,15 +62,22 @@ export function groupTasks(
   const active = tasks.filter((t) => !t.completed).sort(byDueDate);
   const completed = tasks.filter((t) => t.completed).sort(byCompletedAt);
 
-  const overdue = active.filter((t) => t.due_date && daysUntilDue(t, today) < 0);
-  const current = active.filter((t) => !t.due_date || daysUntilDue(t, today) >= 0);
-
   const completedSection: TaskSection = {
     key: "completed",
     label: "Completed",
     tasks: completed,
     defaultOpen: false,
   };
+
+  if (mode === "custom") {
+    return [
+      { key: "main", label: "My order", tasks: [...active].sort(byPosition) },
+      completedSection,
+    ].filter((s) => s.key === "main" || s.tasks.length > 0);
+  }
+
+  const overdue = active.filter((t) => t.due_date && daysUntilDue(t, today) < 0);
+  const current = active.filter((t) => !t.due_date || daysUntilDue(t, today) >= 0);
 
   if (mode === "sorted") {
     return [

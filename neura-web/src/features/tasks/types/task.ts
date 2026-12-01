@@ -23,6 +23,8 @@ export interface Task {
   /** The goal (or sub-goal, with its parent) this task belongs to. */
   goal: TaskGoal | null;
   tags: TaskTag[];
+  /** Manual order for the "Custom" sort; 0 = never placed by hand (sorts first, by due date) */
+  position: number;
   /** Completing a repeating task creates its next occurrence, which takes over the rule. */
   repeat: TaskRepeat;
   repeat_interval: number;

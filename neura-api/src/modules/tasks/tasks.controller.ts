@@ -44,6 +44,10 @@ const toggleBody = z.object({
 
 const tagsBody = z.object({ tag_ids: z.array(id, { error: "must be an array" }).max(50) });
 
+const reorderBody = z.object({
+  task_ids: z.array(id, { error: "must be an array" }).min(2, "needs at least two tasks").max(500),
+});
+
 // GET /api/tasks?search=&priorities=low,high&listId=&unassigned=true
 export async function listTasks(req: Request, res: Response) {
   res.json(await tasksService.listTasks(req.userId!, parse(listQuery, req.query)));
@@ -62,6 +66,13 @@ export async function listCalendarTasks(req: Request, res: Response) {
 // GET /api/tasks/:id
 export async function getTask(req: Request<IdParams>, res: Response) {
   res.json(await tasksService.getTask(req.userId!, req.params.id));
+}
+
+// PATCH /api/tasks/reorder  { task_ids }  → the manual order, top to bottom
+export async function reorderTasks(req: Request, res: Response) {
+  const { task_ids } = parse(reorderBody, req.body);
+  await tasksService.reorderTasks(req.userId!, task_ids);
+  res.status(204).send();
 }
 
 // POST /api/tasks

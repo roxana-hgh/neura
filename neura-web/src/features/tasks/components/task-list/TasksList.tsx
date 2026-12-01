@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import type { Task } from "@/features/tasks/types/task";
 import TaskListItem from "@/features/tasks/components/task-list/TaskListItem";
+import SortableTaskList from "@/features/tasks/components/task-list/SortableTaskList";
 import {
   Collapsible,
   CollapsibleContent,
@@ -18,9 +19,11 @@ interface Iprobs {
   /** "danger" highlights the header, e.g. for overdue tasks */
   tone?: "default" | "danger";
   defaultListId?: string | number | null;
+  /** Manual order: each row gets a grip handle and dropping saves the order */
+  sortable?: boolean;
 }
 
-function TasksList({ label, tasks, defaultOpen = true, showCount = false, tone = "default", defaultListId }: Iprobs) {
+function TasksList({ label, tasks, defaultOpen = true, showCount = false, tone = "default", defaultListId, sortable = false }: Iprobs) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const count = tasks?.length ?? 0;
 
@@ -58,10 +61,12 @@ function TasksList({ label, tasks, defaultOpen = true, showCount = false, tone =
       </CollapsibleTrigger>
       <CollapsibleContent className="pt-1">
         <div className="rounded-xl border border-border bg-card p-1">
-          {count ? (
-            tasks!.map((task) => <TaskListItem key={task.id} task={task} />)
-          ) : (
+          {!count ? (
             <NoTasks defaultListId={defaultListId} />
+          ) : sortable ? (
+            <SortableTaskList tasks={tasks!} />
+          ) : (
+            tasks!.map((task) => <TaskListItem key={task.id} task={task} />)
           )}
         </div>
       </CollapsibleContent>

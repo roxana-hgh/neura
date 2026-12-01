@@ -116,6 +116,8 @@ model Task {
   goal        Goal?        @relation(fields: [goalId], references: [id], onDelete: SetNull)
   /// false = only on its goal's page (default for tasks added from a goal), hidden from Tasks / Calendar
   showInTasks Boolean      @default(true)
+  /// Manual order for the task list's "Custom" sort. 1-based; 0 = never placed by hand, sorts first by due date
+  position    Int          @default(0)
 
   /// Repeat rule (needs a due date). Completing the task creates the next occurrence and hands the rule to it.
   repeat         ReminderRepeat @default(none)
@@ -133,6 +135,8 @@ model Task {
   reminders   Reminder[]
   brainstorms Brainstorm[]
   notes       Note[]
+
+  @@index([userId, position])
 }
 
 /// User-defined label, many-to-many with tasks (implicit join table)

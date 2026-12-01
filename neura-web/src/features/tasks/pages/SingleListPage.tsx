@@ -5,7 +5,7 @@ import { useTasksByList } from "@/features/tasks/utils/taskSelectors";
 import AddNewTask from "@/features/tasks/components/AddTask";
 import TaskSections from "@/features/tasks/components/task-list/TaskSections";
 import TaskSectionsSkeleton from "@/features/tasks/components/task-list/TaskSectionsSkeleton";
-import TaskViewToggle from "@/features/tasks/components/TaskViewToggle";
+import TaskSortMenu from "@/features/tasks/components/TaskSortMenu";
 import TasksSearch from "@/features/tasks/components/TaskSearch";
 import EditList from "@/features/tasks/components/lists/EditList";
 import TagFilter from "@/features/tasks/components/tags/TagFilter";
@@ -100,7 +100,7 @@ function SingleList() {
           actions={
             <>
               <TasksSearch className="order-last w-full sm:order-first sm:w-48" />
-              <TaskViewToggle />
+              <TaskSortMenu />
               <TagFilter tasks={listTasks} />
               <EditList list={list} />
               <Button

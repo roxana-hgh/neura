@@ -60,6 +60,7 @@ Each app is installed and deployed on its own (Render, scoped to its subdirector
 - **UI:** Tailwind CSS v4 + shadcn/ui (new-york style, Radix, lucide icons)
 - **Charts:** Recharts via shadcn `chart`
 - **Rich text:** TipTap
+- **Drag and drop:** dnd-kit (`@dnd-kit/core`, `/sortable`, `/modifiers`, `/utilities`), only for the task list's manual order
 - **Dates:** date-fns
 - **Assistant chat:** react-markdown + remark-gfm
 - **Toasts:** sonner
@@ -100,14 +101,14 @@ src/
 │   │   └── pages/                 # LoginPage, SignUpPage
 │   ├── tasks/
 │   │   ├── components/            # AddTask, EditTask, TaskForm, TaskDetail, TaskSearch, NoTasks, TasksSummary,
-│   │   │   │                      # DayTasksModal, TasksCompletedChart, TaskViewToggle, Task.styles.css
+│   │   │   │                      # DayTasksModal, TasksCompletedChart, TaskSortMenu, Task.styles.css
 │   │   │   ├── calendar/          # CalendarHeader, CalendarMonthView, CalendarWeekView,
 │   │   │   │                      # CalendarWeekTaskCard, CalendarTaskChip (see "Calendar" below)
 │   │   │   ├── lists/             # AddNewList, EditList, ListForm, ListCardItem, NoList
 │   │   │   ├── tags/              # TagChip, TagColorPicker, TagPicker (search-or-create popover), TagManagerDialog,
 │   │   │   │                      # TagFilter (header button), ActiveTagFilters, TaskTagsEditor (in TaskDetail)
 │   │   │   └── task-list/         # TasksList, TaskListItem (`compact` for the dashboard), TaskSections,
-│   │   │                          # TaskSectionsSkeleton
+│   │   │                          # TaskSectionsSkeleton, SortableTaskList (drag-and-drop in the Custom sort)
 │   │   ├── hooks/                 # useTasks (tasks, lists, subtasks queries/mutations), useCalendarTasks,
 │   │   │                          # useTaskTags (tags CRUD, useSetTaskTags)
 │   │   ├── pages/                 # TasksPage, CalendarPage, AllListsPage, SingleListPage
@@ -307,6 +308,14 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
 
 **Dates**
 - Turn a local `Date` into a `"yyyy-MM-dd"` string with `format(date, "yyyy-MM-dd")` from date-fns, never `toISOString().split("T")[0]`. In zones ahead of UTC (for example Iran, UTC+3:30), `toISOString()` moves local midnight to the previous day.
+
+### Sort and manual order
+
+- `TaskSortMenu` (a dropdown next to the filters on the Tasks page and the single-list page) picks `tasksStore.viewMode`, persisted: **Due date** (`sorted`), **Date groups** (`grouped`), **Custom** (`custom`).
+- `custom` puts every open task in one section, "My order", sorted by `Task.position`; completed tasks stay in their own collapsed section and are never draggable.
+- Dragging only starts from the `GripVertical` handle at the left of a row (hidden until hover on sm+, always visible on touch), so clicking a task still opens it. `SortableTaskList` owns the dnd-kit wiring and shows the new order optimistically until the server answers.
+- `PATCH /tasks/reorder` takes the ids the client shows, top to bottom. `reorderTasks` in `tasks.service.ts` gives those tasks the slots they already occupy in the user's full order, so tasks hidden by the current page, a search or a tag filter keep their place, then renumbers everyone from 1 with one raw `UPDATE` (raw, so `updatedAt` stays put for `rollRepeat`).
+- `position` is `0` for a task that was never placed by hand, so new tasks sort first, by due date among themselves. That also means an untouched workspace shows the same order under Custom and Due date.
 
 ### Tags
 
@@ -623,7 +632,7 @@ neura-api/
 | Base | Endpoints |
 |---|---|
 | `/auth/*` | Better Auth handler (sign-in, sign-up, session, sign-out) |
-| `/tasks` | `GET /`, `POST /`, `GET /calendar`, `GET /:id`, `PUT /:id`, `PATCH /:id/toggle` (`{ completed, today? }`, returns the task + `next`), `DELETE /:id`. `POST`/`PUT` accept `repeat`, `repeat_interval`, `repeat_weekdays`, `repeat_until` (omitted = unchanged) |
+| `/tasks` | `GET /`, `POST /`, `GET /calendar`, `GET /:id`, `PUT /:id`, `PATCH /:id/toggle` (`{ completed, today? }`, returns the task + `next`), `PATCH /reorder` (`{ task_ids }`, the manual order top to bottom, 204), `DELETE /:id`. `POST`/`PUT` accept `repeat`, `repeat_interval`, `repeat_weekdays`, `repeat_until` (omitted = unchanged) |
 | `/tasks` (subtasks) | `POST /:taskId/subtasks`, `PUT /:taskId/subtasks/:subtaskId`, `PATCH /:taskId/subtasks/:subtaskId/toggle`, `DELETE /:taskId/subtasks/:subtaskId` |
 | `/tasks/lists` | `GET /`, `POST /`, `GET /:id`, `PUT /:id`, `DELETE /:id` |
 | `/tasks/tags` | `GET /` (with `taskCount`), `POST /` (`{ name, color }`, 409 on duplicate name), `PUT /:id`, `DELETE /:id`. Tasks: `PATCH /tasks/:id/tags` (`{ tag_ids }`); `POST`/`PUT /tasks` accept optional `tag_ids` (omitted = unchanged) |
@@ -653,6 +662,7 @@ neura-api/
   - Relations: userId, listId (optional; set to null when the list is deleted), goalId (optional), subtasks
   - Repeat: `repeat` (`ReminderRepeat` enum), `repeatInterval`, `repeatWeekdays`, `repeatUntil`, `repeatStart` (series anchor), `repeatFromId` (the occurrence it was created from). See "Repeating tasks".
   - `showInTasks` (default `true`): tasks created from a goal page default to `false` and appear only on that goal. `GET /tasks` and `/tasks/calendar` return only `showInTasks: true`, each with its `goal` (`id`, `title`, `parent`). Unlinking a task or deleting its goal sets the flag back to `true`, so the task stays visible.
+  - `position` (default `0`): the manual order of the "Custom" sort. See "Sort and manual order".
 - `SubTask`: title, completed, taskId (cascade delete)
 - `TaskTag`: name (unique per user), color (`colors` union), userId. Many-to-many with `Task` (implicit join table); tasks return `tags: { id, name, color }[]`.
 - `Note`: title, description (HTML from TipTap), color, userId; optional folderId, goalId, taskId, listId (all set null when the target is deleted)
