@@ -88,9 +88,14 @@ src/
 │   └── router.tsx                 # All routes (see "Routes" below)
 ├── layouts/
 │   ├── AppLayout.tsx              # SidebarProvider + SidebarNav + Header + <Outlet/> + Toaster
-│   ├── Header.tsx                 # Top bar: 3-column grid (sidebar trigger · centred logo on mobile · bell + user menu)
+│   ├── Header.tsx                 # App bar: left = sidebar trigger (md+, or wherever the dock is hidden) + logo on phones;
+│   │                              # right = search, bell, user menu
+│   ├── MobileDock.tsx             # Phones (< md): floating pill tab bar: Tasks · Habits · Ideas · Assistant · Menu (opens the sidebar);
+│   │                              # due-task count + new-ideas dot. Hidden on the note editor
+│   ├── bottomChrome.ts            # hidesDock(pathname), DOCK_SPACE_CLASS (`--dock-space`: room kept under <main>, toasts, assistant chat)
 │   ├── NeuraLogo.tsx              # Brain mark tile, shared by SidebarNav and Header
-│   ├── QuickAccessFab.tsx         # Floating speed-dial on every page (hidden on /assistant and the note editor):
+│   ├── QuickAccessFab.tsx         # Floating speed-dial on every page; on phones a round button in line with the dock
+│   │                              # (hidden on the note editor, and on /assistant on md+):
 │   │                              # quick capture → Brainstorms inbox, plus Assistant / Brainstorms / Reminders / Tasks
 │   ├── SidebarNav.tsx             # Main navigation menu (also lists task lists, "add list")
 │   └── UserProfileMenu.tsx        # Avatar dropdown, sign out
@@ -272,7 +277,7 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
 - Code used by a single feature belongs inside that feature. Move it to `components/shared`, `lib`, `hooks` or `types` only when two or more features need it.
 - Features should not import from each other. Allowed exceptions:
   - `dashboard` imports from all features
-  - `layouts/SidebarNav` imports from `tasks`; `layouts/QuickAccessFab` uses `tasks`, `reminders` and `brainstorms` hooks
+  - `layouts/SidebarNav` imports from `tasks`; `layouts/QuickAccessFab` uses `tasks`, `reminders` and `brainstorms` hooks; `layouts/MobileDock` uses `tasks` and `brainstorms` hooks
   - `assistant/pages/AssistantPage` uses the `tasks`, `habits`, `goals`, `notes`, `reminders` and `brainstorms` list hooks for @mentions
   - `goals` uses `reminders` (`ReminderList`, `ReminderFormDialog`, `formatWhen`)
   - `tasks/TaskDetail` and `notes/NoteEditor` use `reminders/ReminderFormDialog` ("Remind me")

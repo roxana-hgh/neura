@@ -7,12 +7,14 @@ import { useBrainstorms, useCreateBrainstorm } from "@/features/brainstorms/hook
 import { isNew } from "@/features/brainstorms/lib/brainstormText";
 import { useTasks } from "@/features/tasks/hooks/useTasks";
 import { getTaskStats } from "@/features/tasks/utils/taskStats";
+import { hidesDock } from "@/layouts/bottomChrome";
 import { cn } from "@/lib/utils";
 
 const CAPTURE_MAX = 5000;
 
-/** Pages with their own bottom UI (chat input, editor toolbar) where the FAB would sit in the way */
-const HIDDEN_ON = [/^\/assistant/, /^\/note\//, /^\/notes\/add/];
+/** On md+ the FAB floats over the page, so it is also hidden where it would cover the chat input.
+ *  On phones it sits in the dock row, below the input, so it stays there. */
+const isAssistant = (pathname: string) => /^\/assistant/.test(pathname);
 
 interface QuickAccessItem {
   to: string;
@@ -100,7 +102,7 @@ function QuickCapture({ autoFocus }: { autoFocus: boolean }) {
   );
 }
 
-/** Floating speed-dial (bottom-right) on every page: quick capture + shortcuts with live hints */
+/** Floating speed-dial (bottom-right, beside the MobileDock on phones) on every page: quick capture + shortcuts with live hints */
 function QuickAccessFab() {
   const { pathname } = useLocation();
   // the page it was opened on: navigating anywhere (links, back button, search palette…) closes it
@@ -174,7 +176,7 @@ function QuickAccessFab() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  if (HIDDEN_ON.some((re) => re.test(pathname))) return null;
+  if (hidesDock(pathname)) return null;
 
   return (
     <>
@@ -189,7 +191,13 @@ function QuickAccessFab() {
         />
       )}
 
-      <div className="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-3">
+      {/* phones: in line with the MobileDock (same bottom gap and height); md+: bottom-right corner */}
+      <div
+        className={cn(
+          "fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-3 md:right-5 md:bottom-[calc(1.25rem+env(safe-area-inset-bottom))]",
+          isAssistant(pathname) && "md:hidden",
+        )}
+      >
         {open && (
           <div id="quick-access-menu" className="flex flex-col items-end gap-2.5">
             <QuickCapture autoFocus={finePointer} />
@@ -227,7 +235,7 @@ function QuickAccessFab() {
           aria-controls="quick-access-menu"
           title="Quick access"
           onClick={() => setOpen(!open)}
-          className="flex size-14 cursor-pointer items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-transform hover:scale-105 active:scale-95"
+          className="flex size-14 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-transform hover:scale-105 active:scale-95 [-webkit-tap-highlight-color:transparent] md:rounded-2xl"
         >
           <span className={cn("transition-transform duration-200", open && "rotate-90")}>
             {open ? <X className="size-6" /> : <Zap className="size-6" />}

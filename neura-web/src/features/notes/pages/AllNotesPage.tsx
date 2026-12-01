@@ -197,7 +197,7 @@ function AllNotesPage() {
       <Link
         to={newNoteHref}
         aria-label="New note"
-        className="fixed right-5 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-transform active:scale-95 sm:hidden"
+        className="fixed right-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-transform active:scale-95 sm:hidden"
       >
         <Plus className="size-6" />
       </Link>

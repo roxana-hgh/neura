@@ -260,7 +260,7 @@ export default function AssistantPage() {
   const showChips = !!contextChips || !input.trim();
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-5.5rem)] w-full max-w-3xl flex-col">
+    <div className="mx-auto flex h-[calc(100dvh-4.25rem-var(--dock-space,1.25rem))] w-full max-w-3xl flex-col">
       {/* Top bar */}
       {hasMessages && (
         <div className="flex items-center justify-between gap-2 px-1 sm:px-4">
