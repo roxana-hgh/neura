@@ -7,6 +7,7 @@ import { HabitCardHeader } from "@/features/habits/components/HabitCardHeader";
 import type { HabitActions } from "@/features/habits/components/HabitMenu";
 import { useWeekStartsOn } from "@/hooks/useWeekStartsOn";
 import { getWeekdayLabels } from "@/lib/weekStart";
+import { useTranslation } from "react-i18next";
 
 interface ContributionGridProps {
   habit: Habit;
@@ -57,7 +58,7 @@ function ContributionGrid({ habit, start, end, today, onToggle }: ContributionGr
   return (
     <div ref={scrollRef} className="relative overflow-x-auto pb-1">
       <div className="inline-flex gap-1.5">
-        <div className="sticky left-0 z-10 flex flex-col gap-0.75 bg-card pr-1 text-[9px] leading-3 text-muted-foreground">
+        <div className="sticky start-0 z-10 flex flex-col gap-0.75 bg-card pe-1 text-[9px] leading-3 text-muted-foreground">
           <span className="h-4" />
           {weekdayLabels.map((w, i) => (
             <span key={i} className="h-3">{w}</span>
@@ -69,7 +70,7 @@ function ContributionGrid({ habit, start, end, today, onToggle }: ContributionGr
             <div key={week[0]} className="flex flex-col gap-0.75" data-today={week.includes(today) || undefined}>
               <span className="relative h-4">
                 {labels[i] && (
-                  <span className="absolute left-0 top-0 whitespace-nowrap text-[10px] text-muted-foreground">
+                  <span className="absolute start-0 top-0 whitespace-nowrap text-[10px] text-muted-foreground">
                     {labels[i]}
                   </span>
                 )}
@@ -107,6 +108,7 @@ interface YearHeatmapProps extends HabitActions {
 }
 
 export function YearHeatmap({ habits, view, rangeStart, rangeEnd, today, onToggle, onEdit, onDelete }: YearHeatmapProps) {
+  const { t } = useTranslation();
   return (
     <div className="grid gap-4">
       {habits.map((habit) => {
@@ -124,7 +126,7 @@ export function YearHeatmap({ habits, view, rangeStart, rangeEnd, today, onToggl
             <HabitCardHeader
               habit={habit}
               today={today}
-              periodLabel={view === "year" ? `in ${rangeStart.slice(0, 4)}` : "all time"}
+              periodLabel={view === "year" ? t("habits.period.inYear", { year: rangeStart.slice(0, 4) }) : t("habits.period.allTime")}
               onEdit={onEdit}
               onDelete={onDelete}
             />
@@ -136,8 +138,7 @@ export function YearHeatmap({ habits, view, rangeStart, rangeEnd, today, onToggl
               onToggle={(k) => onToggle(habit.id, k)}
             />
             <p className="text-[11px] text-muted-foreground">
-              {habit.totalCompleted} check-in{habit.totalCompleted === 1 ? "" : "s"} total · started{" "}
-              {format(fromDayKey(habit.startKey), "MMM d, yyyy")}
+              {t("habits.year.total", { count: habit.totalCompleted, date: format(fromDayKey(habit.startKey), "MMM d, yyyy") })}
             </p>
           </div>
         );

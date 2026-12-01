@@ -1,3 +1,4 @@
+import i18n from "@/i18n/i18n";
 /** For each data-changing tool: the badge label, what to refresh, and where the item lives. */
 interface ToolActionInfo {
   verb: string;
@@ -12,41 +13,41 @@ const goalPath = (id: string) => `/goal/${id}`;
 const notePath = (id: string) => `/note/${id}`;
 
 export const TOOL_ACTIONS: Record<string, ToolActionInfo> = {
-  create_task: { verb: "Added task", queries: TASKS, path: taskPath },
-  update_task: { verb: "Updated task", queries: TASKS, path: taskPath },
-  delete_task: { verb: "Deleted task", queries: TASKS },
-  add_subtasks: { verb: "Broke down", queries: TASKS, path: taskPath },
-  update_subtask: { verb: "Subtask", queries: TASKS, path: taskPath },
-  bulk_update_tasks: { verb: "Updated", queries: TASKS, path: taskPath },
-  create_task_list: { verb: "New list", queries: ["task-lists"], path: (id) => `/list/${id}` },
+  create_task: { get verb() { return i18n.t("assistant.tools.create_task"); }, queries: TASKS, path: taskPath },
+  update_task: { get verb() { return i18n.t("assistant.tools.update_task"); }, queries: TASKS, path: taskPath },
+  delete_task: { get verb() { return i18n.t("assistant.tools.delete_task"); }, queries: TASKS },
+  add_subtasks: { get verb() { return i18n.t("assistant.tools.add_subtasks"); }, queries: TASKS, path: taskPath },
+  update_subtask: { get verb() { return i18n.t("assistant.tools.update_subtask"); }, queries: TASKS, path: taskPath },
+  bulk_update_tasks: { get verb() { return i18n.t("assistant.tools.bulk_update_tasks"); }, queries: TASKS, path: taskPath },
+  create_task_list: { get verb() { return i18n.t("assistant.tools.create_task_list"); }, queries: ["task-lists"], path: (id) => `/list/${id}` },
 
-  create_habit: { verb: "New habit", queries: ["habits"], path: () => "/habits" },
-  update_habit: { verb: "Updated habit", queries: ["habits"], path: () => "/habits" },
-  delete_habit: { verb: "Deleted habit", queries: ["habits"] },
-  log_habit_completion: { verb: "Habit", queries: ["habits"] },
+  create_habit: { get verb() { return i18n.t("assistant.tools.create_habit"); }, queries: ["habits"], path: () => "/habits" },
+  update_habit: { get verb() { return i18n.t("assistant.tools.update_habit"); }, queries: ["habits"], path: () => "/habits" },
+  delete_habit: { get verb() { return i18n.t("assistant.tools.delete_habit"); }, queries: ["habits"] },
+  log_habit_completion: { get verb() { return i18n.t("assistant.tools.log_habit_completion"); }, queries: ["habits"] },
 
-  create_goal: { verb: "New goal", queries: ["goals", "reminders"], path: goalPath },
-  update_goal: { verb: "Updated goal", queries: ["goals", "reminders"], path: goalPath },
-  log_goal_progress: { verb: "Progress", queries: ["goals"], path: goalPath },
-  add_goal_note: { verb: "Goal", queries: ["goals"], path: goalPath },
-  set_goal_status: { verb: "Goal", queries: ["goals", "reminders"], path: goalPath },
-  add_goal_tasks: { verb: "Goal", queries: TASKS, path: goalPath },
-  link_to_goal: { verb: "Goal", queries: [...TASKS, "notes"], path: goalPath },
-  delete_goal: { verb: "Deleted goal", queries: [...TASKS, "reminders"] },
+  create_goal: { get verb() { return i18n.t("assistant.tools.create_goal"); }, queries: ["goals", "reminders"], path: goalPath },
+  update_goal: { get verb() { return i18n.t("assistant.tools.update_goal"); }, queries: ["goals", "reminders"], path: goalPath },
+  log_goal_progress: { get verb() { return i18n.t("assistant.tools.log_goal_progress"); }, queries: ["goals"], path: goalPath },
+  add_goal_note: { get verb() { return i18n.t("assistant.tools.add_goal_note"); }, queries: ["goals"], path: goalPath },
+  set_goal_status: { get verb() { return i18n.t("assistant.tools.set_goal_status"); }, queries: ["goals", "reminders"], path: goalPath },
+  add_goal_tasks: { get verb() { return i18n.t("assistant.tools.add_goal_tasks"); }, queries: TASKS, path: goalPath },
+  link_to_goal: { get verb() { return i18n.t("assistant.tools.link_to_goal"); }, queries: [...TASKS, "notes"], path: goalPath },
+  delete_goal: { get verb() { return i18n.t("assistant.tools.delete_goal"); }, queries: [...TASKS, "reminders"] },
 
-  create_reminder: { verb: "Reminder set", queries: REMINDERS, path: () => "/reminders" },
-  update_reminder: { verb: "Updated reminder", queries: REMINDERS, path: () => "/reminders" },
-  reminder_action: { verb: "Reminder", queries: REMINDERS, path: () => "/reminders" },
-  delete_reminder: { verb: "Deleted reminder", queries: REMINDERS },
+  create_reminder: { get verb() { return i18n.t("assistant.tools.create_reminder"); }, queries: REMINDERS, path: () => "/reminders" },
+  update_reminder: { get verb() { return i18n.t("assistant.tools.update_reminder"); }, queries: REMINDERS, path: () => "/reminders" },
+  reminder_action: { get verb() { return i18n.t("assistant.tools.reminder_action"); }, queries: REMINDERS, path: () => "/reminders" },
+  delete_reminder: { get verb() { return i18n.t("assistant.tools.delete_reminder"); }, queries: REMINDERS },
 
-  add_brainstorm: { verb: "Captured", queries: ["brainstorms"], path: () => "/brainstorms" },
-  update_brainstorm: { verb: "Reworded idea", queries: ["brainstorms"], path: () => "/brainstorms" },
-  sort_brainstorm: { verb: "Idea", queries: ["brainstorms", "tasks", ...REMINDERS], path: () => "/brainstorms" },
-  delete_brainstorm: { verb: "Deleted idea", queries: ["brainstorms"] },
+  add_brainstorm: { get verb() { return i18n.t("assistant.tools.add_brainstorm"); }, queries: ["brainstorms"], path: () => "/brainstorms" },
+  update_brainstorm: { get verb() { return i18n.t("assistant.tools.update_brainstorm"); }, queries: ["brainstorms"], path: () => "/brainstorms" },
+  sort_brainstorm: { get verb() { return i18n.t("assistant.tools.sort_brainstorm"); }, queries: ["brainstorms", "tasks", ...REMINDERS], path: () => "/brainstorms" },
+  delete_brainstorm: { get verb() { return i18n.t("assistant.tools.delete_brainstorm"); }, queries: ["brainstorms"] },
 
-  create_note: { verb: "New note", queries: ["notes"], path: notePath },
-  update_note: { verb: "Updated note", queries: ["notes"], path: notePath },
-  delete_note: { verb: "Deleted note", queries: ["notes"] },
+  create_note: { get verb() { return i18n.t("assistant.tools.create_note"); }, queries: ["notes"], path: notePath },
+  update_note: { get verb() { return i18n.t("assistant.tools.update_note"); }, queries: ["notes"], path: notePath },
+  delete_note: { get verb() { return i18n.t("assistant.tools.delete_note"); }, queries: ["notes"] },
 
-  log_focus_session: { verb: "Logged focus", queries: ["focus-sessions"], path: () => "/focus" },
+  log_focus_session: { get verb() { return i18n.t("assistant.tools.log_focus_session"); }, queries: ["focus-sessions"], path: () => "/focus" },
 };

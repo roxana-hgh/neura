@@ -10,10 +10,12 @@ import type { FocusSession } from "@/features/focus/types/focusSession";
 import AlertDialog from "@/components/shared/AlertDialog";
 import { LucideTimer } from "lucide-react";
 import SessionCard from "@/features/focus/components/sessions/SessionCard";
+import { useTranslation } from "react-i18next";
 
 const PAGE_SIZE = 12;
 
 function SessionHistory() {
+  const { t } = useTranslation();
   const range = useFocusTimerStore((s) => s.historyRange);
   const setRange = useFocusTimerStore((s) => s.setHistoryRange);
   const tag = useFocusTimerStore((s) => s.historyTag);
@@ -49,17 +51,17 @@ function SessionHistory() {
     if (!id) return;
     deleteSession(id, {
       onSuccess: () => {
-        toast.success("Session deleted");
+        toast.success(t("focus.toast.deleted"));
         setItems((prev) => prev.filter((s) => s.id !== id));
       },
-      onError: () => toast.error("Couldn't delete the session"),
+      onError: () => toast.error(t("focus.toast.deleteFailed")),
     });
   };
 
   return (
     <section className="rounded-3xl border bg-card/50 p-4 md:p-6">
       <div className="mb-4 flex items-baseline justify-between">
-        <h2 className="text-lg font-semibold tracking-tight text-foreground">History</h2>
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">{t("focus.history.title")}</h2>
         <span className="text-xs text-muted-foreground tabular-nums">
           {data?.total ?? 0} {data?.total === 1 ? "session" : "sessions"}
         </span>
@@ -78,8 +80,8 @@ function SessionHistory() {
           <div className="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
             <LucideTimer size={20} />
           </div>
-          <p className="text-sm font-medium text-foreground">No sessions yet</p>
-          <p className="text-xs text-muted-foreground">Finish a focus session and it will show up here.</p>
+          <p className="text-sm font-medium text-foreground">{t("focus.history.empty")}</p>
+          <p className="text-xs text-muted-foreground">{t("focus.history.emptyHint")}</p>
         </div>
       ) : (
         <>
@@ -97,7 +99,7 @@ function SessionHistory() {
           {data?.hasMore && (
             <div className="mt-5 flex justify-center">
               <Button variant="outline" size="sm" disabled={isFetching} onClick={() => setPage((p) => p + 1)}>
-                {isFetching ? "Loading..." : "Load more"}
+                {isFetching ? t("focus.history.loading") : t("focus.history.loadMore")}
               </Button>
             </div>
           )}
@@ -108,10 +110,9 @@ function SessionHistory() {
       <AlertDialog
         open={deletingId !== null}
         setOpen={(open) => !open && setDeletingId(null)}
-        title="Delete session?"
-        description="This focus session will be removed from your history."
-        acceptButtonText="Delete"
-        cancelButtonText="Cancel"
+        title={t("focus.history.deleteTitle")}
+        description={t("focus.history.deleteBody")}
+        acceptButtonText={t("common.delete")}
         AcceptButtonVariant="danger"
         onConfirm={handleDelete}
       />

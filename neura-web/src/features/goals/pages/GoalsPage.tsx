@@ -10,10 +10,11 @@ import { GoalFormDialog } from "@/features/goals/components/GoalFormDialog";
 import { useGoals } from "@/features/goals/hooks/useGoals";
 import { PERIOD_OPTIONS } from "@/features/goals/lib/goalPeriod";
 import type { Goal } from "@/features/goals/types/goal";
+import { useTranslation } from "react-i18next";
 
 type Tab = "active" | "closed" | "archived";
 
-const EXAMPLES = ["Read 4 books this quarter", "Run 50 km this month", "Save $1,000 by the end of the year"];
+const EXAMPLES = ["goals.page.example1", "goals.page.example2", "goals.page.example3"] as const;
 
 function GoalGrid({ goals }: { goals: Goal[] }) {
   return (
@@ -36,6 +37,7 @@ function Group({ title, goals, tone }: { title: string; goals: Goal[]; tone?: "r
 }
 
 export function GoalsPage() {
+  const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>("active");
   const [formOpen, setFormOpen] = useState(false);
   const [initialTitle, setInitialTitle] = useState("");
@@ -62,35 +64,35 @@ export function GoalsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Plan"
-        title="Goals"
-        description="What you're working toward this week, month and year."
+        eyebrow={t("goals.page.eyebrow")}
+        title={t("goals.page.title")}
+        description={t("goals.page.description")}
         actions={
 
           <Button type="button" size="sm" onClick={() => create()}>
-            <Plus /> New goal
+            <Plus /> {t("goals.page.newGoal")}
           </Button>
         }
       />
 
       <div className="grid grid-cols-2 gap-1.5 sm:gap-3 lg:grid-cols-4">
-        <StatTile isLoading={isLoading} icon={<Target className="size-3.5 text-primary" />} label="Active" value={open.filter((g) => g.status === "active").length} />
-        <StatTile isLoading={isLoading} icon={<TrendingUp className="size-3.5 text-sky-500" />} label="On track" value={onTrack} hint="keeping up with the calendar" />
+        <StatTile isLoading={isLoading} icon={<Target className="size-3.5 text-primary" />} label={t("goals.page.active")} value={open.filter((g) => g.status === "active").length} />
+        <StatTile isLoading={isLoading} icon={<TrendingUp className="size-3.5 text-sky-500" />} label={t("goals.page.onTrack")} value={onTrack} hint={t("goals.page.onTrackHint")} />
         <StatTile
           isLoading={isLoading}
           icon={<CircleAlert className="size-3.5 text-amber-500" />}
-          label="Needs review"
+          label={t("goals.page.needsReview")}
           value={review.length}
-          hint={review.length ? "deadline passed — decide what's next" : "Nothing to review"}
+          hint={review.length ? t("goals.page.needsReviewHint") : t("goals.page.nothingToReview")}
         />
-        <StatTile isLoading={isLoading} icon={<Trophy className="size-3.5 text-emerald-500" />} label="Completed" value={completedThisYear} hint={`in ${thisYear}`} />
+        <StatTile isLoading={isLoading} icon={<Trophy className="size-3.5 text-emerald-500" />} label={t("goals.page.completed")} value={completedThisYear} hint={t("goals.page.inYear", { year: thisYear })} />
       </div>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="px-1">
         <TabsList>
-          <TabsTrigger value="active" className="text-xs">In progress</TabsTrigger>
-          <TabsTrigger value="closed" className="text-xs">Finished</TabsTrigger>
-          <TabsTrigger value="archived" className="gap-1.5 text-xs"><Archive className="size-3" /> Archived</TabsTrigger>
+          <TabsTrigger value="active" className="text-xs">{t("goals.page.inProgress")}</TabsTrigger>
+          <TabsTrigger value="closed" className="text-xs">{t("goals.page.finished")}</TabsTrigger>
+          <TabsTrigger value="archived" className="gap-1.5 text-xs"><Archive className="size-3" /> {t("goals.page.archived")}</TabsTrigger>
         </TabsList>
       </Tabs>
 
@@ -102,20 +104,20 @@ export function GoalsPage() {
         tab === "active" ? (
           <EmptyState
             icon={Flag}
-            title="Set your first goal"
-            description="Pick a time frame and a name — you can add steps, tasks and reminders later."
+            title={t("goals.page.firstTitle")}
+            description={t("goals.page.firstHint")}
             action={
               <div className="flex flex-col items-center gap-3">
-                <Button size="sm" onClick={() => create()}> <Plus /> New goal</Button>
+                <Button size="sm" onClick={() => create()}> <Plus /> {t("goals.page.newGoal")}</Button>
                 <div className="flex flex-wrap justify-center gap-1.5">
                   {EXAMPLES.map((e) => (
                     <button
                       key={e}
                       type="button"
-                      onClick={() => create(e)}
+                      onClick={() => create(t(e))}
                       className="cursor-pointer rounded-full border border-dashed border-border px-3 py-1 text-xs text-muted-foreground hover:border-primary/50 hover:text-foreground"
                     >
-                      {e}
+                      {t(e)}
                     </button>
                   ))}
                 </div>
@@ -125,13 +127,13 @@ export function GoalsPage() {
         ) : (
           <EmptyState
             icon={tab === "closed" ? Trophy : Archive}
-            title={tab === "closed" ? "No finished goals yet" : "Nothing archived"}
-            description={tab === "closed" ? "Completed and cancelled goals show up here." : "Archive goals you want out of the way but not deleted."}
+            title={tab === "closed" ? t("goals.page.noFinished") : t("goals.page.noArchived")}
+            description={tab === "closed" ? t("goals.page.noFinishedHint") : t("goals.page.noArchivedHint")}
           />
         )
       ) : tab === "active" ? (
         <div className="space-y-6">
-          <Group title="Needs review" goals={review} tone="review" />
+          <Group title={t("goals.page.needsReview")} goals={review} tone="review" />
           {PERIOD_OPTIONS.map((p) => (
             <Group key={p.value} title={p.group} goals={open.filter((g) => !g.needsReview && g.period === p.value)} />
           ))}

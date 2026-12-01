@@ -3,6 +3,8 @@
  * editor can show it as a labelled card instead of a bare URL. Pure functions, no network.
  */
 
+import i18n from "@/i18n/i18n";
+
 export type LinkProviderId =
   | "youtube"
   | "x"
@@ -214,4 +216,19 @@ export function titleFromUrl(raw: string): string {
   } catch {
     return last;
   }
+}
+
+const KIND_KEYS = {
+  Video: "video", Short: "short", Playlist: "playlist", Channel: "channel", Link: "link", Post: "post",
+  Profile: "profile", Reel: "reel", Story: "story", Song: "song", Album: "album", Episode: "episode",
+  Podcast: "podcast", Artist: "artist", Track: "track", Gist: "gist", Repository: "repository",
+  Company: "company", Job: "job", Community: "community", Article: "article", Website: "website",
+} as const;
+
+/** The card's kind ("Video", "Pull request #12") in the current language; `kind` itself stays English. */
+export function kindLabel(kind: string): string {
+  const numbered = /^(Pull request|Issue) #(\d*)$/.exec(kind);
+  if (numbered) return i18n.t(numbered[1] === "Issue" ? "notes.embed.issue" : "notes.embed.pullRequest", { num: numbered[2] }).trim();
+  const key = KIND_KEYS[kind as keyof typeof KIND_KEYS];
+  return key ? i18n.t(`notes.embed.kinds.${key}`) : kind;
 }

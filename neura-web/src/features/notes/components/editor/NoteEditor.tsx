@@ -20,6 +20,7 @@ import type { colors } from "@/types/color";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface NoteEditorProps {
   /** Undefined for a new note; it is created on the first autosave */
@@ -48,6 +49,7 @@ const resizeTitle = (el: HTMLTextAreaElement | null) => {
 };
 
 function NoteEditor({ note, onCreated, initialLinks }: NoteEditorProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const keyboardInset = useKeyboardInset();
@@ -178,8 +180,8 @@ function NoteEditor({ note, onCreated, initialLinks }: NoteEditorProps) {
     if (!id) return;
     deleteNote
       .mutateAsync(id)
-      .then(() => toast.success("Note deleted"))
-      .catch(() => toast.error("Failed to delete note"));
+      .then(() => toast.success(t("notes.toast.deleted")))
+      .catch(() => toast.error(t("notes.toast.deleteFailed")));
   };
 
   const palette = getNoteColor(color);
@@ -203,7 +205,7 @@ function NoteEditor({ note, onCreated, initialLinks }: NoteEditorProps) {
             // a brand-new note gets its id on the first save
             const id = getNoteId();
             if (id) setRemindNoteId(id);
-            else toast.default("Type something first so the note is saved");
+            else toast.default(t("notes.toast.typeFirst"));
           }}
         />
         {!isMobile && editor && (
@@ -221,8 +223,8 @@ function NoteEditor({ note, onCreated, initialLinks }: NoteEditorProps) {
           dir="auto"
           maxLength={150}
           autoFocus={!note}
-          placeholder="Title"
-          aria-label="Note title"
+          placeholder={t("notes.editor.titlePlaceholder")}
+          aria-label={t("notes.editor.titleLabel")}
           onChange={(e) => {
             setTitle(e.target.value);
             resizeTitle(e.target);
@@ -282,9 +284,9 @@ function NoteEditor({ note, onCreated, initialLinks }: NoteEditorProps) {
 
       {confirmDelete && (
         <AlertDialog
-          title="Delete note"
-          description={`Delete "${title.trim() || "Untitled"}"? This can't be undone.`}
-          acceptButtonText="Delete"
+          title={t("notes.editor.deleteTitle")}
+          description={t("notes.editor.deleteBody", { title: title.trim() || t("notes.untitled") })}
+          acceptButtonText={t("common.delete")}
           AcceptButtonVariant="danger"
           open={confirmDelete}
           setOpen={setConfirmDelete}
@@ -297,8 +299,8 @@ function NoteEditor({ note, onCreated, initialLinks }: NoteEditorProps) {
         onOpenChange={(o) => !o && setRemindNoteId(null)}
         lockLink
         defaults={remindNoteId ? {
-          title: `Review: ${title.trim() || "Untitled"}`,
-          link: { type: "note", id: remindNoteId, title: title.trim() || "Untitled" },
+          title: t("notes.editor.reviewTitle", { title: title.trim() || t("notes.untitled") }),
+          link: { type: "note", id: remindNoteId, title: title.trim() || t("notes.untitled") },
         } : undefined}
       />
     </div>

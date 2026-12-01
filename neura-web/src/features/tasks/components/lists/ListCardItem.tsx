@@ -4,6 +4,7 @@ import type { TaskList } from "@/features/tasks/types/task";
 import { getListCardIconColorClass, getListColorClass } from "@/features/tasks/utils/colorMapper";
 import { useTaskProgress } from "@/features/tasks/utils/taskProgress";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface ListCardProps {
   list: TaskList;
@@ -11,6 +12,7 @@ interface ListCardProps {
 }
 
 function ListCardItem({ list, className }: ListCardProps) {
+  const { t } = useTranslation();
   const { totalTasks, completedTasks, percentTasks } = useTaskProgress(list.id ?? 0);
   const allDone = totalTasks > 0 && completedTasks === totalTasks;
 
@@ -29,19 +31,19 @@ function ListCardItem({ list, className }: ListCardProps) {
           <FolderOpen className="relative size-4.5" />
         </span>
         <span className="text-xs tabular-nums text-muted-foreground">
-          {totalTasks} {totalTasks === 1 ? "task" : "tasks"}
+          {t("tasks.count", { count: totalTasks })}
         </span>
       </div>
 
       <h3 dir="auto" className="truncate font-medium">{list.name}</h3>
       <p dir="auto" className="mt-0.5 line-clamp-2 min-h-10 text-sm text-muted-foreground">
-        {list.description || "No description"}
+        {list.description || t("common.noDescription")}
       </p>
 
       <div className="mt-4 space-y-1.5">
         <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span className="tabular-nums">
-            {completedTasks}/{totalTasks} done
+            {t("tasks.lists.doneCount", { done: completedTasks, total: totalTasks })}
           </span>
           <span className={cn("tabular-nums", allDone && "text-emerald-600 dark:text-emerald-400")}>
             {percentTasks}%

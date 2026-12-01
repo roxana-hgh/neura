@@ -9,19 +9,21 @@ import { useTasksStore, type TagMatchMode } from "@/features/tasks/stores/tasksS
 import type { Task } from "@/features/tasks/types/task";
 import { TAG_STYLES } from "@/features/tasks/utils/taskTags";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface IProps {
   /** The page's tasks (before tag filtering), for the per-tag counts */
   tasks?: Task[];
 }
 
-const MATCH_OPTIONS: { value: TagMatchMode; label: string }[] = [
-  { value: "any", label: "Any" },
-  { value: "all", label: "All" },
-];
+const MATCH_OPTIONS = [
+  { value: "any", label: "tasks.tags.anyTags" },
+  { value: "all", label: "tasks.tags.allTags" },
+] as const satisfies readonly { value: TagMatchMode; label: string }[];
 
 /** "Tags" header button: pick tags to filter the task list by. */
 function TagFilter({ tasks }: IProps) {
+  const { t } = useTranslation();
   const { data: tags = [], isPending } = useTaskTags();
   const tagFilter = useTasksStore((s) => s.tagFilter);
   const tagMatch = useTasksStore((s) => s.tagMatch);
@@ -53,14 +55,14 @@ function TagFilter({ tasks }: IProps) {
             type="button"
             variant="outline"
             size="sm"
-            aria-label={activeCount ? `Filter by tag (${activeCount} selected)` : "Filter by tag"}
+            aria-label={activeCount ? t("tasks.tags.filterBySelected", { count: activeCount }) : t("tasks.tags.filterBy")}
             className={cn(
               "cursor-pointer gap-1.5 px-2.5",
               activeCount > 0 && "border-primary/40 bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary",
             )}
           >
             <Tags className="size-3.5" />
-            <span className="text-xs">Tags</span>
+            <span className="text-xs">{t("tasks.tags.tags")}</span>
             {activeCount > 0 && (
               <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold tabular-nums text-primary-foreground">
                 {activeCount}
@@ -71,14 +73,14 @@ function TagFilter({ tasks }: IProps) {
 
         <PopoverContent align="end" className="w-64 p-0">
           <div className="flex items-center justify-between px-3 pt-3 pb-2">
-            <p className="text-xs font-semibold">Filter by tag</p>
+            <p className="text-xs font-semibold">{t("tasks.tags.filterBy")}</p>
             {activeCount > 0 && (
               <button
                 type="button"
                 onClick={clearTagFilter}
                 className="cursor-pointer text-xs text-muted-foreground hover:text-foreground"
               >
-                Clear
+                {t("common.clear")}
               </button>
             )}
           </div>
@@ -89,8 +91,8 @@ function TagFilter({ tasks }: IProps) {
                 autoFocus
                 dir="auto"
                 value={query}
-                placeholder="Find a tag…"
-                aria-label="Find a tag"
+                placeholder={t("tasks.tags.find")}
+                aria-label={t("tasks.tags.findLabel")}
                 onChange={(e) => setQuery(e.target.value)}
                 className="h-8 border-transparent bg-muted/60 shadow-none focus-visible:border-ring"
               />
@@ -110,7 +112,7 @@ function TagFilter({ tasks }: IProps) {
                   role="option"
                   aria-selected={selected}
                   onClick={() => toggleTagFilter(tag.id)}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent"
                 >
                   <span
                     className={cn(
@@ -131,21 +133,21 @@ function TagFilter({ tasks }: IProps) {
 
             {!isPending && tags.length === 0 && (
               <div className="px-3 py-4 text-center">
-                <p className="text-sm font-medium">No tags yet</p>
+                <p className="text-sm font-medium">{t("tasks.tags.noTags")}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Add tags from a task's form or detail, or create them here.
+                  {t("tasks.tags.noTagsHint")}
                 </p>
               </div>
             )}
             {tags.length > 0 && visible.length === 0 && (
-              <p className="px-2 py-3 text-center text-xs text-muted-foreground">No matching tags</p>
+              <p className="px-2 py-3 text-center text-xs text-muted-foreground">{t("tasks.tags.noMatching")}</p>
             )}
           </div>
 
           {activeCount > 1 && (
             <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
-              <span className="text-xs text-muted-foreground">Show tasks with</span>
-              <div className="flex rounded-md bg-muted p-0.5" role="radiogroup" aria-label="Match tags">
+              <span className="text-xs text-muted-foreground">{t("tasks.tags.showWith")}</span>
+              <div className="flex rounded-md bg-muted p-0.5" role="radiogroup" aria-label={t("tasks.tags.match")}>
                 {MATCH_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
@@ -160,7 +162,7 @@ function TagFilter({ tasks }: IProps) {
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    {opt.label} tags
+                    {t(opt.label)}
                   </button>
                 ))}
               </div>
@@ -173,7 +175,7 @@ function TagFilter({ tasks }: IProps) {
               onClick={() => setManageOpen(true)}
               className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
             >
-              <Settings2 className="size-3.5" /> {tags.length ? "Manage tags" : "Create a tag"}
+              <Settings2 className="size-3.5" /> {tags.length ? t("tasks.tags.manage") : t("tasks.tags.createTag")}
             </button>
           </div>
         </PopoverContent>

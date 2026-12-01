@@ -9,8 +9,11 @@ import {
   useDisablePush, useEnablePush, useNotificationSettings, usePushState, useSendTestNotification,
   useUpdateNotificationSettings,
 } from "@/features/notifications/hooks/useNotifications";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n/i18n";
 
-const hourLabel = (h: number) => `${h % 12 || 12}:00 ${h < 12 ? "AM" : "PM"}`;
+const hourLabel = (h: number) =>
+  i18n.t("notifications.hour", { hour: h % 12 || 12, meridiem: i18n.t(h < 12 ? "common.am" : "common.pm") });
 const MORNING_HOURS = [5, 6, 7, 8, 9, 10, 11, 12];
 const EVENING_HOURS = [15, 16, 17, 18, 19, 20, 21, 22];
 
@@ -52,6 +55,7 @@ function PreferenceRow({ icon, title, description, checked, disabled, onChange, 
 }
 
 function DeviceStatus() {
+  const { t } = useTranslation();
   const { data: push } = usePushState();
   const { data: settings } = useNotificationSettings();
   const enable = useEnablePush();
@@ -62,18 +66,18 @@ function DeviceStatus() {
 
   if (!push.supported || settings?.pushAvailable === false) {
     return (
-      <StatusBox tone="muted" icon={<BellOff className="size-4" />} title="Not available here">
+      <StatusBox tone="muted" icon={<BellOff className="size-4" />} title={t("notifications.settings.unavailable")}>
         {push.supported
-          ? "Push isn't set up on the server yet. In-app alerts still work."
-          : "This browser can't show notifications. Try Chrome on Android, or install Neura as an app."}
+          ? t("notifications.settings.noServer")
+          : t("notifications.settings.noBrowser")}
       </StatusBox>
     );
   }
 
   if (push.permission === "denied") {
     return (
-      <StatusBox tone="danger" icon={<BellOff className="size-4" />} title="Blocked by your browser">
-        Tap the lock icon next to the address, open Permissions and allow Notifications. Then come back here.
+      <StatusBox tone="danger" icon={<BellOff className="size-4" />} title={t("notifications.settings.blocked")}>
+        {t("notifications.settings.blockedHint")}
       </StatusBox>
     );
   }
@@ -83,14 +87,14 @@ function DeviceStatus() {
       <StatusBox
         tone="muted"
         icon={<BellRing className="size-4" />}
-        title="Notifications are off on this device"
+        title={t("notifications.settings.off")}
         action={
           <Button size="sm" onClick={() => enable.mutate()} disabled={enable.isPending}>
-            Turn on
+            {t("notifications.settings.turnOn")}
           </Button>
         }
       >
-        Get reminders and task nudges even when Neura is closed.
+        {t("notifications.settings.offHint")}
       </StatusBox>
     );
   }
@@ -99,19 +103,19 @@ function DeviceStatus() {
     <StatusBox
       tone="success"
       icon={<BellRing className="size-4" />}
-      title="On for this device"
+      title={t("notifications.settings.on")}
       action={
         <div className="flex gap-2">
           <Button size="sm" variant="outline" onClick={() => sendTest.mutate()} disabled={sendTest.isPending}>
-            <Send className="size-3.5" /> Test
+            <Send className="size-3.5" /> {t("notifications.settings.test")}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => disable.mutate()} disabled={disable.isPending}>
-            Turn off
+            {t("notifications.settings.turnOff")}
           </Button>
         </div>
       }
     >
-      {settings && settings.devices > 1 ? `Also on ${settings.devices - 1} other device${settings.devices > 2 ? "s" : ""}.` : "You'll hear from us only when it matters."}
+      {settings && settings.devices > 1 ? t("notifications.settings.otherDevices", { count: settings.devices - 1 }) : t("notifications.settings.onlyWhenMatters")}
     </StatusBox>
   );
 }
@@ -139,30 +143,31 @@ function StatusBox({ tone, icon, title, action, children }: {
 }
 
 function NotificationsSection() {
+  const { t } = useTranslation();
   const { data: settings } = useNotificationSettings();
   const update = useUpdateNotificationSettings();
   const disabled = !settings;
 
   return (
     <SettingsSection
-      title="Notifications"
-      description="Pushes for due reminders and a short brief of your tasks. In-app alerts are always on."
+      title={t("notifications.settings.title")}
+      description={t("notifications.settings.description")}
     >
       <DeviceStatus />
 
       <div className="mt-2 divide-y divide-border">
         <PreferenceRow
           icon={<BellRing className="size-4" />}
-          title="Reminders"
-          description="The moment a reminder is due, with Done and Snooze right in the notification."
+          title={t("notifications.settings.reminders")}
+          description={t("notifications.settings.remindersHint")}
           checked={settings?.reminders ?? true}
           disabled={disabled}
           onChange={(v) => update.mutate({ reminders: v })}
         />
         <PreferenceRow
           icon={<Sun className="size-4" />}
-          title="Morning brief"
-          description="What's due today and anything overdue. Skipped on days with nothing due."
+          title={t("notifications.settings.morning")}
+          description={t("notifications.settings.morningHint")}
           checked={settings?.taskDigest ?? true}
           disabled={disabled}
           onChange={(v) => update.mutate({ task_digest: v })}
@@ -174,8 +179,8 @@ function NotificationsSection() {
         />
         <PreferenceRow
           icon={<Moon className="size-4" />}
-          title="Evening nudge"
-          description="A heads-up if today's tasks are still open. Silent when you're done."
+          title={t("notifications.settings.evening")}
+          description={t("notifications.settings.eveningHint")}
           checked={settings?.taskNudge ?? true}
           disabled={disabled}
           onChange={(v) => update.mutate({ task_nudge: v })}
@@ -189,7 +194,7 @@ function NotificationsSection() {
 
       <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
         <CalendarCheck className="size-3.5" />
-        Times follow your time zone{settings ? ` (${settings.timeZone})` : ""}.
+        {t("notifications.settings.timeZone", { zone: settings ? ` (${settings.timeZone})` : "" })}
       </p>
     </SettingsSection>
   );

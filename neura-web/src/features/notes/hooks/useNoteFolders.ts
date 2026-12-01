@@ -3,6 +3,7 @@ import { isAxiosError } from "axios";
 import type { NoteFolder, NoteFolderInput } from "@/features/notes/types/note";
 import { api } from "@/lib/api";
 import { toast } from "@/lib/toast";
+import i18n from "@/i18n/i18n";
 
 export const NOTE_FOLDERS_KEY = ["notes", "folders"] as const;
 
@@ -29,7 +30,7 @@ export const useCreateNoteFolder = () => {
     mutationFn: async (input: NoteFolderInput & { name: string }) =>
       (await api.post<NoteFolder>("/notes/folders", input)).data,
     onSuccess: () => refresh(qc),
-    onError: (err) => toast.error(errorMessage(err, "Couldn't create the folder")),
+    onError: (err) => toast.error(errorMessage(err, i18n.t("notes.toast.folderCreateFailed"))),
   });
 };
 
@@ -39,7 +40,7 @@ export const useUpdateNoteFolder = () => {
     mutationFn: async ({ id, input }: { id: string; input: NoteFolderInput }) =>
       (await api.patch<NoteFolder>(`/notes/folders/${id}`, input)).data,
     onSuccess: () => refresh(qc),
-    onError: (err) => toast.error(errorMessage(err, "Couldn't update the folder")),
+    onError: (err) => toast.error(errorMessage(err, i18n.t("notes.toast.folderUpdateFailed"))),
   });
 };
 
@@ -49,6 +50,6 @@ export const useDeleteNoteFolder = () => {
     mutationFn: ({ id, deleteNotes }: { id: string; deleteNotes: boolean }) =>
       api.delete(`/notes/folders/${id}`, { params: { notes: deleteNotes ? "delete" : "keep" } }),
     onSuccess: () => refresh(qc),
-    onError: () => toast.error("Couldn't delete the folder"),
+    onError: () => toast.error(i18n.t("notes.toast.folderDeleteFailed")),
   });
 };

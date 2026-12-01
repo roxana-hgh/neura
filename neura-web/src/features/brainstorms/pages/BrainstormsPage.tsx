@@ -21,6 +21,7 @@ import {
 import { groupByCaptureDay, isNew, matchesSearch, reviewQueue, timeAgo } from "@/features/brainstorms/lib/brainstormText";
 import type { Brainstorm, ReviewMode } from "@/features/brainstorms/types/brainstorm";
 import { toast } from "@/lib/toast";
+import { Trans, useTranslation } from "react-i18next";
 
 type Tab = "inbox" | "processed";
 
@@ -41,6 +42,7 @@ function ListSkeleton() {
 }
 
 export function BrainstormsPage() {
+  const { t } = useTranslation();
   const weekStartsOn = useWeekStartsOn();
   const captureRef = useRef<HTMLTextAreaElement>(null);
   const [tab, setTab] = useState<Tab>("inbox");
@@ -94,7 +96,7 @@ export function BrainstormsPage() {
   const startReview = (mode: ReviewMode) => {
     const items = reviewQueue(inboxItems, mode);
     if (!items.length) {
-      toast.default(mode === "daily" ? "Nothing new since your last reset" : "Your inbox is empty");
+      toast.default(mode === "daily" ? t("brainstorms.toast.nothingNew") : t("brainstorms.toast.inboxEmpty"));
       return;
     }
     setReview({ mode, items });
@@ -102,11 +104,11 @@ export function BrainstormsPage() {
 
   const dismiss = (item: Brainstorm) =>
     process.mutate({ id: item.id }, {
-      onSuccess: () => toast.default("Let go", { action: { label: "Undo", onClick: () => restore.mutate(item.id) } }),
+      onSuccess: () => toast.default(t("brainstorms.toast.letGo"), { action: { label: t("common.undo"), onClick: () => restore.mutate(item.id) } }),
     });
 
   const restoreItem = (item: Brainstorm) =>
-    restore.mutate(item.id, { onSuccess: () => toast.success("Back in your inbox") });
+    restore.mutate(item.id, { onSuccess: () => toast.success(t("brainstorms.toast.backInInbox")) });
 
   const list = tab === "inbox" ? inboxItems : processedItems;
   const filtered = list.filter((b) => matchesSearch(b, search));
@@ -123,31 +125,31 @@ export function BrainstormsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Clear your mind"
-        title="Brainstorms"
-        description="Your brain is for having ideas, not holding them. Jot anything down, then sort it in your daily or weekly reset."
+        eyebrow={t("brainstorms.page.eyebrow")}
+        title={t("brainstorms.page.title")}
+        description={t("brainstorms.page.description")}
         actions={
           !review && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button size="sm" className="gap-1 flex items-center">
-                  <Sparkles className="size-3" /> <span className="text-xs">Start reset</span> <ChevronDown className="size-3 opacity-70" />
+                  <Sparkles className="size-3" /> <span className="text-xs">{t("brainstorms.page.startReset")}</span> <ChevronDown className="size-3 opacity-70" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64">
                 <DropdownMenuItem onSelect={() => startReview("daily")} className="items-start gap-3 py-2">
                   <Sun className="mt-0.5" />
                   <div className="flex-1">
-                    <p className="font-medium">Daily reset</p>
-                    <p className="text-xs text-muted-foreground">Sort what's new since last time</p>
+                    <p className="font-medium">{t("brainstorms.review.daily")}</p>
+                    <p className="text-xs text-muted-foreground">{t("brainstorms.page.dailyHint")}</p>
                   </div>
                   <span className="text-xs tabular-nums text-muted-foreground">{stats.fresh}</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => startReview("weekly")} className="items-start gap-3 py-2">
                   <CalendarRange className="mt-0.5" />
                   <div className="flex-1">
-                    <p className="font-medium">Weekly reset</p>
-                    <p className="text-xs text-muted-foreground">Go through the whole inbox</p>
+                    <p className="font-medium">{t("brainstorms.review.weekly")}</p>
+                    <p className="text-xs text-muted-foreground">{t("brainstorms.page.weeklyHint")}</p>
                   </div>
                   <span className="text-xs tabular-nums text-muted-foreground">{inboxItems.length}</span>
                 </DropdownMenuItem>
@@ -161,23 +163,23 @@ export function BrainstormsPage() {
         <StatTile
           isLoading={inbox.isLoading}
           icon={<Inbox className="size-3.5 text-primary" />}
-          label="In inbox"
+          label={t("brainstorms.page.inInbox")}
           value={inboxItems.length}
-          hint={inboxItems.length ? "waiting to be sorted" : "Clear"}
+          hint={inboxItems.length ? t("brainstorms.page.waiting") : t("brainstorms.page.clear")}
         />
         <StatTile
           isLoading={inbox.isLoading}
           icon={<Lightbulb className="size-3.5 text-amber-500" />}
-          label="New"
+          label={t("brainstorms.page.new")}
           value={stats.fresh}
-          hint={stats.lastReset ? `Last reset ${timeAgo(stats.lastReset)}` : "No reset yet"}
+          hint={stats.lastReset ? t("brainstorms.page.lastReset", { when: timeAgo(stats.lastReset) }) : t("brainstorms.page.noReset")}
         />
         <StatTile
           isLoading={processed.isLoading}
           icon={<Archive className="size-3.5 text-emerald-500" />}
-          label="Sorted this week"
+          label={t("brainstorms.page.sortedThisWeek")}
           value={stats.sortedThisWeek}
-          hint={stats.sortedThisWeek ? `${stats.tasks} tasks · ${stats.reminders} reminders` : undefined}
+          hint={stats.sortedThisWeek ? t("brainstorms.page.sortedHint", { tasks: stats.tasks, reminders: stats.reminders }) : undefined}
         />
       </div>
 
@@ -191,14 +193,17 @@ export function BrainstormsPage() {
             <button
               type="button"
               onClick={() => startReview("daily")}
-              className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-left transition hover:bg-primary/10"
+              className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-start transition hover:bg-primary/10"
             >
               <Sparkles className="size-4 shrink-0 text-primary" />
               <span className="flex-1 text-sm">
-                <span className="font-medium">{stats.fresh} new thoughts</span>
-                <span className="text-muted-foreground"> are piling up. A quick daily reset takes a couple of minutes.</span>
+                <Trans
+                  i18nKey="brainstorms.page.piling"
+                  values={{ count: stats.fresh }}
+                  components={[<span className="font-medium" />, <span className="text-muted-foreground" />]}
+                />
               </span>
-              <span className="text-xs font-medium text-primary">Start</span>
+              <span className="text-xs font-medium text-primary">{t("brainstorms.page.start")}</span>
             </button>
           )}
 
@@ -207,12 +212,12 @@ export function BrainstormsPage() {
               <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
                 <TabsList>
                   <TabsTrigger value="inbox" className="gap-1.5 text-xs">
-                    Inbox
+                    {t("brainstorms.page.inbox")}
                     {!!inboxItems.length && (
                       <span className="rounded-full bg-muted px-1.5 text-[10px] tabular-nums">{inboxItems.length}</span>
                     )}
                   </TabsTrigger>
-                  <TabsTrigger value="processed" className="text-xs">Sorted</TabsTrigger>
+                  <TabsTrigger value="processed" className="text-xs">{t("brainstorms.page.sorted")}</TabsTrigger>
                 </TabsList>
               </Tabs>
               <div className="flex items-center gap-1.5">
@@ -222,15 +227,15 @@ export function BrainstormsPage() {
                     <input
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
-                      placeholder="Search"
-                      aria-label="Search brainstorms"
+                      placeholder={t("brainstorms.page.search")}
+                      aria-label={t("brainstorms.page.searchLabel")}
                       className="w-28 bg-transparent text-xs outline-none placeholder:text-muted-foreground sm:w-40"
                     />
                   </label>
                 )}
                 {tab === "processed" && processedItems.length > 0 && (
                   <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setConfirmClear(true)}>
-                    <Trash2 className="size-3.5" /> <span className="hidden sm:inline">Clear history</span>
+                    <Trash2 className="size-3.5" /> <span className="hidden sm:inline">{t("brainstorms.page.clearHistory")}</span>
                   </Button>
                 )}
               </div>
@@ -240,16 +245,16 @@ export function BrainstormsPage() {
               <ListSkeleton />
             ) : filtered.length === 0 ? (
               search ? (
-                <EmptyState compact icon={Search} title="No matches" description={`Nothing contains "${search}".`} />
+                <EmptyState compact icon={Search} title={t("brainstorms.page.noMatches")} description={t("brainstorms.page.nothingContains", { search })} />
               ) : tab === "inbox" ? (
                 <EmptyState
                   compact
                   icon={Lightbulb}
-                  title="Your mind is clear"
-                  description="Whenever something pops into your head, drop it in the box above."
+                  title={t("brainstorms.page.clearTitle")}
+                  description={t("brainstorms.page.clearHint")}
                   action={
                     <Button size="sm" variant="outline" onClick={() => captureRef.current?.focus()}>
-                      Capture a thought
+                      {t("brainstorms.page.captureThought")}
                     </Button>
                   }
                 />
@@ -257,8 +262,8 @@ export function BrainstormsPage() {
                 <EmptyState
                   compact
                   icon={RotateCcw}
-                  title="Nothing sorted yet"
-                  description="Thoughts you turn into tasks or reminders, or let go of, show up here."
+                  title={t("brainstorms.page.nothingSorted")}
+                  description={t("brainstorms.page.nothingSortedHint")}
                 />
               )
             ) : (
@@ -288,25 +293,23 @@ export function BrainstormsPage() {
       <AlertDialog
         open={!!toDelete}
         setOpen={(open) => !open && setToDelete(null)}
-        title="Delete this thought?"
-        description="It will be removed for good. Tasks or reminders made from it stay."
-        acceptButtonText="Delete"
-        cancelButtonText="Cancel"
+        title={t("brainstorms.review.deleteTitle")}
+        description={t("brainstorms.page.deleteBody")}
+        acceptButtonText={t("common.delete")}
         AcceptButtonVariant="danger"
-        onConfirm={() => toDelete && remove.mutate(toDelete.id, { onSuccess: () => toast.success("Deleted") })}
+        onConfirm={() => toDelete && remove.mutate(toDelete.id, { onSuccess: () => toast.success(t("brainstorms.toast.deleted")) })}
       />
 
       <AlertDialog
         open={confirmClear}
         setOpen={setConfirmClear}
-        title="Clear sorted history?"
-        description="Removes every sorted thought from this list. The tasks and reminders you made stay."
-        acceptButtonText="Clear"
-        cancelButtonText="Cancel"
+        title={t("brainstorms.page.clearHistoryTitle")}
+        description={t("brainstorms.page.clearHistoryBody")}
+        acceptButtonText={t("common.clear")}
         AcceptButtonVariant="danger"
         onConfirm={() =>
           clearProcessed.mutate(undefined, {
-            onSuccess: ({ deleted }) => toast.success(`Cleared ${deleted} item${deleted === 1 ? "" : "s"}`),
+            onSuccess: ({ deleted }) => toast.success(t("brainstorms.toast.cleared", { count: deleted })),
           })
         }
       />

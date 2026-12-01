@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import { api } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import type { Goal, GoalDetail, GoalInput, GoalStatus, GoalTaskInput, LinkedReminder } from "@/features/goals/types/goal";
+import i18n from "@/i18n/i18n";
 
 /** The client's calendar day, so "needs review" and pace follow the user's time zone. */
 const today = () => format(new Date(), "yyyy-MM-dd");
@@ -46,7 +47,7 @@ export function useCreateGoal() {
   return useMutation({
     mutationFn: async (input: GoalInput) => (await api.post<GoalDetail>("/goals", input, { params: { today: today() } })).data,
     onSuccess: () => invalidate(qc),
-    onError: () => toast.error("Couldn't create the goal"),
+    onError: () => toast.error(i18n.t("goals.toast.createFailed")),
   });
 }
 
@@ -56,7 +57,7 @@ export function useUpdateGoal() {
     mutationFn: async ({ id, ...input }: GoalInput & { id: string }) =>
       (await api.patch<GoalDetail>(`/goals/${id}`, input, { params: { today: today() } })).data,
     onSuccess: () => invalidate(qc),
-    onError: () => toast.error("Couldn't save the goal"),
+    onError: () => toast.error(i18n.t("goals.toast.saveFailed")),
   });
 }
 
@@ -71,7 +72,7 @@ export function useSetGoalStatus() {
       { params: { today: today() } },
     )).data,
     onSuccess: () => invalidate(qc),
-    onError: () => toast.error("Couldn't update the goal"),
+    onError: () => toast.error(i18n.t("goals.toast.updateFailed")),
   });
 }
 
@@ -81,7 +82,7 @@ export function useExtendGoal() {
     mutationFn: async ({ id, endDate, note }: { id: string; endDate: string; note?: string }) =>
       (await api.post<GoalDetail>(`/goals/${id}/extend`, { end_date: endDate, note: note || null }, { params: { today: today() } })).data,
     onSuccess: () => invalidate(qc),
-    onError: () => toast.error("Couldn't extend the goal"),
+    onError: () => toast.error(i18n.t("goals.toast.extendFailed")),
   });
 }
 
@@ -91,7 +92,7 @@ export function useArchiveGoal() {
     mutationFn: async ({ id, archived }: { id: string; archived: boolean }) =>
       (await api.post<GoalDetail>(`/goals/${id}/archive`, { archived }, { params: { today: today() } })).data,
     onSuccess: () => invalidate(qc),
-    onError: () => toast.error("Couldn't archive the goal"),
+    onError: () => toast.error(i18n.t("goals.toast.archiveFailed")),
   });
 }
 
@@ -107,7 +108,7 @@ export function useDeleteGoal() {
       invalidate(qc);
       qc.invalidateQueries({ queryKey: ["tasks"] });
     },
-    onError: () => toast.error("Couldn't delete the goal"),
+    onError: () => toast.error(i18n.t("goals.toast.deleteFailed")),
   });
 }
 
@@ -117,7 +118,7 @@ export function useRecordProgress() {
     mutationFn: async ({ id, value, delta, note }: { id: string; value?: number; delta?: number; note?: string }) =>
       (await api.post<GoalDetail>(`/goals/${id}/progress`, { value, delta, note: note || null }, { params: { today: today() } })).data,
     onSuccess: () => qc.invalidateQueries({ queryKey: ["goals"] }),
-    onError: () => toast.error("Couldn't save progress"),
+    onError: () => toast.error(i18n.t("goals.toast.progressFailed")),
   });
 }
 
@@ -127,7 +128,7 @@ export function useAddGoalNote() {
     mutationFn: async ({ id, note }: { id: string; note: string }) =>
       (await api.post<GoalDetail>(`/goals/${id}/notes`, { note }, { params: { today: today() } })).data,
     onSuccess: () => qc.invalidateQueries({ queryKey: ["goals"] }),
-    onError: () => toast.error("Couldn't save the note"),
+    onError: () => toast.error(i18n.t("goals.toast.noteFailed")),
   });
 }
 
@@ -172,7 +173,7 @@ export function useGoalLink() {
       if (type !== "task") void qc.invalidateQueries({ queryKey: ["notes"] });
       return invalidateWithTasks(qc);
     },
-    onError: () => toast.error("Couldn't update the link"),
+    onError: () => toast.error(i18n.t("goals.toast.linkFailed")),
   });
 }
 
@@ -183,7 +184,7 @@ export function useCreateGoalTask() {
       goalId: string; title: string; dueDate?: string | null; showInTasks?: boolean;
     }) => (await api.post(`/goals/${goalId}/tasks`, { title, due_date: dueDate ?? null, show_in_tasks: showInTasks })).data,
     onSuccess: () => invalidateWithTasks(qc),
-    onError: () => toast.error("Couldn't create the task"),
+    onError: () => toast.error(i18n.t("goals.toast.taskCreateFailed")),
   });
 }
 
@@ -195,10 +196,10 @@ export function useSetGoalTaskVisibility() {
       await api.patch(`/goals/${goalId}/tasks/${taskId}`, { show_in_tasks: showInTasks });
     },
     onSuccess: (_d, { showInTasks }) => {
-      toast.default(showInTasks ? "Task added to your Tasks list" : "Task removed from your Tasks list");
+      toast.default(showInTasks ? i18n.t("goals.toast.addedToTasks") : i18n.t("goals.toast.removedFromTasks"));
       return invalidateWithTasks(qc);
     },
-    onError: () => toast.error("Couldn't update the task"),
+    onError: () => toast.error(i18n.t("goals.toast.taskUpdateFailed")),
   });
 }
 
@@ -210,7 +211,7 @@ export function useUpdateGoalTask() {
       await api.patch(`/goals/${goalId}/tasks/${taskId}`, input);
     },
     onSuccess: () => invalidateWithTasks(qc),
-    onError: () => toast.error("Couldn't save the task"),
+    onError: () => toast.error(i18n.t("goals.toast.taskSaveFailed")),
   });
 }
 
@@ -221,7 +222,7 @@ export function useDeleteGoalTask() {
       await api.delete(`/goals/${goalId}/tasks/${taskId}`);
     },
     onSuccess: () => Promise.all([invalidateWithTasks(qc), qc.invalidateQueries({ queryKey: ["reminders"] })]),
-    onError: () => toast.error("Couldn't delete the task"),
+    onError: () => toast.error(i18n.t("goals.toast.taskDeleteFailed")),
   });
 }
 
@@ -232,6 +233,6 @@ export function useToggleGoalTask() {
     mutationFn: async ({ id, completed }: { id: string; completed: boolean }) =>
       (await api.patch(`/tasks/${id}/toggle`, { completed, today: format(new Date(), "yyyy-MM-dd") })).data,
     onSuccess: () => invalidateWithTasks(qc),
-    onError: () => toast.error("Couldn't update the task"),
+    onError: () => toast.error(i18n.t("goals.toast.taskUpdateFailed")),
   });
 }

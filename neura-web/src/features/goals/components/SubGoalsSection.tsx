@@ -17,11 +17,13 @@ import { useCreateGoal, useSetGoalStatus } from "@/features/goals/hooks/useGoals
 import type { GoalDetail, SubGoal } from "@/features/goals/types/goal";
 import { progressValueLabel } from "@/features/goals/utils/goalStyles";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 function SubGoalRow({ sub, goal, onEdit, onRemind, onDelete }: {
   sub: SubGoal; goal: GoalDetail;
   onEdit: () => void; onRemind: () => void; onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   const setStatus = useSetGoalStatus();
   const done = sub.status === "completed";
   const measured = sub.metric !== "milestone";
@@ -36,11 +38,11 @@ function SubGoalRow({ sub, goal, onEdit, onRemind, onDelete }: {
           className="mt-0.5"
           checked={done}
           onCheckedChange={(c) => setStatus.mutate({ id: sub.id, status: c ? "completed" : "active" })}
-          aria-label={done ? `Mark "${sub.title}" as not done` : `Mark "${sub.title}" as done`}
+          aria-label={done ? t("goals.sub.markNotDone", { title: sub.title }) : t("goals.sub.markDone", { title: sub.title })}
         />
       )}
       <div className="min-w-0 flex-1">
-        <button type="button" onClick={onEdit} className="block w-full cursor-pointer text-left">
+        <button type="button" onClick={onEdit} className="block w-full cursor-pointer text-start">
           <p className={cn("text-sm", done && "text-muted-foreground line-through")}>{sub.title}</p>
         </button>
         {(measured || dueDiffers || sub.counts.tasks > 0 || sub.counts.reminders > 0 || sub.description) && (
@@ -53,8 +55,8 @@ function SubGoalRow({ sub, goal, onEdit, onRemind, onDelete }: {
               </div>
             )}
             <div className="flex flex-wrap gap-x-3 text-[11px] text-muted-foreground">
-              {dueDiffers && <span>Due {format(parseISO(sub.endDate), "MMM d")}</span>}
-              {sub.counts.tasks > 0 && <span>{sub.counts.tasksDone}/{sub.counts.tasks} tasks</span>}
+              {dueDiffers && <span>{t("goals.sub.due", { date: format(parseISO(sub.endDate), "MMM d") })}</span>}
+              {sub.counts.tasks > 0 && <span>{t("goals.sub.tasks", { done: sub.counts.tasksDone, total: sub.counts.tasks })}</span>}
               {sub.counts.reminders > 0 && <span className="inline-flex items-center gap-0.5"><Bell className="size-3" />{sub.counts.reminders}</span>}
             </div>
           </div>
@@ -65,26 +67,26 @@ function SubGoalRow({ sub, goal, onEdit, onRemind, onDelete }: {
           <UpdateProgressPopover
             goal={sub}
             trigger={
-              <Button variant="ghost" size="icon-sm" aria-label="Update progress" title="Update progress" className="text-muted-foreground">
+              <Button variant="ghost" size="icon-sm" aria-label={t("goals.sub.updateProgress")} title={t("goals.sub.updateProgress")} className="text-muted-foreground">
                 <TrendingUp className="size-4" />
               </Button>
             }
           />
         )}
-        <Button variant="ghost" size="icon-sm" onClick={onRemind} aria-label="Add reminder" title="Remind me" className="text-muted-foreground">
+        <Button variant="ghost" size="icon-sm" onClick={onRemind} aria-label={t("goals.sub.addReminder")} title={t("goals.sub.remindMe")} className="text-muted-foreground">
           <Bell className="size-4" />
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="More actions" className="text-muted-foreground">
+            <Button variant="ghost" size="icon-sm" aria-label={t("goals.sub.moreActions")} className="text-muted-foreground">
               <MoreHorizontal className="size-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={onEdit}><Pencil /> Edit</DropdownMenuItem>
-            <DropdownMenuItem onSelect={onRemind}><Bell /> Add reminder</DropdownMenuItem>
+            <DropdownMenuItem onSelect={onEdit}><Pencil /> {t("common.edit")}</DropdownMenuItem>
+            <DropdownMenuItem onSelect={onRemind}><Bell /> {t("goals.sub.addReminder")}</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onSelect={onDelete}><Trash2 /> Delete</DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onSelect={onDelete}><Trash2 /> {t("common.delete")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -94,6 +96,7 @@ function SubGoalRow({ sub, goal, onEdit, onRemind, onDelete }: {
 
 /** Optional break-down of a goal. For milestone goals the sub-goals are the progress. */
 export function SubGoalsSection({ goal }: { goal: GoalDetail }) {
+  const { t } = useTranslation();
   const createGoal = useCreateGoal();
   const [title, setTitle] = useState("");
   const [editing, setEditing] = useState<SubGoal | null>(null);
@@ -115,10 +118,10 @@ export function SubGoalsSection({ goal }: { goal: GoalDetail }) {
   return (
     <SectionCard
       icon={<ListChecks className="size-4 text-primary" />}
-      title={goal.metric === "milestone" ? "Milestones" : "Sub-goals"}
-      description={goal.subGoals.length ? `${done} of ${goal.subGoals.length} done` : "Optional — break it into smaller steps"}
+      title={goal.metric === "milestone" ? t("goals.sub.milestones") : t("goals.sub.subGoals")}
+      description={goal.subGoals.length ? t("goals.sub.doneOf", { done, total: goal.subGoals.length }) : t("goals.sub.optional")}
       action={
-        <Button variant="ghost" size="icon-sm" onClick={() => setNewOpen(true)} aria-label="New sub-goal with details" title="New sub-goal with details">
+        <Button variant="ghost" size="icon-sm" onClick={() => setNewOpen(true)} aria-label={t("goals.sub.newWithDetails")} title={t("goals.sub.newWithDetails")}>
           <Plus className="size-4" />
         </Button>
       }
@@ -152,9 +155,9 @@ export function SubGoalsSection({ goal }: { goal: GoalDetail }) {
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Add a step and press Enter"
+          placeholder={t("goals.sub.placeholder")}
           maxLength={120}
-          aria-label="New sub-goal"
+          aria-label={t("goals.sub.label")}
           className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
       </form>

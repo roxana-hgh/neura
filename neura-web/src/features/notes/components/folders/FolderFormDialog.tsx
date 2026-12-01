@@ -22,6 +22,7 @@ import type { NoteFolder } from "@/features/notes/types/note";
 import { NOTE_COLOR_OPTIONS, NOTE_COLORS } from "@/features/notes/utils/colorMapper";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface FolderFormDialogProps {
   open: boolean;
@@ -34,6 +35,7 @@ interface FolderFormDialogProps {
 const NO_GOAL = "none";
 
 export default function FolderFormDialog({ open, onOpenChange, folder, onSaved }: FolderFormDialogProps) {
+  const { t } = useTranslation();
   const create = useCreateNoteFolder();
   const update = useUpdateNoteFolder();
   const { data: options, isLoading } = useNoteLinkOptions(open);
@@ -61,7 +63,7 @@ export default function FolderFormDialog({ open, onOpenChange, folder, onSaved }
   const submit = (values: FolderFormValues) => {
     const input = { name: values.name, color: values.color, goal_id: values.goalId === NO_GOAL ? null : values.goalId };
     const done = (saved: NoteFolder) => {
-      toast.success(folder ? "Folder updated" : "Folder created");
+      toast.success(folder ? t("notes.toast.folderUpdated") : t("notes.toast.folderCreated"));
       onSaved?.(saved);
       onOpenChange(false);
     };
@@ -73,23 +75,23 @@ export default function FolderFormDialog({ open, onOpenChange, folder, onSaved }
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{folder ? "Edit folder" : "New folder"}</DialogTitle>
+          <DialogTitle>{folder ? t("notes.folders.editFolder") : t("notes.folders.newFolder")}</DialogTitle>
           <DialogDescription>
-            Group related notes. Link the folder to a goal to see its notes on the goal's page.
+            {t("notes.folders.description")}
           </DialogDescription>
         </DialogHeader>
 
         <form id="folder-form" onSubmit={form.handleSubmit(submit)} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="folder-name">Name</Label>
-            <Input id="folder-name" autoFocus dir="auto" maxLength={60} placeholder="e.g. Research" {...form.register("name")} />
+            <Label htmlFor="folder-name">{t("notes.folders.name")}</Label>
+            <Input id="folder-name" autoFocus dir="auto" maxLength={60} placeholder={t("notes.folders.namePlaceholder")} {...form.register("name")} />
             {form.formState.errors.name && (
               <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>
             )}
           </div>
 
           <div className="space-y-1.5">
-            <Label>Color</Label>
+            <Label>{t("notes.folders.color")}</Label>
             <Controller
               control={form.control}
               name="color"
@@ -118,17 +120,17 @@ export default function FolderFormDialog({ open, onOpenChange, folder, onSaved }
           </div>
 
           <div className="space-y-1.5">
-            <Label>Linked goal</Label>
+            <Label>{t("notes.folders.linkedGoal")}</Label>
             <Controller
               control={form.control}
               name="goalId"
               render={({ field }) => (
                 <Select value={field.value} onValueChange={field.onChange} disabled={isLoading}>
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder={isLoading ? "Loading goals…" : "No goal"} />
+                    <SelectValue placeholder={isLoading ? t("notes.folders.loadingGoals") : t("notes.folders.noGoal")} />
                   </SelectTrigger>
                   <SelectContent position="popper" className="max-h-72 max-w-[calc(100vw-2rem)]">
-                    <SelectItem value={NO_GOAL}>No goal</SelectItem>
+                    <SelectItem value={NO_GOAL}>{t("notes.folders.noGoal")}</SelectItem>
                     {currentGoal && <SelectItem value={currentGoal.id}>{currentGoal.title}</SelectItem>}
                     {goals.map((g) => (
                       <SelectItem key={g.id} value={g.id}>
@@ -144,10 +146,10 @@ export default function FolderFormDialog({ open, onOpenChange, folder, onSaved }
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button type="submit" form="folder-form" disabled={saving}>
-            {saving && <Spinner />} {folder ? "Save" : "Create folder"}
+            {saving && <Spinner />} {folder ? t("common.save") : t("notes.folders.createFolder")}
           </Button>
         </DialogFooter>
       </DialogContent>

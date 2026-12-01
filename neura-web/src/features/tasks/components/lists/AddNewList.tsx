@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import ListForm from "@/features/tasks/components/lists/ListForm";
 import { useCreateList } from "@/features/tasks/hooks/useTasks";
 import { toast } from "@/lib/toast";
+import { useTranslation } from "react-i18next";
 
 interface Iprops {
   iconOnlyTrigger?: boolean;
@@ -21,6 +22,7 @@ interface Iprops {
 }
 
 function AddNewList({ iconOnlyTrigger, isSmall = false }: Iprops) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   const addList = useTasksStore((s) => s.addList);
@@ -31,10 +33,10 @@ function AddNewList({ iconOnlyTrigger, isSmall = false }: Iprops) {
       onSuccess: (list) => {
         addList(list);
         setOpen(false);
-        toast.success("List created successfully!");
+        toast.success(t("tasks.lists.created"));
       },
       onError: (error) => {
-        toast.error(`Error creating list: ${error.message}`);
+        toast.error(t("tasks.lists.createError", { message: error.message }));
       }
     });
   };
@@ -50,20 +52,20 @@ function AddNewList({ iconOnlyTrigger, isSmall = false }: Iprops) {
           </Button>
         ) : (
           <Button type="button" size={isSmall ? "xs" : "sm"}>
-            <Plus /> New list
+            <Plus /> {t("tasks.lists.newList")}
           </Button>
         )}
       </DialogTrigger>
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New List</DialogTitle>
+          <DialogTitle>{t("tasks.lists.newTitle")}</DialogTitle>
           <DialogDescription>
-            Create a new list to organise your tasks.
+            {t("tasks.lists.newDescription")}
           </DialogDescription>
         </DialogHeader>
 
-        <ListForm onSubmit={handleSubmit} submitLabel="Create List" />
+        <ListForm onSubmit={handleSubmit} submitLabel={t("tasks.lists.create")} />
       </DialogContent>
     </Dialog>
   );

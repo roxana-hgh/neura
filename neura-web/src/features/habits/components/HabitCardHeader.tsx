@@ -2,6 +2,7 @@ import { Flame, Trophy } from "lucide-react";
 import type { Habit } from "@/features/habits/types/habit";
 import { habitEndLabel } from "@/features/habits/lib/habitDate";
 import { HabitMenu, type HabitActions } from "@/features/habits/components/HabitMenu";
+import { useTranslation } from "react-i18next";
 
 interface HabitCardHeaderProps extends HabitActions {
   habit: Habit;
@@ -11,6 +12,7 @@ interface HabitCardHeaderProps extends HabitActions {
 }
 
 export function HabitCardHeader({ habit, today, periodLabel, onEdit, onDelete }: HabitCardHeaderProps) {
+  const { t } = useTranslation();
   const endLabel = habitEndLabel(habit, today);
 
   return (
@@ -19,7 +21,7 @@ export function HabitCardHeader({ habit, today, periodLabel, onEdit, onDelete }:
         <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: habit.color }} />
         <h3 className="min-w-0 flex-1 truncate text-sm font-semibold">{habit.title}</h3>
         {habit.isArchived ? (
-          <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">Archived</span>
+          <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">{t("habits.archived")}</span>
         ) : (
           endLabel && <span className="text-[11px] text-muted-foreground">{endLabel}</span>
         )}
@@ -29,13 +31,13 @@ export function HabitCardHeader({ habit, today, periodLabel, onEdit, onDelete }:
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <span className="tabular-nums">
           <span className="font-semibold text-foreground">{habit.stats.percent}%</span> {periodLabel}
-          <span className="ml-1">({habit.stats.completed}/{habit.stats.total})</span>
+          <span className="ms-1">({habit.stats.completed}/{habit.stats.total})</span>
         </span>
-        <span className="inline-flex items-center gap-1 tabular-nums" title="Current streak">
-          <Flame className="size-3.5 text-orange-500" /> {habit.streak.current}d
+        <span className="inline-flex items-center gap-1 tabular-nums" title={t("habits.currentStreak")}>
+          <Flame className="size-3.5 text-orange-500" /> {t("habits.streakDays", { count: habit.streak.current })}
         </span>
-        <span className="inline-flex items-center gap-1 tabular-nums" title="Best streak">
-          <Trophy className="size-3.5 text-amber-500" /> {habit.streak.best}d
+        <span className="inline-flex items-center gap-1 tabular-nums" title={t("habits.bestStreak")}>
+          <Trophy className="size-3.5 text-amber-500" /> {t("habits.streakDays", { count: habit.streak.best })}
         </span>
       </div>
 

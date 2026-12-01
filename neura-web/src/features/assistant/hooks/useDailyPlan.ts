@@ -1,6 +1,7 @@
 // hooks/useDailyPlan.ts
 import { useMutation } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import i18n, { currentLanguage } from "@/i18n/i18n";
 
 interface DailyPlanResponse {
   reply: string;
@@ -10,8 +11,9 @@ interface DailyPlanResponse {
 async function fetchDailyPlan() {
   const { data } = await api.post<DailyPlanResponse>("/assistant", {
     mode: "daily_plan",
-    question: "Give me today's plan.",
+    question: i18n.t("assistant.dailyPlanQuestion"),
     history: [],
+    language: currentLanguage(),
   });
   return data.reply;
 }

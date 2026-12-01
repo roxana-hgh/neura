@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Check, Unlink } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 export interface PickerItem {
   id: string;
@@ -32,13 +33,16 @@ export function LinkPickerList({
   selectedId,
   onSelect,
   onClear,
-  clearLabel = "Remove link",
+  clearLabel,
   placeholder,
-  emptyText = "Nothing found",
+  emptyText,
   loading,
   footer,
   onDone,
 }: LinkPickerListProps) {
+  const { t } = useTranslation();
+  clearLabel ??= t("notes.picker.removeLink");
+  emptyText ??= t("notes.picker.nothingFound");
   const [q, setQ] = useState("");
   const query = q.toLowerCase().trim();
   const filtered = query ? items.filter((i) => i.label.toLowerCase().includes(query)) : items;
@@ -63,7 +67,7 @@ export function LinkPickerList({
               onClear();
               onDone?.();
             }}
-            className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-muted-foreground hover:bg-accent"
+            className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm text-muted-foreground hover:bg-accent"
           >
             <Unlink className="size-3.5" /> {clearLabel}
           </button>
@@ -81,7 +85,7 @@ export function LinkPickerList({
               onDone?.();
             }}
             className={cn(
-              "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent",
+              "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent",
               i.id === selectedId && "bg-accent/60"
             )}
           >

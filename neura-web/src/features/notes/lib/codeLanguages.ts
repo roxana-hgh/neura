@@ -1,6 +1,8 @@
+import i18n from "@/i18n/i18n";
+
 /** Languages offered in the code block picker (all in lowlight's "common" bundle) */
 export const CODE_LANGUAGES = [
-  { value: "plaintext", label: "Plain text" },
+  { value: "plaintext", get label() { return i18n.t("notes.code.plainText"); } },
   { value: "bash", label: "Bash / Shell" },
   { value: "c", label: "C" },
   { value: "cpp", label: "C++" },

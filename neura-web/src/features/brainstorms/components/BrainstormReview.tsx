@@ -12,6 +12,8 @@ import {
 import { exactTime, isNew, timeAgo } from "@/features/brainstorms/lib/brainstormText";
 import type { Brainstorm, ReviewMode } from "@/features/brainstorms/types/brainstorm";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n/i18n";
 
 type Outcome = "task" | "reminder" | "kept" | "done" | "deleted";
 
@@ -22,7 +24,10 @@ interface BrainstormReviewProps {
   onExit: () => void;
 }
 
-const MODE_LABEL: Record<ReviewMode, string> = { daily: "Daily reset", weekly: "Weekly reset" };
+const MODE_LABEL: Record<ReviewMode, string> = {
+  get daily() { return i18n.t("brainstorms.review.daily"); },
+  get weekly() { return i18n.t("brainstorms.review.weekly"); },
+};
 
 // Ignore shortcuts while typing or while a dialog is open
 function shouldIgnoreShortcut(e: KeyboardEvent): boolean {
@@ -55,7 +60,7 @@ function ActionButton({ icon, label, hint, shortcut, onClick, className }: Actio
       type="button"
       onClick={onClick}
       className={cn(
-        "group/action flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-background px-3 py-2.5 text-left transition hover:border-primary/40 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "group/action flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-background px-3 py-2.5 text-start transition hover:border-primary/40 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
         className,
       )}
     >
@@ -76,6 +81,7 @@ function ActionButton({ icon, label, hint, shortcut, onClick, className }: Actio
  * or let go. Keyboard: T / R / K / D, ← → to move, Delete to remove, E to edit.
  */
 export function BrainstormReview({ mode, items, onExit }: BrainstormReviewProps) {
+  const { t } = useTranslation();
   // snapshot, oldest first, so the queue stays stable while items leave the inbox
   const [queue, setQueue] = useState(() =>
     [...items].sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
@@ -186,11 +192,11 @@ export function BrainstormReview({ mode, items, onExit }: BrainstormReviewProps)
         <div className="min-w-0 flex-1">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{MODE_LABEL[mode]}</p>
           <p className="text-sm font-medium tabular-nums">
-            {finished ? "All sorted" : `${handled + 1} of ${queue.length}`}
+            {finished ? t("brainstorms.review.allSorted") : t("brainstorms.review.progress", { current: handled + 1, total: queue.length })}
           </p>
         </div>
         <Button variant="ghost" size="sm" onClick={onExit}>
-          {finished ? "Close" : <><X className="size-4" /> End review</>}
+          {finished ? t("brainstorms.review.close") : <><X className="size-4" /> {t("brainstorms.review.end")}</>}
         </Button>
       </div>
       <div className="h-1 bg-muted">
@@ -203,21 +209,21 @@ export function BrainstormReview({ mode, items, onExit }: BrainstormReviewProps)
             <PartyPopper className="size-7" />
           </div>
           <div>
-            <p className="text-lg font-semibold">Mind cleared</p>
+            <p className="text-lg font-semibold">{t("brainstorms.review.cleared")}</p>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              You went through {queue.length} {queue.length === 1 ? "thought" : "thoughts"}. Nothing left to hold on to.
+              {t("brainstorms.review.wentThrough", { count: queue.length })}
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-1.5 text-xs">
-            {tally.task > 0 && <span className="rounded-full bg-primary/10 px-2.5 py-1 text-primary">{tally.task} → tasks</span>}
+            {tally.task > 0 && <span className="rounded-full bg-primary/10 px-2.5 py-1 text-primary">{t("brainstorms.review.tasks", { count: tally.task })}</span>}
             {tally.reminder > 0 && (
-              <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-amber-700 dark:text-amber-400">{tally.reminder} → reminders</span>
+              <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-amber-700 dark:text-amber-400">{t("brainstorms.review.reminders", { count: tally.reminder })}</span>
             )}
-            {tally.kept > 0 && <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">{tally.kept} kept for later</span>}
-            {tally.done > 0 && <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">{tally.done} let go</span>}
-            {tally.deleted > 0 && <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">{tally.deleted} deleted</span>}
+            {tally.kept > 0 && <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">{t("brainstorms.review.kept", { count: tally.kept })}</span>}
+            {tally.done > 0 && <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">{t("brainstorms.review.letGo", { count: tally.done })}</span>}
+            {tally.deleted > 0 && <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">{t("brainstorms.review.deleted", { count: tally.deleted })}</span>}
           </div>
-          <Button size="sm" onClick={onExit}>Back to inbox</Button>
+          <Button size="sm" onClick={onExit}>{t("brainstorms.review.backToInbox")}</Button>
         </div>
       ) : current && actions && (
         <div className="space-y-4 p-4 sm:p-6">
@@ -234,22 +240,22 @@ export function BrainstormReview({ mode, items, onExit }: BrainstormReviewProps)
               />
             ) : (
               <>
-                <p dir="auto" className="whitespace-pre-wrap break-words pr-8 text-base leading-relaxed sm:text-lg">
+                <p dir="auto" className="whitespace-pre-wrap break-words pe-8 text-base leading-relaxed sm:text-lg">
                   {current.content}
                 </p>
                 <Button
                   variant="ghost"
                   size="icon-xs"
-                  className="absolute top-3 right-3 text-muted-foreground"
+                  className="absolute top-3 end-3 text-muted-foreground"
                   onClick={() => setEditing(true)}
-                  aria-label="Edit"
-                  title="Edit (E)"
+                  aria-label={t("brainstorms.review.edit")}
+                  title={t("brainstorms.review.editShortcut")}
                 >
                   <Pencil />
                 </Button>
                 <div className="mt-3 flex items-center gap-2 text-[11px] text-muted-foreground">
                   <span title={exactTime(current.createdAt)}>Captured {timeAgo(current.createdAt)}</span>
-                  {isNew(current) && <span className="rounded-full bg-primary/10 px-1.5 font-medium text-primary">New</span>}
+                  {isNew(current) && <span className="rounded-full bg-primary/10 px-1.5 font-medium text-primary">{t("brainstorms.item.new")}</span>}
                 </div>
               </>
             )}
@@ -257,21 +263,21 @@ export function BrainstormReview({ mode, items, onExit }: BrainstormReviewProps)
 
           {/* decisions */}
           <div className="grid gap-2 sm:grid-cols-2">
-            <ActionButton icon={<CircleCheckBig className="size-4" />} label="Make it a task" hint="Pick a title, list, priority and due date" shortcut="T" onClick={actions.task} />
-            <ActionButton icon={<Bell className="size-4" />} label="Set a reminder" hint="Get back to it at a certain time" shortcut="R" onClick={actions.reminder} />
-            <ActionButton icon={<Archive className="size-4" />} label="Keep for later" hint="Stays in the inbox, not new anymore" shortcut="K" onClick={actions.keep} />
-            <ActionButton icon={<Check className="size-4" />} label="Done, let it go" hint="Handled or no longer needed" shortcut="D" onClick={actions.done} />
+            <ActionButton icon={<CircleCheckBig className="size-4" />} label={t("brainstorms.review.makeTask")} hint={t("brainstorms.review.makeTaskHint")} shortcut="T" onClick={actions.task} />
+            <ActionButton icon={<Bell className="size-4" />} label={t("brainstorms.review.setReminder")} hint={t("brainstorms.review.setReminderHint")} shortcut="R" onClick={actions.reminder} />
+            <ActionButton icon={<Archive className="size-4" />} label={t("brainstorms.review.keep")} hint={t("brainstorms.review.keepHint")} shortcut="K" onClick={actions.keep} />
+            <ActionButton icon={<Check className="size-4" />} label={t("brainstorms.review.done")} hint={t("brainstorms.review.doneHint")} shortcut="D" onClick={actions.done} />
           </div>
 
           <div className="flex items-center justify-between gap-2">
             <Button variant="ghost" size="sm" onClick={() => move(-1)} disabled={queue.length - handled < 2}>
-              <ArrowLeft className="size-4" /> <span className="hidden sm:inline">Previous</span>
+              <ArrowLeft className="size-4" /> <span className="hidden sm:inline">{t("brainstorms.review.previous")}</span>
             </Button>
             <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => setConfirmDelete(true)}>
-              <Trash2 className="size-4" /> Delete
+              <Trash2 className="size-4" /> {t("common.delete")}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => move(1)} disabled={queue.length - handled < 2}>
-              <span className="hidden sm:inline">Skip</span> <ArrowRight className="size-4" />
+              <span className="hidden sm:inline">{t("brainstorms.review.skip")}</span> <ArrowRight className="size-4" />
             </Button>
           </div>
         </div>
@@ -286,10 +292,9 @@ export function BrainstormReview({ mode, items, onExit }: BrainstormReviewProps)
       <AlertDialog
         open={confirmDelete}
         setOpen={setConfirmDelete}
-        title="Delete this thought?"
-        description="It will be removed for good."
-        acceptButtonText="Delete"
-        cancelButtonText="Cancel"
+        title={t("brainstorms.review.deleteTitle")}
+        description={t("brainstorms.review.deleteBody")}
+        acceptButtonText={t("common.delete")}
         AcceptButtonVariant="danger"
         onConfirm={() => {
           if (!current) return;

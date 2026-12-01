@@ -33,11 +33,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 /** "all" | "unfiled" | a folder id, kept in the URL (?folder=) so a folder can be linked to */
 type FolderFilter = string;
 
 function AllNotesPage() {
+  const { t } = useTranslation();
   const { notes, total, isLoading } = useNotes();
   const { data: folders = [], isFetched: foldersFetched } = useNoteFolders();
   const search = useNotesStore((s) => s.search);
@@ -64,39 +66,39 @@ function AllNotesPage() {
     <div className="mx-auto max-w-6xl pb-24 sm:pb-6">
       <div className="mb-5 flex items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Notes</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{t("notes.page.title")}</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            {isLoading ? " " : `${total} ${total === 1 ? "note" : "notes"}`}
-            {!isLoading && folders.length > 0 && ` · ${folders.length} ${folders.length === 1 ? "folder" : "folders"}`}
+            {isLoading ? " " : t("notes.page.noteCount", { count: total })}
+            {!isLoading && folders.length > 0 && ` · ${t("notes.page.folderCount", { count: folders.length })}`}
           </p>
         </div>
         <div className="flex items-center gap-1.5">
           <Button size="sm" variant="outline" onClick={() => setFolderDialog({ folder: null })}>
-            <FolderPlus /> New folder
+            <FolderPlus /> {t("notes.page.newFolder")}
           </Button>
           <Button size="sm" asChild className="hidden sm:inline-flex">
             <Link to={newNoteHref}>
-              <Plus /> New note
+              <Plus /> {t("notes.page.newNote")}
             </Link>
           </Button>
         </div>
       </div>
 
       <div className="relative mb-4">
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+        <SearchIcon className="pointer-events-none absolute top-1/2 start-4 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder={current ? `Search in ${current.name}` : "Search notes"}
-          aria-label="Search notes"
-          className="h-11 rounded-full border-transparent bg-muted/60 pr-10 pl-10 shadow-none focus-visible:border-ring"
+          placeholder={current ? t("notes.page.searchIn", { name: current.name }) : t("notes.page.search")}
+          aria-label={t("notes.page.search")}
+          className="h-11 rounded-full border-transparent bg-muted/60 pe-10 ps-10 shadow-none focus-visible:border-ring"
         />
         {search && (
           <button
             type="button"
-            aria-label="Clear search"
+            aria-label={t("notes.page.clearSearch")}
             onClick={() => setSearch("")}
-            className="absolute top-1/2 right-3 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
+            className="absolute top-1/2 end-3 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
           >
             <X className="size-4" />
           </button>
@@ -105,12 +107,12 @@ function AllNotesPage() {
 
       {/* Folder chips */}
       {(folders.length > 0 || filter !== "all") && (
-        <div className="-mx-1 mb-5 flex gap-1.5 overflow-x-auto px-1 pb-1 no-scrollbar" role="tablist" aria-label="Folders">
+        <div className="-mx-1 mb-5 flex gap-1.5 overflow-x-auto px-1 pb-1 no-scrollbar" role="tablist" aria-label={t("notes.page.folders")}>
           <FolderChip active={filter === "all"} onClick={() => setFilter("all")} icon={<NotebookPen className="size-3.5" />} count={total}>
-            All notes
+            {t("notes.page.allNotes")}
           </FolderChip>
           <FolderChip active={filter === "unfiled"} onClick={() => setFilter("unfiled")} icon={<Inbox className="size-3.5" />} count={unfiledCount}>
-            Unfiled
+            {t("notes.page.unfiled")}
           </FolderChip>
           {folders.map((f) => (
             <FolderChip
@@ -126,8 +128,8 @@ function AllNotesPage() {
           <button
             type="button"
             onClick={() => setFolderDialog({ folder: null })}
-            aria-label="New folder"
-            title="New folder"
+            aria-label={t("notes.page.newFolder")}
+            title={t("notes.page.newFolder")}
             className="flex h-8 shrink-0 cursor-pointer items-center rounded-full border border-dashed px-2.5 text-muted-foreground hover:border-solid hover:bg-accent hover:text-foreground"
           >
             <Plus className="size-3.5" />
@@ -157,21 +159,21 @@ function AllNotesPage() {
         </div>
       ) : search ? (
         <div className="py-20 text-center text-sm text-muted-foreground">
-          No notes match “{search}”.
+          {t("notes.page.noMatch", { search })}
         </div>
       ) : filter !== "all" ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed py-16 text-center">
           <FolderOpen className="size-8 text-muted-foreground" />
-          <h2 className="font-semibold">{current ? "This folder is empty" : "No unfiled notes"}</h2>
+          <h2 className="font-semibold">{current ? t("notes.page.emptyFolder") : t("notes.page.noUnfiled")}</h2>
           <p className="max-w-xs text-sm text-muted-foreground">
             {current
-              ? "Write a note here, or move notes in from their ⋯ menu."
-              : "Every note is in a folder."}
+              ? t("notes.page.emptyFolderHint")
+              : t("notes.page.everyInFolder")}
           </p>
           {current && (
             <Button asChild size="sm" className="mt-1">
               <Link to={newNoteHref}>
-                <Plus /> New note in {current.name}
+                <Plus /> {t("notes.page.newNoteIn", { name: current.name })}
               </Link>
             </Button>
           )}
@@ -181,13 +183,13 @@ function AllNotesPage() {
           <div className="flex size-16 items-center justify-center rounded-2xl bg-muted">
             <NotebookPen className="size-7 text-muted-foreground" />
           </div>
-          <h2 className="font-semibold">No notes yet</h2>
+          <h2 className="font-semibold">{t("notes.page.noNotes")}</h2>
           <p className="max-w-xs text-sm text-muted-foreground">
-            Capture ideas, checklists and anything on your mind.
+            {t("notes.page.noNotesHint")}
           </p>
           <Button asChild className="mt-2">
             <Link to="/note/new">
-              <Plus /> Write your first note
+              <Plus /> {t("notes.page.writeFirst")}
             </Link>
           </Button>
         </div>
@@ -196,8 +198,8 @@ function AllNotesPage() {
       {/* Floating "new note" button on phones, stacked above the quick access button */}
       <Link
         to={newNoteHref}
-        aria-label="New note"
-        className="fixed right-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-transform active:scale-95 sm:hidden"
+        aria-label={t("notes.page.newNote")}
+        className="fixed end-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-transform active:scale-95 sm:hidden"
       >
         <Plus className="size-6" />
       </Link>
@@ -251,6 +253,7 @@ function FolderChip({
 }
 
 function FolderHeader({ folder, onEdit, onDelete }: { folder: NoteFolder; onEdit: () => void; onDelete: () => void }) {
+  const { t } = useTranslation();
   const palette = getNoteColor(folder.color);
   return (
     <div className="mb-4 flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
@@ -276,20 +279,20 @@ function FolderHeader({ folder, onEdit, onDelete }: { folder: NoteFolder; onEdit
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label="Folder actions" className="text-muted-foreground">
+          <Button variant="ghost" size="icon-sm" aria-label={t("notes.page.folderActions")} className="text-muted-foreground">
             <MoreHorizontal className="size-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-44">
           <DropdownMenuItem onSelect={onEdit}>
-            <Pencil /> Edit folder
+            <Pencil /> {t("notes.page.editFolder")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={onEdit}>
-            <Target /> {folder.goal ? "Change linked goal" : "Link to a goal"}
+            <Target /> {folder.goal ? t("notes.page.changeGoal") : t("notes.page.linkGoal")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-            <Trash2 /> Delete folder
+            <Trash2 /> {t("notes.page.deleteFolder")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

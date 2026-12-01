@@ -2,9 +2,11 @@ import { LucideClock } from "lucide-react";
 import { useFocusSessionStats } from "@/features/focus/hooks/useFocusSessions";
 import { useFocusTimerStore } from "@/features/focus/stores/focusTimerStore";
 import { formatDuration, TAG_COLORS, TAG_LABELS } from "@/features/focus/utils/time";
+import { useTranslation } from "react-i18next";
 
 
 function SessionStats() {
+  const { t } = useTranslation();
   const range = useFocusTimerStore((s) => s.historyRange);
   const { data: stats, isLoading } = useFocusSessionStats(range);
 
@@ -22,10 +24,10 @@ function SessionStats() {
           <LucideClock size={18} />
         </div>
         <div>
-          <p className="text-sm text-stone-500 dark:text-neutral-400">Total focus time</p>
+          <p className="text-sm text-stone-500 dark:text-neutral-400">{t("focus.stats.total")}</p>
           <p className="text-2xl font-bold text-stone-900 dark:text-white">{formatDuration(stats.totalDuration)}</p>
         </div>
-        <span className="ml-auto text-xs text-stone-400 dark:text-neutral-500">{stats.sessionCount} sessions</span>
+        <span className="ms-auto text-xs text-stone-400 dark:text-neutral-500">{stats.sessionCount} sessions</span>
       </div>
 
       {tagEntries.length > 0 ? (
@@ -42,14 +44,14 @@ function SessionStats() {
                   style={{ width: `${(seconds / maxValue) * 100}%` }}
                 />
               </div>
-              <span className="w-14 text-right text-xs text-stone-500 dark:text-neutral-400 shrink-0">
+              <span className="w-14 text-end text-xs text-stone-500 dark:text-neutral-400 shrink-0">
                 {formatDuration(seconds)}
               </span>
             </div>
           ))}
         </div>
       ) : (
-        <p className="text-sm text-stone-500 dark:text-neutral-500">No sessions logged for this period yet.</p>
+        <p className="text-sm text-stone-500 dark:text-neutral-500">{t("focus.stats.empty")}</p>
       )}
     </div>
   );

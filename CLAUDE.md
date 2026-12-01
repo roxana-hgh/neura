@@ -66,6 +66,7 @@ Each app is installed and deployed on its own (Render, scoped to its subdirector
 - **Toasts:** sonner
 - **HTTP:** Axios
 - **Auth client:** Better Auth (`better-auth/react`)
+- **i18n:** i18next + react-i18next (English default, Persian with RTL); Vazirmatn font via `@fontsource-variable/vazirmatn`
 
 ### Architecture: feature-based modules
 
@@ -229,6 +230,11 @@ src/
 │       ├── StatTile.tsx           # Small metric tile (label, value, hint)
 │       └── EmptyState.tsx         # Icon + title + description + action (dashed card or `compact`)
 ├── hooks/use-mobile.ts            # Shared hooks (shadcn alias "@/hooks")
+├── hooks/useLanguage.ts           # { language, dir, isRtl, dateLocale, setLanguage }
+├── i18n/
+│   ├── i18n.ts                    # i18next init, LANGUAGES, setLanguage; sets <html lang dir>, persists `language` in localStorage
+│   ├── i18next.d.ts               # Typed keys (resources = typeof en)
+│   └── locales/                   # en.ts / fa.ts: shell, settings, auth, common; en/<feature>.ts + fa/<feature>.ts per feature
 ├── lib/
 │   ├── api.ts                     # Axios instance: baseURL = VITE_API_URL + "/api", withCredentials
 │   ├── auth-client.ts             # Better Auth client: signIn, signUp, signOut, useSession
@@ -451,6 +457,17 @@ A quick-capture inbox: "your brain is for having ideas, not holding them".
 - **Link cards** (`linkEmbed` node): pasting a recognized URL (YouTube, X, Instagram, TikTok, GitHub, Spotify, …; see `linkProviders.ts`) on an empty line, or the toolbar's card button, inserts a card showing the provider and kind ("YouTube · Video", "X · Post"). YouTube / Vimeo / Aparat play inline after a click. Titles / authors / tweet text come once from `GET /notes/unfurl` (only fixed oEmbed endpoints are called) and are stored as `data-*` attributes; saved HTML keeps a plain `<a>` inside.
 - Each paragraph uses `unicode-bidi: plaintext`, so Persian and English lines get their own direction. Editor styles live under `.note-prose` in `index.css`.
 
+### Languages and RTL (Settings → Language)
+
+- English (default) and Persian. The choice is per device, in localStorage (`language`), like the theme. Auth screens have their own switch.
+- `src/i18n/i18n.ts` inits i18next synchronously (bundled resources) and keeps `<html lang dir>` in sync. Persian = `dir="rtl"` and the Vazirmatn font (`html:lang(fa)` in `index.css`).
+- **Text:** `const { t } = useTranslation()` and `t("settings.profile.title")`. Keys are typed: add a key to the English file **and** its Persian twin (tsc fails otherwise). Each feature has `locales/en/<feature>.ts` and `locales/fa/<feature>.ts` (typed as `typeof en`), registered in `en.ts` / `fa.ts`; shared words (Cancel, Delete, colors, AM/PM) are under `common`. Plurals use `_one` / `_other` and `t(key, { count })`.
+- **Module-level labels** (option arrays, `PRIORITY_STYLES`, `STATUS_STYLES`, …) are getters (`get label() { return i18n.t("…"); }`), so call sites stay `x.label` and follow the current language. Never compute a translated string at import time. Outside React (toasts in hooks, zod schemas) use `i18n.t` from `@/i18n/i18n`; zod messages are functions (`{ error: () => i18n.t("validation.x") }`) so they are translated when validation runs. Sentences with markup use `<Trans>`. Keep "Neura" in Latin.
+- **Dates:** `i18n.ts` calls date-fns `setDefaultOptions({ locale })` on every language change, so plain `format()` already prints Persian month / day names (full month names; `weekStartsOn` stays 0 by default, always pass the user's week start). Weekday names by index: `weekdayName(day)` / `weekdayMin(day)` in `@/lib/weekStart`. Don't use `toLocaleString`. Due times show `ق.ظ / ب.ظ` via `formatDueTime`.
+- **RTL layout:** use logical Tailwind classes only: `ms-/me-`, `ps-/pe-`, `start-/end-`, `text-start/end`, `rounded-s/e`, `border-s/e` (never `ml/mr/pl/pr/left/right/text-left`, except `left-1/2` centring). Radix reads the direction from `Direction.DirectionProvider` in `App.tsx`; the sidebar, side sheets and toasts switch sides with `useLanguage().isRtl`. Directional lucide icons (chevron/arrow left/right, corner-down-left, panel-left) are mirrored by one rule in `index.css`, so don't swap icons per direction. Use `rtl:` for transforms (`translate-x`, rotations of mirrored icons). User text keeps `dir="auto"`.
+- **Coverage:** the whole web app is translated. Still English: API error messages and Web Push texts (built on the server, which doesn't know the language), and stored values like task / goal titles. The assistant gets `language` in its request and answers in Persian when the UI is Persian.
+- **Shortcuts:** in RTL the ←/→ period shortcuts (calendar, habits) are swapped, so the arrow points at the button it triggers.
+
 ### Known pre-existing issues (not regressions)
 
 - `tsc` and ESLint are clean (0 errors, 0 warnings); keep them that way. Forms whose zod schema transforms values use `useForm<XInput, unknown, XValues>` (`z.input` / `z.output`). `react-refresh/only-export-components` is off for `src/components/ui/**` so the shadcn files stay stock.
@@ -657,7 +674,7 @@ neura-api/
 | `/brainstorms` | `GET /?status=inbox\|processed`, `POST /` (`{ content }`), `DELETE /processed`, `PATCH /:id`, `DELETE /:id`, `POST /:id/keep`, `POST /:id/process` (`{ task_id }` \| `{ reminder_id }` \| `{}` to dismiss), `POST /:id/restore` |
 | `/notifications` | `GET /public-key`, `POST /subscription` (`{ subscription, time_zone }`), `DELETE /subscription` (`{ endpoint }`), `GET /settings`, `PATCH /settings` (`reminders`, `task_digest`, `task_digest_hour`, `task_nudge`, `task_nudge_hour`, `time_zone`), `POST /test`, `GET /inbox?today=`. Public (no session): `POST /action` (`{ token }`), `POST /dispatch` (header `x-cron-secret`) |
 | `/search` | `GET /?q=&types=tasks,goals,…&limit=` (q 1–100 chars, limit per type default 6, max 20). Returns `{ tasks, goals, notes, reminders, habits, brainstorms, lists }` with a `snippet` around the match |
-| `/assistant` | `POST /` with `{ mode, question, history, … }`; mode `daily_plan` powers the dashboard card |
+| `/assistant` | `POST /` with `{ mode, question, history, references?, clientDate?, timeZone?, language? }` (`language`: `en` \| `fa`, the UI language); mode `daily_plan` powers the dashboard card |
 
 `GET /health` (no `/api` prefix) returns `{ status: "ok" }`.
 

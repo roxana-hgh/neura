@@ -5,9 +5,11 @@ import NoteEditor from "@/features/notes/components/editor/NoteEditor";
 import { useNote } from "@/features/notes/hooks/useNotes";
 import { Button } from "@/components/ui/button";
 import Loader from "@/components/ui/loader";
+import { useTranslation } from "react-i18next";
 
 /** `/note/new` writes a new note, `/note/:id` opens one; both are edited in place */
 function NoteEditorPage() {
+  const { t } = useTranslation();
   const { id = "new" } = useParams();
   const navigate = useNavigate();
   // "New note" from a folder, goal, task or list: /note/new?folder=…&goal=…&task=…&list=…
@@ -34,10 +36,10 @@ function NoteEditorPage() {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-24 text-center">
         <FileQuestion className="size-10 text-muted-foreground" />
-        <h2 className="text-lg font-semibold">Note not found</h2>
-        <p className="text-sm text-muted-foreground">It may have been deleted.</p>
+        <h2 className="text-lg font-semibold">{t("notes.page.notFound")}</h2>
+        <p className="text-sm text-muted-foreground">{t("notes.page.notFoundHint")}</p>
         <Button asChild variant="outline" size="sm" className="mt-2">
-          <Link to="/notes">Back to notes</Link>
+          <Link to="/notes">{t("notes.page.back")}</Link>
         </Button>
       </div>
     );

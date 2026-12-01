@@ -8,6 +8,7 @@ import { getNoteColor } from "@/features/notes/utils/colorMapper";
 import type { Note } from "@/features/notes/types/note";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface NoteLinksBarProps {
   links: NoteLinkIds;
@@ -18,6 +19,7 @@ interface NoteLinksBarProps {
 
 /** Folder / goal / task / list chips under the note title; each opens a searchable picker. */
 export default function NoteLinksBar({ links, note, onChange }: NoteLinksBarProps) {
+  const { t } = useTranslation();
   const [pickerOpen, setPickerOpen] = useState(false);
   const { pickers, folder, goalTitle, task, list } = useNoteLinkPickers({
     links,
@@ -31,7 +33,7 @@ export default function NoteLinksBar({ links, note, onChange }: NoteLinksBarProp
       <LinkPickerPopover
         {...pickers.folderId}
         trigger={
-          <Chip active={!!links.folderId} icon={<Folder className="size-3.5" />} placeholder="Folder">
+          <Chip active={!!links.folderId} icon={<Folder className="size-3.5" />} placeholder={t("notes.bar.folder")}>
             {folder && (
               <>
                 <span className={cn("size-2 shrink-0 rounded-full", getNoteColor(folder.color).swatch)} />
@@ -55,16 +57,16 @@ export default function NoteLinksBar({ links, note, onChange }: NoteLinksBarProp
           {...pickers.goalId}
           onOpenChange={setPickerOpen}
           trigger={
-            <Chip active={!!links.goalId} icon={<Target className="size-3.5" />} placeholder="Goal">
-              {links.goalId && (goalTitle ?? "Linked goal")}
+            <Chip active={!!links.goalId} icon={<Target className="size-3.5" />} placeholder={t("notes.bar.goal")}>
+              {links.goalId && (goalTitle ?? t("notes.bar.linkedGoal"))}
             </Chip>
           }
         />
         {links.goalId && (
           <Link
             to={`/goal/${links.goalId}`}
-            aria-label="Open goal"
-            title="Open goal"
+            aria-label={t("notes.bar.openGoal")}
+            title={t("notes.bar.openGoal")}
             className="ms-0.5 flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             <ArrowUpRight className="size-3.5" />
@@ -76,9 +78,9 @@ export default function NoteLinksBar({ links, note, onChange }: NoteLinksBarProp
         {...pickers.taskId}
         onOpenChange={setPickerOpen}
         trigger={
-          <Chip active={!!links.taskId} icon={<CircleCheckBig className="size-3.5" />} placeholder="Task">
+          <Chip active={!!links.taskId} icon={<CircleCheckBig className="size-3.5" />} placeholder={t("notes.bar.task")}>
             {links.taskId && (
-              <span className={cn(task?.completed && "line-through opacity-70")}>{task?.title ?? "Linked task"}</span>
+              <span className={cn(task?.completed && "line-through opacity-70")}>{task?.title ?? t("notes.bar.linkedTask")}</span>
             )}
           </Chip>
         }
@@ -89,11 +91,11 @@ export default function NoteLinksBar({ links, note, onChange }: NoteLinksBarProp
           {...pickers.listId}
           onOpenChange={setPickerOpen}
           trigger={
-            <Chip active={!!links.listId} icon={<ListTodo className="size-3.5" />} placeholder="List">
+            <Chip active={!!links.listId} icon={<ListTodo className="size-3.5" />} placeholder={t("notes.bar.list")}>
               {links.listId && (
                 <>
                   {list && <span className={cn("size-2 shrink-0 rounded-full", getNoteColor(list.color).swatch)} />}
-                  {list?.name ?? "Linked list"}
+                  {list?.name ?? t("notes.bar.linkedList")}
                 </>
               )}
             </Chip>
@@ -102,8 +104,8 @@ export default function NoteLinksBar({ links, note, onChange }: NoteLinksBarProp
         {links.listId && (
           <Link
             to={`/list/${links.listId}`}
-            aria-label="Open list"
-            title="Open list"
+            aria-label={t("notes.bar.openList")}
+            title={t("notes.bar.openList")}
             className="ms-0.5 flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             <ArrowUpRight className="size-3.5" />
@@ -147,6 +149,7 @@ const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
 });
 
 export function NewFolderInline({ onCreated }: { onCreated: (id: string) => void }) {
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   const create = useCreateNoteFolder();
 
@@ -168,7 +171,7 @@ export function NewFolderInline({ onCreated }: { onCreated: (id: string) => void
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="New folder… (Enter)"
+        placeholder={t("notes.bar.newFolderPlaceholder")}
         maxLength={60}
         dir="auto"
         className="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none"

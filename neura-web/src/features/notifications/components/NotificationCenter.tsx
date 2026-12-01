@@ -13,6 +13,7 @@ import type { InboxTask } from "@/features/notifications/types/notification";
 import { useCompleteReminder, useSnoozeReminder } from "@/features/reminders/hooks/useReminders";
 import { useToggleTask } from "@/features/tasks/hooks/useTasks";
 import { PRIORITY_STYLES } from "@/features/tasks/utils/calendar";
+import { useTranslation } from "react-i18next";
 
 const PUSH_CTA_KEY = "neura-push-cta-dismissed";
 const PUSH_CTA_SNOOZE_DAYS = 14;
@@ -38,13 +39,14 @@ function SectionLabel({ children, tone }: { children: React.ReactNode; tone?: "d
 }
 
 function TaskRow({ task, overdue, onDone }: { task: InboxTask; overdue?: boolean; onDone: () => void }) {
+  const { t } = useTranslation();
   return (
     <div className="mx-1 flex h-9 items-center gap-2.5 rounded-md px-2 hover:bg-muted/60">
       <span className="flex size-6 shrink-0 items-center justify-center">
         <button
           type="button"
           onClick={onDone}
-          aria-label={`Complete ${task.title}`}
+          aria-label={t("notifications.center.complete", { title: task.title })}
           className="flex size-4 cursor-pointer items-center justify-center rounded-full border border-muted-foreground/40 text-transparent transition-colors hover:border-primary hover:text-primary"
         >
           <Check className="size-2.5" />
@@ -56,13 +58,14 @@ function TaskRow({ task, overdue, onDone }: { task: InboxTask; overdue?: boolean
           {format(new Date(task.dueDate), "MMM d")}
         </span>
       )}
-      <span className={cn("mr-1 size-1.5 shrink-0 rounded-full", PRIORITY_STYLES[task.priority]?.dot)} />
+      <span className={cn("me-1 size-1.5 shrink-0 rounded-full", PRIORITY_STYLES[task.priority]?.dot)} />
     </div>
   );
 }
 
 /** Header bell: what needs attention now. Due reminders first, then today's and overdue tasks. */
 function NotificationCenter() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [hideCta, setHideCta] = useState(ctaDismissed);
   const { data } = useNotificationInbox();
@@ -92,11 +95,11 @@ function NotificationCenter() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative size-8" aria-label={`Notifications${count ? `, ${count} items` : ""}`}>
+        <Button variant="ghost" size="icon" className="relative size-8" aria-label={count ? t("notifications.center.labelCount", { count }) : t("notifications.center.label")}>
           {urgent ? <BellRing className="size-4.5 sm:size-5" /> : <Bell className="size-4.5 sm:size-5" />}
           {count > 0 && (
             <span className={cn(
-              "absolute top-0.75 right-0.75 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-0.5 text-[9px] font-semibold leading-none ring-2 ring-background",
+              "absolute top-0.75 end-0.75 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-0.5 text-[9px] font-semibold leading-none ring-2 ring-background",
               urgent ? "bg-rose-500 text-white" : "bg-primary text-primary-foreground",
             )}>
               {count > 9 ? "9+" : count}
@@ -113,11 +116,11 @@ function NotificationCenter() {
       >
         <div className="flex h-10 items-center justify-between border-b border-border px-3">
           <p className="text-[13px] font-semibold">
-            Notifications
-            {count > 0 && <span className="ml-1.5 font-normal text-muted-foreground">{count}</span>}
+            {t("notifications.center.title")}
+            {count > 0 && <span className="ms-1.5 font-normal text-muted-foreground">{count}</span>}
           </p>
           <Link to="/reminders" onClick={() => setOpen(false)} className="text-xs text-muted-foreground hover:text-foreground">
-            All reminders
+            {t("notifications.center.allReminders")}
           </Link>
         </div>
 
@@ -127,14 +130,14 @@ function NotificationCenter() {
               <span className="mb-2 flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <CheckCheck className="size-4" />
               </span>
-              <p className="text-[13px] font-medium">You're all caught up</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">Nothing due right now. Enjoy the calm.</p>
+              <p className="text-[13px] font-medium">{t("notifications.center.caughtUp")}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{t("notifications.center.caughtUpHint")}</p>
             </div>
           ) : (
             <>
               {reminders.length > 0 && (
                 <>
-                  <SectionLabel>Reminders</SectionLabel>
+                  <SectionLabel>{t("notifications.center.reminders")}</SectionLabel>
                   {reminders.map((r) => (
                     <div key={r.id} className="mx-1 flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-muted/60">
                       <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400">
@@ -146,13 +149,13 @@ function NotificationCenter() {
                       </div>
                       <div className="flex shrink-0 items-center">
                         <Button
-                          variant="ghost" size="icon" className="size-7 text-muted-foreground" title="Snooze 10 min" aria-label="Snooze 10 min"
+                          variant="ghost" size="icon" className="size-7 text-muted-foreground" title={t("notifications.center.snooze")} aria-label={t("notifications.center.snooze")}
                           onClick={() => snoozeReminder.mutate({ id: r.id, until: addMinutes(new Date(), 10) })}
                         >
                           <Clock className="size-3.5" />
                         </Button>
                         <Button
-                          variant="ghost" size="icon" className="size-7 text-primary" title="Done" aria-label="Done"
+                          variant="ghost" size="icon" className="size-7 text-primary" title={t("notifications.center.done")} aria-label={t("notifications.center.done")}
                           onClick={() => completeReminder.mutate({ id: r.id })}
                         >
                           <Check className="size-3.5" />
@@ -165,7 +168,7 @@ function NotificationCenter() {
 
               {today.length > 0 && (
                 <>
-                  <SectionLabel>Due today</SectionLabel>
+                  <SectionLabel>{t("notifications.center.dueToday")}</SectionLabel>
                   {today.map((t) => (
                     <TaskRow key={t.id} task={t} onDone={() => toggleTask.mutate({ id: t.id, completed: true })} />
                   ))}
@@ -174,7 +177,7 @@ function NotificationCenter() {
 
               {overdue.length > 0 && (
                 <>
-                  <SectionLabel tone="danger">Overdue</SectionLabel>
+                  <SectionLabel tone="danger">{t("notifications.center.overdue")}</SectionLabel>
                   {overdue.slice(0, 10).map((t) => (
                     <TaskRow key={t.id} task={t} overdue onDone={() => toggleTask.mutate({ id: t.id, completed: true })} />
                   ))}
@@ -193,17 +196,17 @@ function NotificationCenter() {
           <div className="flex items-center gap-2.5 border-t border-border bg-muted/40 px-3 py-2">
             <BellRing className="size-4 shrink-0 text-primary" />
             <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-[13px] font-medium">Never miss a reminder</p>
-              <p className="truncate text-[11px] text-muted-foreground">Even when Neura is closed</p>
+              <p className="truncate text-[13px] font-medium">{t("notifications.center.neverMiss")}</p>
+              <p className="truncate text-[11px] text-muted-foreground">{t("notifications.center.neverMissHint")}</p>
             </div>
             <Button size="sm" className="shrink-0" disabled={enablePush.isPending} onClick={() => enablePush.mutate()}>
-              Turn on
+              {t("notifications.center.turnOn")}
             </Button>
             <button
               type="button"
               onClick={dismissCta}
-              aria-label="Not now"
-              className="-mr-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground hover:text-foreground"
+              aria-label={t("notifications.center.notNow")}
+              className="-me-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground hover:text-foreground"
             >
               <X className="size-3.5" />
             </button>

@@ -9,6 +9,7 @@ import {
 } from "@/features/tasks/utils/calendar";
 import { getWeekdayLabels, type WeekStartsOn } from "@/lib/weekStart";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   cursor: Date;
@@ -19,6 +20,7 @@ interface Props {
 }
 
 export function CalendarMonthView({ cursor, days, weekStartsOn, tasksByDay, onSelectDay }: Props) {
+  const { t } = useTranslation();
   const weekdays = getWeekdayLabels(weekStartsOn);
 
   return (
@@ -50,11 +52,11 @@ export function CalendarMonthView({ cursor, days, weekStartsOn, tasksByDay, onSe
               key={day.toISOString()}
               type="button"
               onClick={() => onSelectDay(day)}
-              aria-label={`${format(day, "EEEE, MMMM d")}: ${dayTasks.length} tasks`}
+              aria-label={t("tasks.calendar.dayLabel", { date: format(day, "EEEE, MMMM d"), count: dayTasks.length })}
               className={cn(
-                "group relative flex flex-col gap-1 p-1 sm:p-1.5 text-left min-w-0",
+                "group relative flex flex-col gap-1 p-1 sm:p-1.5 text-start min-w-0",
                 "min-h-16 sm:min-h-20 lg:min-h-24",
-                "border-b border-r border-border/60 nth-[7n]:border-r-0",
+                "border-b border-e border-border/60 nth-[7n]:border-e-0",
                 "transition-colors hover:bg-accent/40 cursor-pointer",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                 isWeekend(day) && "bg-muted/20",
@@ -129,13 +131,13 @@ export function CalendarMonthView({ cursor, days, weekStartsOn, tasksByDay, onSe
                   </div>
                 ))}
                 {dayTasks.length > 2 && (
-                  <span className="lg:hidden text-[10px] text-muted-foreground pl-1 group-hover:text-foreground">
-                    +{dayTasks.length - 2} more
+                  <span className="lg:hidden text-[10px] text-muted-foreground ps-1 group-hover:text-foreground">
+                    {t("tasks.calendar.more", { count: dayTasks.length - 2 })}
                   </span>
                 )}
                 {dayTasks.length > 3 && (
-                  <span className="hidden lg:inline text-[10px] text-muted-foreground pl-1 group-hover:text-foreground">
-                    +{dayTasks.length - 3} more
+                  <span className="hidden lg:inline text-[10px] text-muted-foreground ps-1 group-hover:text-foreground">
+                    {t("tasks.calendar.more", { count: dayTasks.length - 3 })}
                   </span>
                 )}
               </div>

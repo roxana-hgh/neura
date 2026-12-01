@@ -14,6 +14,7 @@ import { format, parseISO } from "date-fns";
 import type { ToolAction } from "@/features/assistant/hooks/useAssistant";
 import { TOOL_ACTIONS } from "@/features/assistant/lib/toolActions";
 import { cn } from "@/lib/utils";
+import i18n from "@/i18n/i18n";
 
 interface ActionBadgeProps {
   action: ToolAction;
@@ -42,18 +43,18 @@ function describe(action: ToolAction): BadgeView | null {
   if (!result) return null;
 
   if (result.error) {
-    return { tone: "error", icon: AlertCircle, verb: "Couldn't apply", meta: result.error };
+    return { tone: "error", icon: AlertCircle, verb: i18n.t("assistant.badge.couldntApply"), meta: result.error };
   }
 
   const info = TOOL_ACTIONS[name];
-  const verb = info?.verb ?? "Updated";
+  const verb = info?.verb ?? i18n.t("assistant.badge.updated");
 
   if (name === "log_habit_completion") {
     if (!result.habit) return null;
     const day = result.date ? format(parseISO(result.date), "MMM d") : undefined;
     return result.completed === false
-      ? { tone: "update", icon: CircleSlash, verb: "Unchecked", title: result.habit, meta: day }
-      : { tone: "create", icon: Flame, verb: "Done", title: result.habit, meta: day };
+      ? { tone: "update", icon: CircleSlash, verb: i18n.t("assistant.badge.unchecked"), title: result.habit, meta: day }
+      : { tone: "create", icon: Flame, verb: i18n.t("assistant.badge.done"), title: result.habit, meta: day };
   }
 
   if (result.deleted) {

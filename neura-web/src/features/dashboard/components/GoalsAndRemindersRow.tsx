@@ -13,10 +13,12 @@ import { ReminderItem } from "@/features/reminders/components/ReminderItem";
 import { ReminderFormDialog } from "@/features/reminders/components/ReminderFormDialog";
 import type { Reminder } from "@/features/reminders/types/reminder";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 const MAX_ROWS = 4;
 
 function GoalsCard() {
+  const { t } = useTranslation();
   const { data: goals = [], isPending } = useGoals(false);
   // review first, then the ones ending soonest
   const active = goals
@@ -25,16 +27,16 @@ function GoalsCard() {
     .slice(0, MAX_ROWS);
 
   return (
-    <SectionCard icon={<Target className="size-4 text-primary" />} title="Goals in progress" viewAllTo="/goals">
+    <SectionCard icon={<Target className="size-4 text-primary" />} title={t("dashboard.goals.title")} viewAllTo="/goals">
       {isPending ? (
         <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-10 animate-pulse rounded bg-muted/60" />)}</div>
       ) : active.length === 0 ? (
         <EmptyState
           compact
           icon={Target}
-          title="No active goals"
-          description="Set one for this week, month or year."
-          action={<Button size="sm" variant="outline" asChild><Link to="/goals"><Plus /> New goal</Link></Button>}
+          title={t("dashboard.goals.empty")}
+          description={t("dashboard.goals.emptyHint")}
+          action={<Button size="sm" variant="outline" asChild><Link to="/goals"><Plus /> {t("dashboard.goals.newGoal")}</Link></Button>}
         />
       ) : (
         <div className="space-y-1">
@@ -48,7 +50,7 @@ function GoalsCard() {
               <GoalProgressBar progress={g.progress} expected={g.expectedProgress} color={g.color} />
               <p className="text-[11px] text-muted-foreground">
                 {g.needsReview ? (
-                  <span className={cn("rounded-full px-1.5 py-px font-medium", NEEDS_REVIEW_BADGE)}>Needs review</span>
+                  <span className={cn("rounded-full px-1.5 py-px font-medium", NEEDS_REVIEW_BADGE)}>{t("dashboard.goals.needsReview")}</span>
                 ) : (
                   <>
                     {g.pace && <span className={cn("font-medium", PACE_STYLES[g.pace].text)}>{PACE_STYLES[g.pace].label} · </span>}
@@ -65,6 +67,7 @@ function GoalsCard() {
 }
 
 function UpNextCard() {
+  const { t } = useTranslation();
   const { data = [], isPending } = useReminders("upcoming");
   const [editing, setEditing] = useState<Reminder | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -73,10 +76,10 @@ function UpNextCard() {
   return (
     <SectionCard
       icon={<Bell className="size-4 text-primary" />}
-      title="Up next"
+      title={t("dashboard.upNext.title")}
       viewAllTo="/reminders"
       action={
-        <Button variant="ghost" size="icon-xs" onClick={() => setCreateOpen(true)} aria-label="New reminder" title="New reminder" className="text-muted-foreground">
+        <Button variant="ghost" size="icon-xs" onClick={() => setCreateOpen(true)} aria-label={t("dashboard.upNext.newReminder")} title={t("dashboard.upNext.newReminder")} className="text-muted-foreground">
           <Plus />
         </Button>
       }
@@ -85,7 +88,7 @@ function UpNextCard() {
       {isPending ? (
         <div className="space-y-2 px-2">{[0, 1, 2].map((i) => <div key={i} className="h-10 animate-pulse rounded bg-muted/60" />)}</div>
       ) : upcoming.length === 0 ? (
-        <EmptyState compact icon={Bell} title="No reminders coming up" description="Remember anything at the right time." />
+        <EmptyState compact icon={Bell} title={t("dashboard.upNext.empty")} description={t("dashboard.upNext.emptyHint")} />
       ) : (
         <div className="divide-y divide-border/60">
           {upcoming.map((r) => <ReminderItem key={r.id} reminder={r} onEdit={setEditing} />)}

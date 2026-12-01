@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useWeekStartsOn } from "@/hooks/useWeekStartsOn";
 import { useCreateGoal, useUpdateGoal } from "@/features/goals/hooks/useGoals";
 import {
-  defaultPresets, formatRange, GOAL_CATEGORIES, METRIC_OPTIONS, PERIOD_OPTIONS, periodRange, PRESET_OPTIONS,
+  defaultPresets, formatRange, goalCategories, METRIC_OPTIONS, PERIOD_OPTIONS, periodRange, PRESET_OPTIONS,
 } from "@/features/goals/lib/goalPeriod";
 import { goalFormSchema, type GoalFormValues } from "@/features/goals/schemas/goal.schema";
 import type { GoalBase, GoalInput, GoalMetric, GoalPeriod, ReminderPreset } from "@/features/goals/types/goal";
@@ -23,6 +23,7 @@ import { GOAL_COLOR_OPTIONS, GOAL_COLORS } from "@/features/goals/utils/goalStyl
 import type { WeekStartsOn } from "@/lib/weekStart";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 const MORE_KEY = "neura-goal-form-more";
 
@@ -90,6 +91,7 @@ function defaultValues(
 }
 
 export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle }: GoalFormDialogProps) {
+  const { t } = useTranslation();
   const isEdit = !!goal;
   const isSub = !!parent || !!goal?.parentId;
   const navigate = useNavigate();
@@ -172,7 +174,7 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
 
     if (isEdit) {
       updateGoal.mutate({ id: goal.id, ...input }, {
-        onSuccess: () => { toast.success("Goal updated"); onOpenChange(false); },
+        onSuccess: () => { toast.success(t("goals.toast.updated")); onOpenChange(false); },
       });
       return;
     }
@@ -186,9 +188,9 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
         onSuccess: (created) => {
           onOpenChange(false);
           if (parent) {
-            toast.success("Sub-goal added");
+            toast.success(t("goals.toast.subGoalAdded"));
           } else {
-            toast.success("Goal created");
+            toast.success(t("goals.toast.created"));
             navigate(`/goal/${created.id}`);
           }
         },
@@ -198,11 +200,11 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
 
   // a sub-goal has no sub-goals of its own, so "milestone" means a plain checkbox
   const metricOptions = METRIC_OPTIONS.map((m) =>
-    isSub && m.value === "milestone" ? { ...m, label: "Checkbox", description: "Done or not done" } : m,
+    isSub && m.value === "milestone" ? { ...m, label: t("goals.metric.checkbox"), description: t("goals.metric.checkboxHint") } : m,
   );
 
   const extras = [
-    !isEdit && !parent && presets.length > 0 && `${presets.length} reminder${presets.length === 1 ? "" : "s"}`,
+    !isEdit && !parent && presets.length > 0 && t("goals.form.reminderCount", { count: presets.length }),
     metric !== "manual" && (metricOptions.find((m) => m.value === metric)?.label ?? ""),
   ].filter(Boolean) as string[];
 
@@ -214,13 +216,13 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
       mobileHeight="tall"
       title={
         <span className="text-lg font-semibold leading-none">
-          {isEdit ? (isSub ? "Edit sub-goal" : "Edit goal") : parent ? "New sub-goal" : "New goal"}
+          {isEdit ? (isSub ? t("goals.form.editSubGoal") : t("goals.form.editGoal")) : parent ? t("goals.form.newSubGoal") : t("goals.form.newGoal")}
         </span>
       }
-      description="Goal details"
+      description={t("goals.form.description")}
       headerExtra={
         <p className="text-sm text-muted-foreground">
-          {parent ? `A smaller step toward “${parent.title}”.` : isEdit ? "Changes are kept in the goal's history." : "Only the name is required — everything else can wait."}
+          {parent ? t("goals.form.subHint", { title: parent.title }) : isEdit ? t("goals.form.editHint") : t("goals.form.newHint")}
         </p>
       }
     >
@@ -228,9 +230,9 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
         <ModalBody className="space-y-5">
           <div className="space-y-2">
             <Input
-              placeholder={parent ? "e.g. Run 10 km without stopping" : "What do you want to achieve?"}
+              placeholder={parent ? t("goals.form.subPlaceholder") : t("goals.form.placeholder")}
               autoFocus
-              aria-label="Title"
+              aria-label={t("goals.form.title")}
               className="h-10 text-base"
               {...register("title")}
             />
@@ -239,7 +241,7 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
 
           {!isSub && (
             <div className="space-y-2">
-              <Label>Time frame</Label>
+              <Label>{t("goals.form.timeFrame")}</Label>
               <div className="flex flex-wrap gap-1.5">
                 {PERIOD_OPTIONS.map((p) => (
                   <button key={p.value} type="button" className={chip(period === p.value)} onClick={() => applyPeriod(p.value)}>
@@ -259,12 +261,12 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
                       applyPeriod(period, next);
                     }}
                   >
-                    {offset ? "Use the current one" : `Start next ${period === "weekly" ? "week" : period === "monthly" ? "month" : period === "quarterly" ? "quarter" : "year"}`}
+                    {offset ? t("goals.form.useCurrent") : t(period === "weekly" ? "goals.form.startNextWeek" : period === "monthly" ? "goals.form.startNextMonth" : period === "quarterly" ? "goals.form.startNextQuarter" : "goals.form.startNextYear")}
                   </button>
                 )}
                 {!editDates && (
                   <button type="button" className="cursor-pointer underline-offset-2 hover:text-foreground hover:underline" onClick={() => setEditDates(true)}>
-                    Change dates
+                    {t("goals.form.changeDates")}
                   </button>
                 )}
               </div>
@@ -274,12 +276,12 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
           {editDates && (
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <Label htmlFor="goal-start" className="text-xs text-muted-foreground">Start</Label>
+                <Label htmlFor="goal-start" className="text-xs text-muted-foreground">{t("goals.form.start")}</Label>
                 <Popover open={openDatePicker === "start"} onOpenChange={(open) => setOpenDatePicker(open ? "start" : null)}>
                   <PopoverTrigger asChild>
-                    <Button id="goal-start" type="button" variant="outline" className="w-full justify-start text-left font-normal">
+                    <Button id="goal-start" type="button" variant="outline" className="w-full justify-start text-start font-normal">
                       <CalendarIcon />
-                      {startDate || <span>Pick a date</span>}
+                      {startDate || <span>{t("goals.form.pickDate")}</span>}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto overflow-hidden p-0" align="start">
@@ -299,12 +301,12 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
                 </Popover>
               </div>
               <div className="space-y-1">
-                <Label htmlFor="goal-end" className="text-xs text-muted-foreground">{isSub ? "Due" : "End"}</Label>
+                <Label htmlFor="goal-end" className="text-xs text-muted-foreground">{isSub ? t("goals.form.due") : t("goals.form.end")}</Label>
                 <Popover open={openDatePicker === "end"} onOpenChange={(open) => setOpenDatePicker(open ? "end" : null)}>
                   <PopoverTrigger asChild>
-                    <Button id="goal-end" type="button" variant="outline" className="w-full justify-start text-left font-normal">
+                    <Button id="goal-end" type="button" variant="outline" className="w-full justify-start text-start font-normal">
                       <CalendarIcon />
-                      {endDate || <span>Pick a date</span>}
+                      {endDate || <span>{t("goals.form.pickDate")}</span>}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto overflow-hidden p-0" align="start">
@@ -333,26 +335,26 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
           <MoreOptions open={showMore} onOpenChange={setMore} summary={extras}>
           {!isEdit && !parent && (
             <div className="space-y-2">
-              <Label className="flex items-center gap-1.5"><Bell className="size-3.5" /> Reminders</Label>
+              <Label className="flex items-center gap-1.5"><Bell className="size-3.5" /> {t("goals.form.reminders")}</Label>
               <div className="flex flex-wrap gap-1.5">
                 {PRESET_OPTIONS.map((p) => (
                   <button key={p.value} type="button" title={p.hint} className={chip(presets.includes(p.value))} onClick={() => togglePreset(p.value)}>
-                    {presets.includes(p.value) && <Check className="mr-1 inline size-3" strokeWidth={3} />}
+                    {presets.includes(p.value) && <Check className="me-1 inline size-3" strokeWidth={3} />}
                     {p.label}
                   </button>
                 ))}
               </div>
-              <p className="text-[11px] text-muted-foreground">You can add, change or turn these off later from the goal page.</p>
+              <p className="text-[11px] text-muted-foreground">{t("goals.form.remindersHint")}</p>
             </div>
           )}
 
                 <div className="space-y-2">
-                  <Label htmlFor="goal-success">Success looks like</Label>
-                  <Input id="goal-success" placeholder="How will you know you made it?" {...register("successCriteria")} />
+                  <Label htmlFor="goal-success">{t("goals.form.successLooksLike")}</Label>
+                  <Input id="goal-success" placeholder={t("goals.form.successPlaceholder")} {...register("successCriteria")} />
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Measure progress by</Label>
+                  <Label>{t("goals.form.measureBy")}</Label>
                   <div className="grid grid-cols-2 gap-2">
                     {metricOptions.map((m) => (
                       <button
@@ -360,7 +362,7 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
                         type="button"
                         onClick={() => setValue("metric", m.value as GoalMetric, { shouldValidate: true })}
                         className={cn(
-                          "cursor-pointer rounded-lg border px-3 py-2 text-left transition",
+                          "cursor-pointer rounded-lg border px-3 py-2 text-start transition",
                           metric === m.value ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border hover:border-primary/40",
                         )}
                       >
@@ -373,16 +375,16 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
                   {metric === "numeric" && (
                     <div className="grid grid-cols-3 gap-2 pt-1">
                       <div className="space-y-1">
-                        <Label htmlFor="goal-from" className="text-xs text-muted-foreground">From</Label>
+                        <Label htmlFor="goal-from" className="text-xs text-muted-foreground">{t("goals.form.from")}</Label>
                         <Input id="goal-from" inputMode="decimal" placeholder="0" {...register("startValue")} />
                       </div>
                       <div className="space-y-1">
-                        <Label htmlFor="goal-target" className="text-xs text-muted-foreground">Target</Label>
+                        <Label htmlFor="goal-target" className="text-xs text-muted-foreground">{t("goals.form.target")}</Label>
                         <Input id="goal-target" inputMode="decimal" placeholder="50" {...register("targetValue")} />
                       </div>
                       <div className="space-y-1">
-                        <Label htmlFor="goal-unit" className="text-xs text-muted-foreground">Unit</Label>
-                        <Input id="goal-unit" placeholder="km" {...register("unit")} />
+                        <Label htmlFor="goal-unit" className="text-xs text-muted-foreground">{t("goals.form.unit")}</Label>
+                        <Input id="goal-unit" placeholder={t("goals.form.unitPlaceholder")} {...register("unit")} />
                       </div>
                       {(errors.targetValue || errors.startValue) && (
                         <p className="col-span-3 text-xs text-destructive">{errors.targetValue?.message ?? errors.startValue?.message}</p>
@@ -393,24 +395,24 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
 
                 {!isSub && (
                   <div className="space-y-2">
-                    <Label htmlFor="goal-category">Category</Label>
-                    <Input id="goal-category" list="goal-categories" placeholder="e.g. Health" {...register("category")} />
+                    <Label htmlFor="goal-category">{t("goals.form.category")}</Label>
+                    <Input id="goal-category" list="goal-categories" placeholder={t("goals.form.categoryPlaceholder")} {...register("category")} />
                     <datalist id="goal-categories">
-                      {GOAL_CATEGORIES.map((c) => <option key={c} value={c} />)}
+                      {goalCategories().map((c) => <option key={c} value={c} />)}
                     </datalist>
                   </div>
                 )}
 
                 {!isSub && (
                   <div className="space-y-2">
-                    <Label>Color</Label>
+                    <Label>{t("goals.form.color")}</Label>
                     <div className="flex flex-wrap gap-2">
                       {GOAL_COLOR_OPTIONS.map((c) => (
                         <button
                           key={c}
                           type="button"
                           onClick={() => setValue("color", c)}
-                          aria-label={`Color ${c}`}
+                          aria-label={t("goals.form.colorLabel", { color: t(`common.colors.${c}`) })}
                           aria-pressed={color === c}
                           className={cn(
                             "flex size-7 cursor-pointer items-center justify-center rounded-full text-white transition hover:scale-110",
@@ -426,14 +428,14 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
                 )}
 
                 <div className="space-y-2">
-                  <Label htmlFor="goal-description">Notes</Label>
-                  <Textarea id="goal-description" rows={3} placeholder="Why it matters, how you'll approach it…" {...register("description")} />
+                  <Label htmlFor="goal-description">{t("goals.form.notes")}</Label>
+                  <Textarea id="goal-description" rows={3} placeholder={t("goals.form.notesPlaceholder")} {...register("description")} />
                 </div>
           </MoreOptions>
         </ModalBody>
 
         <ModalActions
-          submitLabel={isEdit ? "Save changes" : parent ? "Add sub-goal" : "Create goal"}
+          submitLabel={isEdit ? t("common.saveChanges") : parent ? t("goals.form.addSubGoal") : t("goals.form.createGoal")}
           busy={isPending}
           onCancel={() => onOpenChange(false)}
         />

@@ -4,19 +4,23 @@ import {
 } from "date-fns";
 import type { WeekStartsOn } from "@/lib/weekStart";
 import type { GoalMetric, GoalPeriod, ReminderPreset } from "@/features/goals/types/goal";
+import i18n from "@/i18n/i18n";
 
 const key = (d: Date) => format(d, "yyyy-MM-dd");
 
-export const PERIOD_OPTIONS: { value: GoalPeriod; label: string; group: string }[] = [
-  { value: "weekly", label: "Week", group: "Weekly" },
-  { value: "monthly", label: "Month", group: "Monthly" },
-  { value: "quarterly", label: "Quarter", group: "Quarterly" },
-  { value: "half_year", label: "6 months", group: "6 months" },
-  { value: "yearly", label: "Year", group: "Yearly" },
-  { value: "custom", label: "Custom", group: "Custom range" },
-];
+const PERIODS: GoalPeriod[] = ["weekly", "monthly", "quarterly", "half_year", "yearly", "custom"];
 
-export const PERIOD_LABEL = Object.fromEntries(PERIOD_OPTIONS.map((p) => [p.value, p.label])) as Record<GoalPeriod, string>;
+/** Labels are getters, so they follow the current language. */
+export const PERIOD_OPTIONS: { value: GoalPeriod; label: string; group: string }[] = PERIODS.map((value) => ({
+  value,
+  get label() { return i18n.t(`goals.period.${value}`); },
+  get group() { return i18n.t(`goals.periodGroup.${value}`); },
+}));
+
+export const PERIOD_LABEL = Object.defineProperties(
+  {} as Record<GoalPeriod, string>,
+  Object.fromEntries(PERIODS.map((p) => [p, { get: () => i18n.t(`goals.period.${p}`), enumerable: true }])),
+);
 
 /**
  * Start / end days of the period containing today (`offset` 0) or the next one (`offset` 1).
@@ -61,28 +65,34 @@ export function formatRange(startKey: string, endKey: string) {
 /** "12 days left", "Ends today", "Starts in 3 days", "Ended Oct 20". */
 export function timeLeftLabel(startKey: string, endKey: string, today = new Date()) {
   const toStart = differenceInCalendarDays(parseISO(startKey), today);
-  if (toStart > 0) return `Starts in ${toStart} day${toStart === 1 ? "" : "s"}`;
+  if (toStart > 0) return i18n.t("goals.startsIn", { count: toStart });
   const left = differenceInCalendarDays(parseISO(endKey), today);
-  if (left < 0) return `Ended ${format(parseISO(endKey), "MMM d")}`;
-  if (left === 0) return "Ends today";
-  return `${left} day${left === 1 ? "" : "s"} left`;
+  if (left < 0) return i18n.t("goals.ended", { date: format(parseISO(endKey), "MMM d") });
+  if (left === 0) return i18n.t("goals.endsToday");
+  return i18n.t("goals.daysLeft", { count: left });
 }
 
-export const METRIC_OPTIONS: { value: GoalMetric; label: string; description: string }[] = [
-  { value: "manual", label: "Self-assessed", description: "You rate how it's going" },
-  { value: "numeric", label: "Number", description: "e.g. 50 km, 12 books, 80 → 72 kg" },
-  { value: "milestone", label: "Milestones", description: "Progress = finished sub-goals" },
-  { value: "task", label: "Tasks", description: "Progress = completed linked tasks" },
-];
+const METRICS: GoalMetric[] = ["manual", "numeric", "milestone", "task"];
 
-export const METRIC_LABEL = Object.fromEntries(METRIC_OPTIONS.map((m) => [m.value, m.label])) as Record<GoalMetric, string>;
+export const METRIC_OPTIONS: { value: GoalMetric; label: string; description: string }[] = METRICS.map((value) => ({
+  value,
+  get label() { return i18n.t(`goals.metric.${value}`); },
+  get description() { return i18n.t(`goals.metric.${value}Hint`); },
+}));
+
+export const METRIC_LABEL = Object.defineProperties(
+  {} as Record<GoalMetric, string>,
+  Object.fromEntries(METRICS.map((m) => [m, { get: () => i18n.t(`goals.metric.${m}`), enumerable: true }])),
+);
 
 /** Reminder presets offered on a new goal, and which are on by default for the period. */
-export const PRESET_OPTIONS: { value: ReminderPreset; label: string; hint: string }[] = [
-  { value: "review", label: "Weekly review", hint: "End of each week, 20:00" },
-  { value: "checkin", label: "Monthly check-in", hint: "Once a month, 20:00" },
-  { value: "deadline", label: "Before the deadline", hint: "A few days before the end, 09:00" },
-];
+export const PRESET_OPTIONS: { value: ReminderPreset; label: string; hint: string }[] = (
+  ["review", "checkin", "deadline"] as const
+).map((value) => ({
+  value,
+  get label() { return i18n.t(`goals.presets.${value}`); },
+  get hint() { return i18n.t(`goals.presets.${value}Hint`); },
+}));
 
 export function defaultPresets(period: GoalPeriod): ReminderPreset[] {
   if (period === "weekly") return ["deadline"];
@@ -90,4 +100,6 @@ export function defaultPresets(period: GoalPeriod): ReminderPreset[] {
   return ["review", "checkin", "deadline"];
 }
 
-export const GOAL_CATEGORIES = ["Health", "Career", "Learning", "Finance", "Personal", "Relationships"];
+/** Suggestions for the free-text category field, in the current language. */
+export const goalCategories = () =>
+  (["health", "career", "learning", "finance", "personal", "relationships"] as const).map((c) => i18n.t(`goals.categories.${c}`));

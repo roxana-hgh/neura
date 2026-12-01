@@ -5,6 +5,7 @@ import { toast } from "@/lib/toast";
 import type {
   Reminder, ReminderCounts, ReminderFilters, ReminderInput, ReminderLinkOptions, ReminderView,
 } from "@/features/reminders/types/reminder";
+import i18n from "@/i18n/i18n";
 
 /** Reminders show up on goals (next reminder, reminder section), so refresh both. */
 function invalidate(qc: QueryClient) {
@@ -49,7 +50,7 @@ export function useCreateReminder() {
   return useMutation({
     mutationFn: async (input: ReminderInput) => (await api.post<Reminder>("/reminders", input)).data,
     onSuccess: () => invalidate(qc),
-    onError: () => toast.error("Couldn't create the reminder"),
+    onError: () => toast.error(i18n.t("reminders.toast.createFailed")),
   });
 }
 
@@ -59,7 +60,7 @@ export function useUpdateReminder() {
     mutationFn: async ({ id, ...input }: ReminderInput & { id: string }) =>
       (await api.patch<Reminder>(`/reminders/${id}`, input)).data,
     onSuccess: () => invalidate(qc),
-    onError: () => toast.error("Couldn't save the reminder"),
+    onError: () => toast.error(i18n.t("reminders.toast.saveFailed")),
   });
 }
 
@@ -82,7 +83,7 @@ export function useCompleteReminder() {
     },
     onError: (_e, _v, ctx) => {
       ctx?.previous.forEach(([key, data]) => qc.setQueryData(key, data));
-      toast.error("Couldn't update the reminder");
+      toast.error(i18n.t("reminders.toast.updateFailed"));
     },
     onSettled: () => invalidate(qc),
   });
@@ -102,7 +103,7 @@ export function useSnoozeReminder() {
     mutationFn: async ({ id, until }: { id: string; until: Date }) =>
       (await api.post<Reminder>(`/reminders/${id}/snooze`, { until: until.toISOString() })).data,
     onSuccess: () => invalidate(qc),
-    onError: () => toast.error("Couldn't snooze the reminder"),
+    onError: () => toast.error(i18n.t("reminders.toast.snoozeFailed")),
   });
 }
 
@@ -112,7 +113,7 @@ export function useSetReminderPaused() {
     mutationFn: async ({ id, paused }: { id: string; paused: boolean }) =>
       (await api.post<Reminder>(`/reminders/${id}/${paused ? "pause" : "resume"}`)).data,
     onSuccess: () => invalidate(qc),
-    onError: () => toast.error("Couldn't update the reminder"),
+    onError: () => toast.error(i18n.t("reminders.toast.updateFailed")),
   });
 }
 
@@ -121,6 +122,6 @@ export function useDeleteReminder() {
   return useMutation({
     mutationFn: async (id: string) => { await api.delete(`/reminders/${id}`); },
     onSuccess: () => invalidate(qc),
-    onError: () => toast.error("Couldn't delete the reminder"),
+    onError: () => toast.error(i18n.t("reminders.toast.deleteFailed")),
   });
 }

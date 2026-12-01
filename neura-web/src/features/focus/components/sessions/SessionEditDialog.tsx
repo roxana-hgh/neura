@@ -6,6 +6,7 @@ import { toast } from "@/lib/toast";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import SessionFormFields from "@/features/focus/components/sessions/SessionFormFields";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "react-i18next";
 
 interface Props { session: FocusSession | null; onClose: () => void; }
 
@@ -16,6 +17,7 @@ function SessionEditDialog({ session, onClose }: Props) {
 }
 
 function SessionEditForm({ session, onClose }: { session: FocusSession; onClose: () => void }) {
+  const { t } = useTranslation();
   const [name, setName] = useState(session.name);
   const [description, setDescription] = useState(session.description ?? "");
   const [tag, setTag] = useState<FocusSessionTag | undefined>(session.tag ?? undefined);
@@ -24,7 +26,7 @@ function SessionEditForm({ session, onClose }: { session: FocusSession; onClose:
   const handleSave = () => {
     updateSession(
       { id: session.id, updates: { name: name.trim(), description: description.trim() || undefined, tag } },
-      { onSuccess: () => { toast.success("Session updated"); onClose(); }, onError: () => toast.error("Couldn't update the session") }
+      { onSuccess: () => { toast.success(t("focus.toast.updated")); onClose(); }, onError: () => toast.error(t("focus.toast.updateFailed")) }
     );
   };
 
@@ -32,13 +34,13 @@ function SessionEditForm({ session, onClose }: { session: FocusSession; onClose:
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Edit session</DialogTitle>
-          <DialogDescription>Update the name, category, or description.</DialogDescription>
+          <DialogTitle>{t("focus.session.edit")}</DialogTitle>
+          <DialogDescription>{t("focus.session.editDescription")}</DialogDescription>
         </DialogHeader>
         <SessionFormFields name={name} onNameChange={setName} description={description} onDescriptionChange={setDescription} tag={tag} onTagChange={setTag} />
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isPending}>Cancel</Button>
-          <Button onClick={handleSave} disabled={isPending}>{isPending ? "Saving..." : "Save changes"}</Button>
+          <Button variant="outline" onClick={onClose} disabled={isPending}>{t("common.cancel")}</Button>
+          <Button onClick={handleSave} disabled={isPending}>{isPending ? t("focus.session.saving") : t("common.saveChanges")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

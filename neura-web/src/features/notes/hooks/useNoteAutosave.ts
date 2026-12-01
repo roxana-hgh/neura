@@ -4,6 +4,7 @@ import { NOTES_LIST_KEY } from "@/features/notes/hooks/useNotes";
 import type { Note, NoteInput, NoteLinksInput } from "@/features/notes/types/note";
 import type { colors } from "@/types/color";
 import { api } from "@/lib/api";
+import i18n from "@/i18n/i18n";
 
 export type SaveStatus = "idle" | "pending" | "saving" | "saved" | "error";
 
@@ -21,7 +22,7 @@ const isDraftEmpty = (d: NoteDraft) => !d.title.trim() && !d.description;
 const toPayload = (d: NoteDraft): NoteInput => {
   const firstLine = d.plainText.trim().split("\n")[0]?.trim().slice(0, 80);
   return {
-    title: d.title.trim() || firstLine || "Untitled",
+    title: d.title.trim() || firstLine || i18n.t("notes.untitled"),
     description: d.description,
     color: d.color,
   };

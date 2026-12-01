@@ -4,6 +4,7 @@ import { useTasksStore } from "@/features/tasks/stores/tasksStore";
 import { groupTasks } from "@/features/tasks/utils/groupTasks";
 import type { Task } from "@/features/tasks/types/task";
 import NoTasks from "@/features/tasks/components/NoTasks";
+import { useTranslation } from "react-i18next";
 
 interface Iprops {
   tasks: Task[] | undefined;
@@ -15,6 +16,7 @@ interface Iprops {
 
 /** Renders tasks as collapsible sections according to the user's view mode. */
 function TaskSections({ tasks, mainLabel, defaultListId }: Iprops) {
+  const { t } = useTranslation();
   const viewMode = useTasksStore((s) => s.viewMode);
 
   const sections = useMemo(
@@ -29,8 +31,8 @@ function TaskSections({ tasks, mainLabel, defaultListId }: Iprops) {
       {viewMode === "grouped" && !hasActive && (
         <div className="rounded-xl border border-border bg-card p-1">
           <NoTasks
-            title="You're all caught up"
-            description="No open tasks. Add one to plan what's next."
+            title={t("tasks.sections.allCaughtUp")}
+            description={t("tasks.sections.allCaughtUpHint")}
             defaultListId={defaultListId}
           />
         </div>

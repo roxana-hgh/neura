@@ -22,17 +22,20 @@ import { useGoals } from "@/features/goals/hooks/useGoals";
 import { useNotes } from "@/features/notes/hooks/useNotes";
 import { useReminders } from "@/features/reminders/hooks/useReminders";
 import { useBrainstorms } from "@/features/brainstorms/hooks/useBrainstorms";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n/i18n";
 
 const CONTEXT_OPTIONS: Partial<Record<MentionItem["type"], (title: string) => string[]>> = {
-  task: (t) => [`Mark "${t}" as done`, `Move "${t}" to tomorrow`, `Break "${t}" down into subtasks`],
-  habit: (t) => [`Mark "${t}" as done for today`, `How's my streak on "${t}"?`],
-  goal: (t) => [`How am I doing on "${t}"?`, `Suggest next steps for "${t}"`, `Break "${t}" into sub-goals`],
-  note: (t) => [`Summarize "${t}"`, `Pull action items out of "${t}"`, `What's your take on "${t}"?`],
-  reminder: (t) => [`Mark "${t}" as done`, `Snooze "${t}" for an hour`],
-  brainstorm: (t) => [`What do you think of "${t}"?`, `Sharpen "${t}"`, `Turn "${t}" into a task`],
+  task: (title) => [i18n.t("assistant.suggest.taskDone", { title }), i18n.t("assistant.suggest.taskTomorrow", { title }), i18n.t("assistant.suggest.taskBreak", { title })],
+  habit: (title) => [i18n.t("assistant.suggest.habitDone", { title }), i18n.t("assistant.suggest.habitStreak", { title })],
+  goal: (title) => [i18n.t("assistant.suggest.goalHow", { title }), i18n.t("assistant.suggest.goalNext", { title }), i18n.t("assistant.suggest.goalBreak", { title })],
+  note: (title) => [i18n.t("assistant.suggest.noteSummarize", { title }), i18n.t("assistant.suggest.noteActions", { title }), i18n.t("assistant.suggest.noteTake", { title })],
+  reminder: (title) => [i18n.t("assistant.suggest.reminderDone", { title }), i18n.t("assistant.suggest.reminderSnooze", { title })],
+  brainstorm: (title) => [i18n.t("assistant.suggest.ideaThink", { title }), i18n.t("assistant.suggest.ideaSharpen", { title }), i18n.t("assistant.suggest.ideaTask", { title })],
 };
 
 export default function AssistantPage() {
+  const { t } = useTranslation();
   const { messages, sendMessage, sendQuickAction, retry, clearChat, isPending } = useAssistant();
   const { data: session } = useSession();
 
@@ -251,7 +254,7 @@ export default function AssistantPage() {
   }, [activeMentions]);
 
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const greeting = t(hour < 12 ? "dashboard.greeting.morning" : hour < 18 ? "dashboard.greeting.afternoon" : "dashboard.greeting.evening");
   const firstName = session?.user?.name?.split(" ")[0];
 
   const hasMessages = messages.length > 0;
@@ -264,7 +267,7 @@ export default function AssistantPage() {
       {/* Top bar */}
       {hasMessages && (
         <div className="flex items-center justify-between gap-2 px-1 sm:px-4">
-          <p className="truncate text-sm font-medium text-muted-foreground">Neura Assistant</p>
+          <p className="truncate text-sm font-medium text-muted-foreground">{t("assistant.title")}</p>
           <Button
             type="button"
             variant="ghost"
@@ -274,7 +277,7 @@ export default function AssistantPage() {
             className="shrink-0 gap-1.5 rounded-full text-muted-foreground hover:text-foreground"
           >
             <SquarePen className="h-4 w-4" />
-            <span className="hidden sm:inline">New chat</span>
+            <span className="hidden sm:inline">{t("assistant.page.newChat")}</span>
           </Button>
         </div>
       )}
@@ -294,11 +297,10 @@ export default function AssistantPage() {
             <div className="flex min-h-full flex-col items-center justify-center gap-8 text-center animate-in fade-in slide-in-from-bottom-2 duration-500">
               <div className="space-y-2">
                 <h1 className="text-2xl md:text-3xl lg:text-4xl font-medium tracking-tight text-foreground ">
-                  {greeting}
-                  {firstName ? `, ${firstName}` : ""}
+                  {firstName ? t("dashboard.greeting.withName", { greeting, name: firstName }) : greeting}
                 </h1>
                 <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted-foreground">
-                  Ask about anything in Neura, or tell me what to change. i can help you as your assistant
+                  {t("assistant.page.intro")}
                 </p>
               </div>
               <QuickActions onAsk={sendQuickAction} onCompose={handleCompose} disabled={isPending} />
@@ -323,7 +325,7 @@ export default function AssistantPage() {
             type="button"
             variant="secondary"
             size="icon"
-            aria-label="Scroll to latest message"
+            aria-label={t("assistant.page.scrollLatest")}
             onClick={() => scrollToBottom()}
             className="absolute bottom-2 left-1/2 h-8 w-8 -translate-x-1/2 rounded-full border shadow-md animate-in fade-in zoom-in-95"
           >
@@ -389,13 +391,13 @@ export default function AssistantPage() {
                   return (
                     <span
                       key={`${m.type}-${m.id}`}
-                      className="inline-flex max-w-56 items-center gap-1 rounded-full bg-muted py-0.5 pl-2 pr-1 text-xs"
+                      className="inline-flex max-w-56 items-center gap-1 rounded-full bg-muted py-0.5 ps-2 pe-1 text-xs"
                     >
                       <Icon className={cn("h-3 w-3 shrink-0", className)} />
                       <span dir="auto" className="truncate">{m.title}</span>
                       <button
                         type="button"
-                        aria-label={`Remove ${m.title}`}
+                        aria-label={t("assistant.page.remove", { title: m.title })}
                         onClick={() => removeMention(m)}
                         className="rounded-full p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
                       >
@@ -412,8 +414,8 @@ export default function AssistantPage() {
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label="Mention an item"
-                title="Mention an item"
+                aria-label={t("assistant.mention")}
+                title={t("assistant.mention")}
                 // mousedown + preventDefault keeps focus in the textarea, so the keyboard stays up
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={openPicker}
@@ -426,8 +428,8 @@ export default function AssistantPage() {
                 dir="auto"
                 value={input}
                 rows={1}
-                aria-label="Message the assistant"
-                placeholder={hasMessages ? "Reply…" : "Ask anything…"}
+                aria-label={t("assistant.page.messageLabel")}
+                placeholder={hasMessages ? t("assistant.page.reply") : t("assistant.page.ask")}
                 onChange={(e) => {
                   setInput(e.target.value);
                   setCaret(e.target.selectionStart);
@@ -441,7 +443,7 @@ export default function AssistantPage() {
               <Button
                 type="button"
                 size="icon"
-                aria-label="Send message"
+                aria-label={t("assistant.page.send")}
                 className="h-9 w-9 shrink-0 rounded-full disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
                 onClick={handleSend}
                 disabled={!canSend}
@@ -457,10 +459,9 @@ export default function AssistantPage() {
       <AlertDialog
         open={confirmClear}
         setOpen={setConfirmClear}
-        title="Start a new chat?"
-        description="This conversation will be cleared. Anything the assistant changed stays as it is."
-        acceptButtonText="New chat"
-        cancelButtonText="Cancel"
+        title={t("assistant.page.newChatTitle")}
+        description={t("assistant.page.newChatBody")}
+        acceptButtonText={t("assistant.page.newChat")}
         onConfirm={handleNewChat}
       />
     </div>

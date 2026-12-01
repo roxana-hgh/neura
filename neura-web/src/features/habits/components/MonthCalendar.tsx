@@ -6,6 +6,7 @@ import { HabitCardHeader } from "@/features/habits/components/HabitCardHeader";
 import type { HabitActions } from "@/features/habits/components/HabitMenu";
 import { useWeekStartsOn } from "@/hooks/useWeekStartsOn";
 import { getWeekdayLabels } from "@/lib/weekStart";
+import { useTranslation } from "react-i18next";
 
 interface MonthCalendarProps extends HabitActions {
   habits: Habit[];
@@ -16,6 +17,7 @@ interface MonthCalendarProps extends HabitActions {
 }
 
 export function MonthCalendar({ habits, rangeStart, rangeEnd, today, onToggle, onEdit, onDelete }: MonthCalendarProps) {
+  const { t } = useTranslation();
   const weekStartsOn = useWeekStartsOn();
   const weekdayLabels = getWeekdayLabels(weekStartsOn, "EEEEEE"); // "Mo", "Tu", …
   const start = fromDayKey(rangeStart);
@@ -28,7 +30,7 @@ export function MonthCalendar({ habits, rangeStart, rangeEnd, today, onToggle, o
         const done = new Set(habit.entries);
         return (
           <div key={habit.id} className="space-y-4 rounded-xl border border-border bg-card p-4">
-            <HabitCardHeader habit={habit} today={today} periodLabel="this month" onEdit={onEdit} onDelete={onDelete} />
+            <HabitCardHeader habit={habit} today={today} periodLabel={t("habits.period.thisMonth")} onEdit={onEdit} onDelete={onDelete} />
 
             <div className="grid grid-cols-7 gap-1.5">
               {weekdayLabels.map((w) => (

@@ -14,6 +14,8 @@ import { describeRepeat, formatWhen, isOverdue, snoozePresets } from "@/features
 import type { Reminder } from "@/features/reminders/types/reminder";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n/i18n";
 
 interface ReminderItemProps {
   reminder: Reminder;
@@ -30,7 +32,7 @@ function LinkChip({ reminder }: { reminder: Reminder }) {
     : reminder.task
       ? { type: "task" as const, title: reminder.task.title, to: "/tasks" }
       : reminder.note
-        ? { type: "note" as const, title: reminder.note.title || "Untitled", to: `/note/${reminder.note.id}` }
+        ? { type: "note" as const, title: reminder.note.title || i18n.t("reminders.item.untitled"), to: `/note/${reminder.note.id}` }
         : null;
   if (!link) return null;
   const Icon = LINK_ICONS[link.type];
@@ -47,6 +49,7 @@ function LinkChip({ reminder }: { reminder: Reminder }) {
 }
 
 export function ReminderItem({ reminder: r, onEdit, done = false, hideLink = false }: ReminderItemProps) {
+  const { t } = useTranslation();
   const complete = useCompleteReminder();
   const reopen = useReopenReminder();
   const snooze = useSnoozeReminder();
@@ -63,9 +66,9 @@ export function ReminderItem({ reminder: r, onEdit, done = false, hideLink = fal
     complete.mutate({ id: r.id }, {
       onSuccess: (updated) => {
         if (updated.status === "completed") {
-          toast.default("Reminder done", { action: { label: "Undo", onClick: () => reopen.mutate(r.id) } });
+          toast.default(t("reminders.toast.done"), { action: { label: t("common.undo"), onClick: () => reopen.mutate(r.id) } });
         } else {
-          toast.default(`Done · next ${formatWhen(updated.nextAt)}`);
+          toast.default(t("reminders.toast.doneNext", { when: formatWhen(updated.nextAt) }));
         }
       },
     });
@@ -86,8 +89,8 @@ export function ReminderItem({ reminder: r, onEdit, done = false, hideLink = fal
           type="button"
           onClick={() => setPaused.mutate({ id: r.id, paused: false })}
           className="mt-0.5 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border text-muted-foreground hover:border-primary hover:text-primary"
-          aria-label={`Resume "${r.title}"`}
-          title="Resume"
+          aria-label={t("reminders.item.resumeLabel", { title: r.title })}
+          title={t("reminders.item.resume")}
         >
           <Play className="size-2.5" />
         </button>
@@ -99,23 +102,23 @@ export function ReminderItem({ reminder: r, onEdit, done = false, hideLink = fal
             "group/check mt-0.5 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 transition",
             overdue ? "border-rose-500" : "border-muted-foreground/40 hover:border-primary",
           )}
-          aria-label={`Mark "${r.title}" as done`}
-          title={repeats ? "Done for this time" : "Done"}
+          aria-label={t("reminders.item.markDone", { title: r.title })}
+          title={repeats ? t("reminders.item.doneThisTime") : t("reminders.item.done")}
         >
           <Check className="size-3 text-primary opacity-0 transition group-hover/check:opacity-100" strokeWidth={3} />
         </button>
       )}
 
-      <button type="button" onClick={() => onEdit(r)} className="min-w-0 flex-1 cursor-pointer text-left">
+      <button type="button" onClick={() => onEdit(r)} className="min-w-0 flex-1 cursor-pointer text-start">
         <p className={cn("truncate text-sm font-medium", done && "text-muted-foreground line-through")}>{r.title}</p>
         {r.description && !done && <p className="truncate text-xs text-muted-foreground">{r.description}</p>}
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
           <span className={cn("inline-flex items-center gap-1 tabular-nums", overdue && "font-medium text-rose-600 dark:text-rose-400")}>
             {snoozed ? <BellRing className="size-3" /> : <Clock className="size-3" />}
             {done
-              ? `Done ${formatWhen(r.doneAt!)}`
+              ? t("reminders.item.doneAt", { when: formatWhen(r.doneAt!) })
               : snoozed
-                ? `Snoozed to ${formatWhen(r.snoozedUntil!)}`
+                ? t("reminders.item.snoozedTo", { when: formatWhen(r.snoozedUntil!) })
                 : formatWhen(r.nextAt)}
           </span>
           {repeatText && (
@@ -123,7 +126,7 @@ export function ReminderItem({ reminder: r, onEdit, done = false, hideLink = fal
           )}
           {paused && (
             <span className="inline-flex items-center gap-1">
-              <AlarmClockOff className="size-3" />{r.suspendedBy === "goal" ? "Paused with its goal" : "Paused"}
+              <AlarmClockOff className="size-3" />{r.suspendedBy === "goal" ? t("reminders.item.pausedWithGoal") : t("reminders.item.paused")}
             </span>
           )}
           {!hideLink && <LinkChip reminder={r} />}
@@ -135,56 +138,56 @@ export function ReminderItem({ reminder: r, onEdit, done = false, hideLink = fal
           {!paused && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label="Snooze" title="Snooze" className="text-muted-foreground">
+                <Button variant="ghost" size="icon-sm" aria-label={t("reminders.item.snooze")} title={t("reminders.item.snooze")} className="text-muted-foreground">
                   <BellRing className="size-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel className="text-xs text-muted-foreground">Snooze until</DropdownMenuLabel>
+                <DropdownMenuLabel className="text-xs text-muted-foreground">{t("reminders.item.snoozeUntil")}</DropdownMenuLabel>
                 {snoozePresets().map((p) => (
                   <DropdownMenuItem
-                    key={p.label}
+                    key={p.id}
                     onSelect={() => snooze.mutate({ id: r.id, until: p.at() }, {
-                      onSuccess: (u) => toast.default(`Snoozed to ${formatWhen(u.nextAt)}`),
+                      onSuccess: (u) => toast.default(t("reminders.toast.snoozedTo", { when: formatWhen(u.nextAt) })),
                     })}
                   >
                     {p.label}
                   </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => onEdit(r)}>Pick a new time…</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onEdit(r)}>{t("reminders.item.pickNewTime")}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label="More actions" className="text-muted-foreground">
+              <Button variant="ghost" size="icon-sm" aria-label={t("reminders.item.moreActions")} className="text-muted-foreground">
                 <MoreHorizontal className="size-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-44">
-              <DropdownMenuItem onSelect={() => onEdit(r)}><Pencil /> Edit</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => onEdit(r)}><Pencil /> {t("common.edit")}</DropdownMenuItem>
               {repeats && !paused && (
                 <>
                   <DropdownMenuItem onSelect={() => complete.mutate({ id: r.id, skip: true })}>
-                    <SkipForward /> Skip this time
+                    <SkipForward /> {t("reminders.item.skip")}
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => complete.mutate({ id: r.id, scope: "series" }, {
-                    onSuccess: () => toast.default("Series ended", { action: { label: "Undo", onClick: () => reopen.mutate(r.id) } }),
+                    onSuccess: () => toast.default(t("reminders.toast.seriesEnded"), { action: { label: t("common.undo"), onClick: () => reopen.mutate(r.id) } }),
                   })}>
-                    <Check /> End series
+                    <Check /> {t("reminders.item.endSeries")}
                   </DropdownMenuItem>
                 </>
               )}
               <DropdownMenuItem onSelect={() => setPaused.mutate({ id: r.id, paused: !paused })}>
-                {paused ? <><Play /> Resume</> : <><Pause /> Pause</>}
+                {paused ? <><Play /> {t("reminders.item.resume")}</> : <><Pause /> {t("reminders.item.pause")}</>}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 variant="destructive"
-                onSelect={() => remove.mutate(r.id, { onSuccess: () => toast.success("Reminder deleted") })}
+                onSelect={() => remove.mutate(r.id, { onSuccess: () => toast.success(t("reminders.toast.deleted")) })}
               >
-                <Trash2 /> Delete
+                <Trash2 /> {t("common.delete")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

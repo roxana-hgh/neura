@@ -1,6 +1,7 @@
 import { differenceInCalendarDays, startOfDay } from "date-fns";
 import type { Task } from "@/features/tasks/types/task";
 import { compareDueTime } from "@/features/tasks/utils/dueDate";
+import i18n from "@/i18n/i18n";
 
 export type TaskViewMode = "sorted" | "grouped" | "custom";
 
@@ -55,7 +56,7 @@ function daysUntilDue(task: Task, today: Date) {
 export function groupTasks(
   tasks: Task[],
   mode: TaskViewMode,
-  mainLabel = "Tasks",
+  mainLabel = i18n.t("tasks.sections.tasks"),
 ): TaskSection[] {
   const today = startOfDay(new Date());
 
@@ -64,14 +65,14 @@ export function groupTasks(
 
   const completedSection: TaskSection = {
     key: "completed",
-    label: "Completed",
+    label: i18n.t("tasks.sections.completed"),
     tasks: completed,
     defaultOpen: false,
   };
 
   if (mode === "custom") {
     return [
-      { key: "main", label: "My order", tasks: [...active].sort(byPosition) },
+      { key: "main", label: i18n.t("tasks.sections.myOrder"), tasks: [...active].sort(byPosition) },
       completedSection,
     ].filter((s) => s.key === "main" || s.tasks.length > 0);
   }
@@ -82,7 +83,7 @@ export function groupTasks(
   if (mode === "sorted") {
     return [
       { key: "main", label: mainLabel, tasks: current },
-      { key: "overdue", label: "Overdue", tasks: overdue },
+      { key: "overdue", label: i18n.t("tasks.sections.overdue"), tasks: overdue },
       completedSection,
     ].filter((s) => s.key === "main" || s.tasks.length > 0);
   }
@@ -95,12 +96,12 @@ export function groupTasks(
     });
 
   return [
-    { key: "overdue", label: "Overdue", tasks: overdue },
-    { key: "today", label: "Today", tasks: inRange(0, 0) },
-    { key: "tomorrow", label: "Tomorrow", tasks: inRange(1, 1) },
-    { key: "week", label: "Next 7 Days", tasks: inRange(2, 7) },
-    { key: "upcoming", label: "Upcoming", tasks: inRange(8, Infinity) },
-    { key: "no-date", label: "No Date", tasks: current.filter((t) => !t.due_date) },
+    { key: "overdue", label: i18n.t("tasks.sections.overdue"), tasks: overdue },
+    { key: "today", label: i18n.t("tasks.sections.today"), tasks: inRange(0, 0) },
+    { key: "tomorrow", label: i18n.t("tasks.sections.tomorrow"), tasks: inRange(1, 1) },
+    { key: "week", label: i18n.t("tasks.sections.next7"), tasks: inRange(2, 7) },
+    { key: "upcoming", label: i18n.t("tasks.sections.upcoming"), tasks: inRange(8, Infinity) },
+    { key: "no-date", label: i18n.t("tasks.sections.noDate"), tasks: current.filter((t) => !t.due_date) },
     completedSection,
   ].filter((s) => s.tasks.length > 0);
 }

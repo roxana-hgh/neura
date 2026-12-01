@@ -33,63 +33,27 @@ import { useTaskLists } from "@/features/tasks/hooks/useTasks";
 import { useEffect } from "react";
 import NeuraLogo from "@/layouts/NeuraLogo";
 import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useLanguage } from "@/hooks/useLanguage";
 
-// Menu items.
+// Menu items (labels are translation keys)
 const items = [
-  {
-    title: "Home",
-    url: "/",
-    icon: Home,
-  },
-  {
-    title: "Tasks",
-    url: "/tasks",
-    icon: CircleCheckBig,
-  },
-  {
-    title: "Calendar",
-    url: "/calendar",
-    icon: Calendar,
-  },
-  {
-    title: "Goals",
-    url: "/goals",
-    icon: Target,
-  },
-  {
-    title: "Reminders",
-    url: "/reminders",
-    icon: Bell,
-  },
-  {
-    title: "Brainstorms",
-    url: "/brainstorms",
-    icon: Lightbulb,
-  },
-
-  {
-    title: "Notes",
-    url: "/notes",
-    icon: StickyNote,
-  },
-  {
-    title: "Focus Mode",
-    url: "/focus",
-    icon: Timer,
-  },
-  {
-    title: "Habit Tracker",
-    url: "/habits",
-    icon: CalendarCheck2,
-  },
-  {
-    title: "Chat with AI",
-    url: "/assistant",
-    icon: Stars,
-  },
-];
+  { labelKey: "nav.home", url: "/", icon: Home },
+  { labelKey: "nav.tasks", url: "/tasks", icon: CircleCheckBig },
+  { labelKey: "nav.calendar", url: "/calendar", icon: Calendar },
+  { labelKey: "nav.goals", url: "/goals", icon: Target },
+  { labelKey: "nav.reminders", url: "/reminders", icon: Bell },
+  { labelKey: "nav.brainstorms", url: "/brainstorms", icon: Lightbulb },
+  { labelKey: "nav.notes", url: "/notes", icon: StickyNote },
+  { labelKey: "nav.focus", url: "/focus", icon: Timer },
+  { labelKey: "nav.habits", url: "/habits", icon: CalendarCheck2 },
+  { labelKey: "nav.assistant", url: "/assistant", icon: Stars },
+] as const;
 
 export function SidebarNav() {
+  const { t } = useTranslation();
+  // the sidebar sits on the reading-start side: right in Persian
+  const { isRtl } = useLanguage();
   const { data: Taskslists } = useTaskLists();
   const setLists = useTasksStore((s) => s.setLists);
 
@@ -108,7 +72,7 @@ export function SidebarNav() {
   }, [location.pathname]);
 
   return (
-    <Sidebar collapsible="icon" className="">
+    <Sidebar collapsible="icon" side={isRtl ? "right" : "left"}>
       <SidebarHeader>
         <Link to={"/"} className="">
           <div className="logo-sec flex items-center gap-2  ">
@@ -121,15 +85,15 @@ export function SidebarNav() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Application</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("nav.application")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.url}>
                   <SidebarMenuButton asChild>
                     <Link to={item.url}>
                       <item.icon />
-                      <span>{item.title}</span>
+                      <span>{t(item.labelKey)}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -140,7 +104,7 @@ export function SidebarNav() {
         <SidebarGroup className="group-data-[collapsible=icon]:hidden">
           <SidebarGroupLabel>
             <div className="flex items-center justify-between w-full">
-              <Link to="/lists">Projects</Link>
+              <Link to="/lists">{t("nav.projects")}</Link>
             </div>
           </SidebarGroupLabel>
           <SidebarGroupAction className=" peer-data-[active=true]/menu-button:opacity-100">
@@ -174,7 +138,7 @@ export function SidebarNav() {
             <SidebarMenuButton asChild>
               <Link to="/settings">
                 <Settings size={18} />
-                <span>Settings</span>
+                <span>{t("nav.settings")}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

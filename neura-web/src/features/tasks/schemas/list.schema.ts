@@ -1,4 +1,5 @@
 import { z } from "zod";
+import i18n from "@/i18n/i18n";
 
 const colorValues = [
   "blue",
@@ -14,14 +15,14 @@ const colorValues = [
 export const ListSchema = z.object({
   name: z
     .string()
-    .min(1, "List name is required")
-    .max(50, "List name must be 50 characters or less"),
+    .min(1, { error: () => i18n.t("tasks.validation.listNameRequired") })
+    .max(50, { error: () => i18n.t("tasks.validation.listNameMax", { max: 50 }) }),
 
-  color: z.enum(colorValues, { message: "Please select a color" }),
+  color: z.enum(colorValues, { error: () => i18n.t("tasks.validation.colorRequired") }),
 
   description: z
     .string()
-    .max(500, "Description must be 500 characters or less")
+    .max(500, { error: () => i18n.t("tasks.validation.descriptionMax", { max: 500 }) })
     .nullable()
     .optional()
     .transform((val) => val ?? null),

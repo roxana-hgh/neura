@@ -1,4 +1,6 @@
 import { format } from "date-fns";
+import { useTranslation } from "react-i18next";
+import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "@/lib/toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProfile, useUpdateProfile } from "@/features/settings/hooks/useProfile";
@@ -7,13 +9,15 @@ import ProfileForm from "@/features/settings/components/ProfileForm";
 import SettingsSection from "@/features/settings/components/SettingsSection";
 
 function AccountSection() {
+  const { t } = useTranslation();
+  const { dateLocale } = useLanguage();
   const { data: profile, isLoading, isError } = useProfile();
   const { mutate: updateProfile, isPending } = useUpdateProfile();
 
   return (
     <SettingsSection
-      title="Profile"
-      description="Your name and a few details the assistant uses to tailor its suggestions."
+      title={t("settings.profile.title")}
+      description={t("settings.profile.description")}
     >
       {isLoading ? (
         <div className="space-y-5">
@@ -31,7 +35,7 @@ function AccountSection() {
           </div>
         </div>
       ) : isError || !profile ? (
-        <p className="text-sm text-destructive">Couldn't load your profile. Try refreshing the page.</p>
+        <p className="text-sm text-destructive">{t("settings.profile.loadError")}</p>
       ) : (
         <>
           <div className="flex items-center gap-4">
@@ -41,7 +45,7 @@ function AccountSection() {
               <p className="truncate text-sm text-muted-foreground">{profile.email}</p>
               {profile.createdAt && (
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Member since {format(new Date(profile.createdAt), "MMMM yyyy")}
+                  {t("settings.profile.memberSince", { date: format(new Date(profile.createdAt), "MMMM yyyy", { locale: dateLocale }) })}
                 </p>
               )}
             </div>
@@ -61,8 +65,8 @@ function AccountSection() {
                     assistantInstructions: values.assistantInstructions || null,
                   },
                   {
-                    onSuccess: () => toast.success("Profile updated"),
-                    onError: () => toast.error("Failed to update profile"),
+                    onSuccess: () => toast.success(t("settings.profile.updated")),
+                    onError: () => toast.error(t("settings.profile.updateFailed")),
                   }
                 )
               }

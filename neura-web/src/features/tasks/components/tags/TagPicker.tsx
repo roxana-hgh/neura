@@ -10,6 +10,7 @@ import { tagErrorMessage, useCreateTag, useTaskTags } from "@/features/tasks/hoo
 import { TAG_NAME_MAX, TAG_STYLES, nextTagColor, normalizeTagName } from "@/features/tasks/utils/taskTags";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface IProps {
   selectedIds: string[];
@@ -23,6 +24,7 @@ interface IProps {
  * Enter on a new name creates it (with the color chosen below) and selects it.
  */
 function TagPicker({ selectedIds, onChange, trigger, align = "start" }: IProps) {
+  const { t } = useTranslation();
   const { data: tags = [], isPending } = useTaskTags();
   const { mutate: createTag, isPending: isCreating } = useCreateTag();
 
@@ -59,7 +61,7 @@ function TagPicker({ selectedIds, onChange, trigger, align = "start" }: IProps) 
           onChange([...selectedIds, tag.id]);
           reset();
         },
-        onError: (e) => toast.error(tagErrorMessage(e, "Couldn't create the tag")),
+        onError: (e) => toast.error(tagErrorMessage(e, t("tasks.tags.createFailed"))),
       },
     );
   };
@@ -100,8 +102,8 @@ function TagPicker({ selectedIds, onChange, trigger, align = "start" }: IProps) 
               dir="auto"
               value={query}
               maxLength={TAG_NAME_MAX + 10}
-              placeholder={tags.length ? "Search or create a tag…" : "Name your first tag…"}
-              aria-label="Search or create a tag"
+              placeholder={tags.length ? t("tasks.tags.searchOrCreate") : t("tasks.tags.nameFirst")}
+              aria-label={t("tasks.tags.searchOrCreateLabel")}
               onChange={(e) => {
                 setQuery(e.target.value);
                 setActive(0);
@@ -125,7 +127,7 @@ function TagPicker({ selectedIds, onChange, trigger, align = "start" }: IProps) 
                   onMouseEnter={() => setActive(i)}
                   onClick={() => toggle(tag.id)}
                   className={cn(
-                    "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm",
+                    "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm",
                     i === activeIndex && "bg-accent",
                   )}
                 >
@@ -145,12 +147,12 @@ function TagPicker({ selectedIds, onChange, trigger, align = "start" }: IProps) 
                 onMouseEnter={() => setActive(filtered.length)}
                 onClick={create}
                 className={cn(
-                  "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm disabled:opacity-60",
+                  "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm disabled:opacity-60",
                   activeIndex === filtered.length && "bg-accent",
                 )}
               >
                 <Plus className="size-3.5 shrink-0 text-muted-foreground" />
-                <span className="shrink-0 text-muted-foreground">Create</span>
+                <span className="shrink-0 text-muted-foreground">{t("common.create")}</span>
                 <TagChip tag={{ name, color: newColor }} size="sm" />
               </button>
             )}
@@ -158,15 +160,15 @@ function TagPicker({ selectedIds, onChange, trigger, align = "start" }: IProps) 
             {!isPending && !optionCount && (
               <p className="px-2 py-3 text-center text-xs text-muted-foreground">
                 {name.length > TAG_NAME_MAX
-                  ? `Tag names are up to ${TAG_NAME_MAX} characters`
-                  : "No tags yet. Type a name to create one."}
+                  ? t("tasks.tags.tooLong", { max: TAG_NAME_MAX })
+                  : t("tasks.tags.noneYet")}
               </p>
             )}
           </div>
 
           {canCreate && (
             <div className="border-t border-border px-3 py-2.5">
-              <p className="mb-2 text-[11px] font-medium text-muted-foreground">Color for “{name}”</p>
+              <p className="mb-2 text-[11px] font-medium text-muted-foreground">{t("tasks.tags.colorFor", { name })}</p>
               <TagColorPicker value={newColor} onChange={setPickedColor} size="sm" />
             </div>
           )}
@@ -181,7 +183,7 @@ function TagPicker({ selectedIds, onChange, trigger, align = "start" }: IProps) 
               }}
               className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
             >
-              <Settings2 className="size-3.5" /> Manage tags
+              <Settings2 className="size-3.5" /> {t("tasks.tags.manage")}
             </button>
           </div>
         </PopoverContent>

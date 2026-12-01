@@ -5,13 +5,20 @@ import { formatClock, formatDuration } from "@/features/focus/utils/time";
 import DurationSelector from "@/features/focus/components/timer/DurationSelector";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Trans, useTranslation } from "react-i18next";
+import i18n from "@/i18n/i18n";
 
 const RADIUS = 45;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-const STATUS_LABEL = { idle: "Ready", running: "Focusing", paused: "Paused" } as const;
+const STATUS_LABEL = {
+  get idle() { return i18n.t("focus.status.idle"); },
+  get running() { return i18n.t("focus.status.running"); },
+  get paused() { return i18n.t("focus.status.paused"); },
+};
 
 function FocusTimer({ timer }: { timer: FocusTimerControls }) {
+  const { t } = useTranslation();
   const { status, remainingSeconds, elapsedSeconds, progress, endsAt } = timer;
   const { minutes, seconds } = formatClock(remainingSeconds);
   const isIdle = status === "idle";
@@ -67,10 +74,10 @@ function FocusTimer({ timer }: { timer: FocusTimerControls }) {
           </div>
           <p className="h-4 text-xs text-muted-foreground tabular-nums">
             {endsAt
-              ? `Ends at ${format(endsAt, "HH:mm")}`
+              ? t("focus.timer.endsAt", { time: format(endsAt, "HH:mm") })
               : status === "paused"
-                ? `${formatDuration(elapsedSeconds)} focused`
-                : "Pick a length and start"}
+                ? t("focus.timer.focused", { duration: formatDuration(elapsedSeconds) })
+                : t("focus.timer.pickLength")}
           </p>
         </div>
       </div>
@@ -88,7 +95,7 @@ function FocusTimer({ timer }: { timer: FocusTimerControls }) {
 
       {/* Controls */}
       <div className="flex items-start justify-center gap-6">
-        <ControlButton label="Reset" disabled={isIdle} onClick={timer.reset}>
+        <ControlButton label={t("focus.timer.reset")} disabled={isIdle} onClick={timer.reset}>
           <LucideRotateCcw />
         </ControlButton>
 
@@ -96,23 +103,23 @@ function FocusTimer({ timer }: { timer: FocusTimerControls }) {
           <Button
             size="icon"
             onClick={timer.toggle}
-            aria-label={isRunning ? "Pause" : isIdle ? "Start" : "Resume"}
+            aria-label={isRunning ? t("focus.timer.pause") : isIdle ? t("focus.timer.start") : t("focus.timer.resume")}
             className="size-16 rounded-full shadow-lg shadow-primary/20 transition-transform active:scale-95 [&_svg:not([class*='size-'])]:size-7"
           >
             {isRunning ? <LucidePause /> : <LucidePlay className="translate-x-0.5" />}
           </Button>
           <span className="text-xs font-medium text-foreground">
-            {isRunning ? "Pause" : isIdle ? "Start" : "Resume"}
+            {isRunning ? t("focus.timer.pause") : isIdle ? t("focus.timer.start") : t("focus.timer.resume")}
           </span>
         </div>
 
-        <ControlButton label="Finish" disabled={isIdle} onClick={timer.finish}>
+        <ControlButton label={t("focus.timer.finish")} disabled={isIdle} onClick={timer.finish}>
           <LucideCheck />
         </ControlButton>
       </div>
 
       <p className="hidden text-[11px] text-muted-foreground md:block">
-        Press <kbd className="rounded border px-1 font-mono">Space</kbd> to start or pause
+        <Trans i18nKey="focus.timer.spaceHint" components={[<kbd className="rounded border px-1 font-mono" />]} />
       </p>
     </div>
   );

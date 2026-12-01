@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { toast } from "@/lib/toast";
+import i18n from "@/i18n/i18n";
 import type { WeekStartsOn } from "@/lib/weekStart";
 import type { UpdateProfilePayload, User } from "@/features/settings/types/user";
 
@@ -38,7 +39,7 @@ export const useUpdateWeekStart = () => {
     },
     onError: (_err, _value, context) => {
       if (context?.previous) qc.setQueryData(["profile"], context.previous);
-      toast.error("Couldn't save the first day of the week");
+      toast.error(i18n.t("settings.calendar.saveFailed"));
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ["profile"] }),
   });

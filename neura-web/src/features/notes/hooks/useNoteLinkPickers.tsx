@@ -6,6 +6,7 @@ import { useNoteLinkOptions } from "@/features/notes/hooks/useNotes";
 import type { Note } from "@/features/notes/types/note";
 import { getNoteColor } from "@/features/notes/utils/colorMapper";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 export interface NoteLinkIds {
   folderId: string | null;
@@ -42,6 +43,7 @@ export function useNoteLinkPickers({
   /** Goals / tasks / lists are fetched only while a picker is open or a name is missing */
   optionsEnabled: boolean;
 }) {
+  const { t } = useTranslation();
   const { data: folders = [], isLoading: foldersLoading } = useNoteFolders();
   const needsNames =
     (!!links.goalId && links.goalId !== note?.goal?.id) ||
@@ -66,15 +68,15 @@ export function useNoteLinkPickers({
       items: folders.map((f) => ({
         id: f.id,
         label: f.name,
-        hint: `${f.noteCount} ${f.noteCount === 1 ? "note" : "notes"}`,
+        hint: t("notes.picker.noteCount", { count: f.noteCount }),
         icon: dot(f.color),
       })),
       selectedId: links.folderId,
       onSelect: (id) => onChange("folderId", id),
       onClear: () => onChange("folderId", null),
-      clearLabel: "Move out of folder",
-      placeholder: "Search folders…",
-      emptyText: "No folders yet",
+      clearLabel: t("notes.picker.moveOut"),
+      placeholder: t("notes.picker.searchFolders"),
+      emptyText: t("notes.picker.noFolders"),
       loading: foldersLoading,
     },
     goalId: {
@@ -87,24 +89,24 @@ export function useNoteLinkPickers({
       selectedId: links.goalId,
       onSelect: (id) => onChange("goalId", id),
       onClear: () => onChange("goalId", null),
-      clearLabel: "Unlink goal",
-      placeholder: "Search goals…",
-      emptyText: "No active goals",
+      clearLabel: t("notes.picker.unlinkGoal"),
+      placeholder: t("notes.picker.searchGoals"),
+      emptyText: t("notes.picker.noActiveGoals"),
       loading: optionsLoading,
     },
     taskId: {
-      items: (options?.tasks ?? []).map((t) => ({
-        id: t.id,
-        label: t.title,
-        hint: t.dueDate ? `Due ${format(new Date(t.dueDate), "MMM d")}` : null,
+      items: (options?.tasks ?? []).map((task) => ({
+        id: task.id,
+        label: task.title,
+        hint: task.dueDate ? t("notes.picker.due", { date: format(new Date(task.dueDate), "MMM d") }) : null,
         icon: <CircleCheckBig className="size-3.5 shrink-0 text-muted-foreground" />,
       })),
       selectedId: links.taskId,
       onSelect: (id) => onChange("taskId", id),
       onClear: () => onChange("taskId", null),
-      clearLabel: "Unlink task",
-      placeholder: "Search open tasks…",
-      emptyText: "No open tasks",
+      clearLabel: t("notes.picker.unlinkTask"),
+      placeholder: t("notes.picker.searchTasks"),
+      emptyText: t("notes.picker.noOpenTasks"),
       loading: optionsLoading,
     },
     listId: {
@@ -112,9 +114,9 @@ export function useNoteLinkPickers({
       selectedId: links.listId,
       onSelect: (id) => onChange("listId", id),
       onClear: () => onChange("listId", null),
-      clearLabel: "Unlink list",
-      placeholder: "Search lists…",
-      emptyText: "No lists yet",
+      clearLabel: t("notes.picker.unlinkList"),
+      placeholder: t("notes.picker.searchLists"),
+      emptyText: t("notes.picker.noLists"),
       loading: optionsLoading,
     },
   };

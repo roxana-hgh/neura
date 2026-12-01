@@ -2,6 +2,7 @@ import { CheckCheck, Plus } from "lucide-react";
 import AddNewTask from "@/features/tasks/components/AddTask";
 import EmptyState from "@/components/shared/EmptyState";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "react-i18next";
 
 interface Iprops {
   title?: string;
@@ -11,17 +12,18 @@ interface Iprops {
 }
 
 function NoTasks({
-  title = "Nothing here yet",
-  description = "Add a task and it will show up here.",
+  title,
+  description,
   defaultListId,
   initialDueDate,
 }: Iprops) {
+  const { t } = useTranslation();
   return (
     <EmptyState
       compact
       icon={CheckCheck}
-      title={title}
-      description={description}
+      title={title ?? t("tasks.empty.title")}
+      description={description ?? t("tasks.empty.description")}
       action={
         <AddNewTask
           defaultListId={defaultListId}
@@ -29,7 +31,7 @@ function NoTasks({
           trigger={
 
             <Button variant="outline" type="button" size="sm">
-              <Plus /> Add task
+              <Plus /> {t("tasks.form.addTask")}
             </Button>
           }
         />

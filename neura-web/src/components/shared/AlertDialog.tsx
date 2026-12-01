@@ -7,6 +7,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 
 interface Iprops {
@@ -23,15 +24,16 @@ interface Iprops {
 
 function AlertDialog({
   title = "",
-  description = "Are You Sure?",
+  description,
   onConfirm,
   onCancel,
-  acceptButtonText = "Accept",
-  cancelButtonText = "Cancel",
+  acceptButtonText,
+  cancelButtonText,
   AcceptButtonVariant = "primary",
   open,
   setOpen,
 }: Iprops) {
+  const { t } = useTranslation();
 
   const onAcceptHandler = () => {
     setOpen(false);
@@ -48,18 +50,18 @@ function AlertDialog({
       <DialogContent className="sm:max-w-sm" showCloseButton={false}>
         <DialogHeader>
           {title && <DialogTitle>{title}</DialogTitle>}
-          <DialogDescription>{description}</DialogDescription>
+          <DialogDescription>{description ?? t("common.areYouSure")}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={onCancelHandler}>
-            {cancelButtonText}
+            {cancelButtonText ?? t("common.cancel")}
           </Button>
           <Button
             autoFocus
             variant={AcceptButtonVariant === "danger" ? "destructive" : "default"}
             onClick={onAcceptHandler}
           >
-            {acceptButtonText}
+            {acceptButtonText ?? t("common.accept")}
           </Button>
         </DialogFooter>
       </DialogContent>

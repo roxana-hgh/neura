@@ -10,6 +10,7 @@ import { useSearchStore } from "@/features/search/stores/searchStore";
 import type { SearchItem, SearchType } from "@/features/search/types/search";
 import TaskDetail from "@/features/tasks/components/TaskDetail";
 import { useTask } from "@/features/tasks/hooks/useTasks";
+import { Trans, useTranslation } from "react-i18next";
 
 type Filter = "all" | SearchType;
 
@@ -59,6 +60,7 @@ function ResultsSkeleton() {
 
 /** The palette body. Mounted only while the dialog is open, so its state resets on every open. */
 function SearchPalette({ onClose, onOpenTask }: { onClose: () => void; onOpenTask: (id: string) => void }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -153,8 +155,8 @@ function SearchPalette({ onClose, onOpenTask }: { onClose: () => void; onOpenTas
           value={query}
           onChange={(e) => changeQuery(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Search tasks, goals, notes…"
-          aria-label="Search everything"
+          placeholder={t("search.placeholder")}
+          aria-label={t("search.label")}
           role="combobox"
           aria-expanded
           aria-controls="global-search-results"
@@ -167,7 +169,7 @@ function SearchPalette({ onClose, onOpenTask }: { onClose: () => void; onOpenTas
           <button
             type="button"
             onClick={() => changeQuery("")}
-            aria-label="Clear search"
+            aria-label={t("search.clear")}
             className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X className="size-3.5" />
@@ -178,7 +180,7 @@ function SearchPalette({ onClose, onOpenTask }: { onClose: () => void; onOpenTas
           onClick={onClose}
           className="shrink-0 cursor-pointer text-sm font-medium text-muted-foreground hover:text-foreground sm:hidden"
         >
-          Cancel
+          {t("common.cancel")}
         </button>
         <Kbd className="hidden sm:inline-flex">Esc</Kbd>
       </div>
@@ -202,7 +204,7 @@ function SearchPalette({ onClose, onOpenTask }: { onClose: () => void; onOpenTas
                 )}
               >
                 {Icon && <Icon className="size-3" />}
-                {f === "all" ? "All" : SEARCH_GROUPS[f].label}
+                {f === "all" ? t("search.all") : SEARCH_GROUPS[f].label}
                 <span className="tabular-nums opacity-70">{count}</span>
               </button>
             );
@@ -228,11 +230,11 @@ function SearchPalette({ onClose, onOpenTask }: { onClose: () => void; onOpenTas
                       onClick={clearRecent}
                       className="cursor-pointer text-[11px] text-muted-foreground hover:text-foreground"
                     >
-                      Clear
+                      {t("search.clearRecent")}
                     </button>
                   }
                 >
-                  Recent
+                  {t("search.recent")}
                 </SectionLabel>
                 {recent.map((q, i) => {
                   return (
@@ -250,7 +252,7 @@ function SearchPalette({ onClose, onOpenTask }: { onClose: () => void; onOpenTas
                       <button
                         type="button"
                         onClick={() => changeQuery(q)}
-                        className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
+                        className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-start"
                       >
                         <Clock className="size-4 shrink-0 text-muted-foreground" />
                         <span dir="auto" className="truncate text-sm">{q}</span>
@@ -258,7 +260,7 @@ function SearchPalette({ onClose, onOpenTask }: { onClose: () => void; onOpenTas
                       <button
                         type="button"
                         onClick={() => removeRecent(q)}
-                        aria-label={`Remove ${q}`}
+                        aria-label={t("search.removeRecent", { query: q })}
                         className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-100 hover:bg-background hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100"
                       >
                         <X className="size-3.5" />
@@ -269,7 +271,7 @@ function SearchPalette({ onClose, onOpenTask }: { onClose: () => void; onOpenTas
               </>
             )}
 
-            <SectionLabel>Jump to</SectionLabel>
+            <SectionLabel>{t("search.jumpTo")}</SectionLabel>
             <div className="grid grid-cols-2 gap-0.5">
               {QUICK_LINKS.map((link, at) => {
                 const i = recent.length + at;
@@ -284,7 +286,7 @@ function SearchPalette({ onClose, onOpenTask }: { onClose: () => void; onOpenTas
                     onClick={() => select({ kind: "link", ...link })}
                     onMouseMove={() => setActive(i)}
                     className={cn(
-                      "group flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors",
+                      "group flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-sm transition-colors",
                       i === activeIndex ? "bg-muted" : "hover:bg-muted/50",
                     )}
                   >
@@ -301,12 +303,12 @@ function SearchPalette({ onClose, onOpenTask }: { onClose: () => void; onOpenTas
               })}
             </div>
             {query.trim() && (
-              <p className="px-2.5 pt-3 text-xs text-muted-foreground">Keep typing to search…</p>
+              <p className="px-2.5 pt-3 text-xs text-muted-foreground">{t("search.keepTyping")}</p>
             )}
           </>
         ) : !grouped && isError ? (
           <p className="px-6 py-12 text-center text-sm text-muted-foreground">
-            Search failed. Check your connection and try again.
+            {t("search.failed")}
           </p>
         ) : !grouped ? (
           <ResultsSkeleton />
@@ -315,9 +317,9 @@ function SearchPalette({ onClose, onOpenTask }: { onClose: () => void; onOpenTas
             <span className="mb-3 flex size-11 items-center justify-center rounded-full bg-muted">
               <SearchX className="size-5 text-muted-foreground" />
             </span>
-            <p className="text-sm font-medium">No results</p>
+            <p className="text-sm font-medium">{t("search.noResults")}</p>
             <p className="mt-1 max-w-xs text-xs text-muted-foreground">
-              Nothing matches “<span dir="auto">{debouncedQuery}</span>”. Try a different word.
+              <Trans i18nKey="search.nothingMatches" values={{ query: debouncedQuery }} components={[<span dir="auto" />]} />
             </p>
           </div>
         ) : (
@@ -345,10 +347,10 @@ function SearchPalette({ onClose, onOpenTask }: { onClose: () => void; onOpenTas
 
       {/* Footer hints (keyboard users) */}
       <div className="hidden items-center gap-4 border-t border-border px-4 py-2 text-[11px] text-muted-foreground sm:flex">
-        <span className="flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd> navigate</span>
-        <span className="flex items-center gap-1"><Kbd>↵</Kbd> open</span>
-        {typing && types.length > 0 && <span className="flex items-center gap-1"><Kbd>Tab</Kbd> filter</span>}
-        <span className="ml-auto flex items-center gap-1"><Kbd>Ctrl</Kbd><Kbd>K</Kbd> toggle</span>
+        <span className="flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd> {t("search.navigate")}</span>
+        <span className="flex items-center gap-1"><Kbd>↵</Kbd> {t("search.open")}</span>
+        {typing && types.length > 0 && <span className="flex items-center gap-1"><Kbd>Tab</Kbd> {t("search.filter")}</span>}
+        <span className="ms-auto flex items-center gap-1"><Kbd>Ctrl</Kbd><Kbd>K</Kbd> {t("search.toggle")}</span>
       </div>
     </div>
   );
@@ -366,6 +368,7 @@ const isTypingTarget = (el: EventTarget | null) =>
 
 /** Global search palette: Ctrl/⌘ K anywhere, or "/" when not typing. Mounted once in AppLayout. */
 function GlobalSearch() {
+  const { t } = useTranslation();
   const open = useSearchStore((s) => s.open);
   const setOpen = useSearchStore((s) => s.setOpen);
   const [taskId, setTaskId] = useState<string | null>(null);
@@ -399,9 +402,9 @@ function GlobalSearch() {
             "sm:top-[12vh] sm:h-auto sm:max-w-xl sm:rounded-xl sm:border sm:shadow-2xl",
           )}
         >
-          <DialogTitle className="sr-only">Search</DialogTitle>
+          <DialogTitle className="sr-only">{t("search.title")}</DialogTitle>
           <DialogDescription className="sr-only">
-            Search across tasks, goals, notes, reminders, habits, brainstorms and lists.
+            {t("search.description")}
           </DialogDescription>
           <SearchPalette onClose={() => setOpen(false)} onOpenTask={setTaskId} />
         </DialogContent>

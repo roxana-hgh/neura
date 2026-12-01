@@ -25,7 +25,7 @@ function SearchResultRow({ item, query, index, active, onSelect, onHover }: Prop
       onClick={onSelect}
       onMouseMove={onHover}
       className={cn(
-        "group flex w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors",
+        "group flex w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-start transition-colors",
         active ? "bg-muted" : "hover:bg-muted/50",
       )}
     >

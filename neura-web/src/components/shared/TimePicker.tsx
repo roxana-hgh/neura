@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Clock, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { formatDueTime, parseTimeInput, snapTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -27,9 +28,10 @@ function TimePicker({
   required,
   hint,
   formatTime = formatDueTime,
-  placeholder = "Time",
-  "aria-label": ariaLabel = "Time",
+  placeholder,
+  "aria-label": ariaLabel,
 }: TimePickerProps) {
+  const { t } = useTranslation();
   // null = not editing, the field shows the saved value
   const [draft, setDraft] = useState<string | null>(null);
   const text = draft ?? (value ? formatTime(value) : "");
@@ -66,8 +68,8 @@ function TimePicker({
               setDraft(null);
             }
           }}
-          placeholder={placeholder}
-          aria-label={ariaLabel}
+          placeholder={placeholder ?? t("common.time")}
+          aria-label={ariaLabel ?? t("common.time")}
           aria-invalid={invalid}
           autoComplete="off"
           enterKeyHint="done"
@@ -76,7 +78,7 @@ function TimePicker({
         {value && !disabled && draft === null && !required ? (
           <button
             type="button"
-            aria-label="Remove time"
+            aria-label={t("common.removeTime")}
             onClick={() => onChange(null)}
             className="absolute end-2 top-1/2 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
@@ -91,12 +93,12 @@ function TimePicker({
         className={cn("mt-1 px-0.5 text-xs", invalid ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground")}
       >
         {invalid
-          ? "Try 930, 14:30 or 2:30 pm"
+          ? t("common.timeHintInvalid")
           : parsed
             ? `${prefix}${formatTime(snapTime(parsed))}`
             : value
               ? `${prefix}${formatTime(value)}`
-              : "Type 930, 14:30 or 2:30 pm"}
+              : t("common.timeHintEmpty")}
       </p>
     </div>
   );

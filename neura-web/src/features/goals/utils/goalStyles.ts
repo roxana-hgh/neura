@@ -1,5 +1,6 @@
 import type { colors } from "@/types/color";
 import type { GoalPace, GoalStatus } from "@/features/goals/types/goal";
+import i18n from "@/i18n/i18n";
 
 export const GOAL_COLOR_OPTIONS: colors[] = ["blue", "green", "purple", "pink", "orange", "yellow", "red", "gray"];
 
@@ -18,25 +19,25 @@ export const GOAL_COLORS: Record<colors, { dot: string; bar: string; text: strin
 export const goalColor = (c: string) => GOAL_COLORS[c as colors] ?? GOAL_COLORS.blue;
 
 export const STATUS_STYLES: Record<GoalStatus, { label: string; badge: string }> = {
-  active: { label: "Active", badge: "bg-primary/10 text-primary" },
-  paused: { label: "Paused", badge: "bg-muted text-muted-foreground" },
-  completed: { label: "Completed", badge: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" },
-  cancelled: { label: "Cancelled", badge: "bg-muted text-muted-foreground line-through" },
+  active: { get label() { return i18n.t("goals.status.active"); }, badge: "bg-primary/10 text-primary" },
+  paused: { get label() { return i18n.t("goals.status.paused"); }, badge: "bg-muted text-muted-foreground" },
+  completed: { get label() { return i18n.t("goals.status.completed"); }, badge: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" },
+  cancelled: { get label() { return i18n.t("goals.status.cancelled"); }, badge: "bg-muted text-muted-foreground line-through" },
 };
 
 /** Amber, never red: a passed deadline isn't a failure. */
 export const NEEDS_REVIEW_BADGE = "bg-amber-500/10 text-amber-700 dark:text-amber-400";
 
 export const PACE_STYLES: Record<GoalPace, { label: string; text: string }> = {
-  ahead: { label: "Ahead", text: "text-emerald-600 dark:text-emerald-400" },
-  on_track: { label: "On track", text: "text-sky-600 dark:text-sky-400" },
-  behind: { label: "Behind", text: "text-amber-600 dark:text-amber-400" },
+  ahead: { get label() { return i18n.t("goals.pace.ahead"); }, text: "text-emerald-600 dark:text-emerald-400" },
+  on_track: { get label() { return i18n.t("goals.pace.on_track"); }, text: "text-sky-600 dark:text-sky-400" },
+  behind: { get label() { return i18n.t("goals.pace.behind"); }, text: "text-amber-600 dark:text-amber-400" },
 };
 
 /** Medium is the default, so a task row only labels the other two. */
 export const TASK_PRIORITY_STYLES: Record<"high" | "low", { label: string; text: string }> = {
-  high: { label: "High", text: "text-rose-600 dark:text-rose-400" },
-  low: { label: "Low", text: "text-sky-600 dark:text-sky-400" },
+  high: { get label() { return i18n.t("tasks.priority.high"); }, text: "text-rose-600 dark:text-rose-400" },
+  low: { get label() { return i18n.t("tasks.priority.low"); }, text: "text-sky-600 dark:text-sky-400" },
 };
 
 /** "32 / 50 km", "64%", … the headline number of a goal. */

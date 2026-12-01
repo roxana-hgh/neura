@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import SessionFormFields from "@/features/focus/components/sessions/SessionFormFields";
 import { defaultSessionName, formatDuration } from "@/features/focus/utils/time";
 import { toast } from "@/lib/toast";
+import { useTranslation } from "react-i18next";
 
 interface Props { pendingSession: CompletedFocusSession | null; onClose: () => void; }
 
@@ -16,6 +17,7 @@ function SessionSaveDialog({ pendingSession, onClose }: Props) {
 }
 
 function SessionSaveForm({ pendingSession, onClose }: { pendingSession: CompletedFocusSession; onClose: () => void }) {
+  const { t } = useTranslation();
   const [name, setName] = useState(() => defaultSessionName(pendingSession.startTime));
   const [description, setDescription] = useState("");
   const [tag, setTag] = useState<FocusSessionTag | undefined>();
@@ -24,7 +26,7 @@ function SessionSaveForm({ pendingSession, onClose }: { pendingSession: Complete
   const handleSave = () => {
     createSession(
       {
-        name: name.trim() || "Focus session",
+        name: name.trim() || t("focus.fallbackName"),
         description: description.trim() || undefined,
         tag,
         duration: pendingSession.duration,
@@ -32,8 +34,8 @@ function SessionSaveForm({ pendingSession, onClose }: { pendingSession: Complete
         endTime: pendingSession.endTime.toISOString(),
       },
       {
-        onSuccess: () => { toast.success("Focus session logged"); onClose(); },
-        onError: () => toast.error("Couldn't save the session"),
+        onSuccess: () => { toast.success(t("focus.toast.logged")); onClose(); },
+        onError: () => toast.error(t("focus.toast.saveFailed")),
       }
     );
   };
@@ -42,15 +44,15 @@ function SessionSaveForm({ pendingSession, onClose }: { pendingSession: Complete
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Session complete 🎉</DialogTitle>
+          <DialogTitle>{t("focus.session.complete")}</DialogTitle>
           <DialogDescription>
-            You focused for {formatDuration(pendingSession.duration)}. Give it a name so you can find it later.
+            {t("focus.session.completeBody", { duration: formatDuration(pendingSession.duration) })}
           </DialogDescription>
         </DialogHeader>
         <SessionFormFields name={name} onNameChange={setName} description={description} onDescriptionChange={setDescription} tag={tag} onTagChange={setTag} />
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isPending}>Discard</Button>
-          <Button onClick={handleSave} disabled={isPending}>{isPending ? "Saving..." : "Save session"}</Button>
+          <Button variant="outline" onClick={onClose} disabled={isPending}>{t("focus.session.discard")}</Button>
+          <Button onClick={handleSave} disabled={isPending}>{isPending ? t("focus.session.saving") : t("focus.session.save")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

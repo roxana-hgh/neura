@@ -2,6 +2,7 @@
 // when the tab is in the background.
 
 import { showLocalNotification } from "@/features/notifications/lib/push";
+import i18n from "@/i18n/i18n";
 
 let audioCtx: AudioContext | null = null;
 
@@ -43,8 +44,8 @@ export function announceSessionComplete(minutes: number) {
     // Audio is a nice-to-have
   }
   if (document.visibilityState !== "hidden") return;
-  void showLocalNotification("Focus session complete ✨", {
-    body: `${minutes} ${minutes === 1 ? "minute" : "minutes"} of deep work. Come back to log it.`,
+  void showLocalNotification(i18n.t("focus.notify.title"), {
+    body: i18n.t("focus.notify.body", { count: minutes }),
     tag: "neura-focus",
     url: "/focus",
   });

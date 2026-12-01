@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useLanguage } from "@/hooks/useLanguage";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
@@ -92,13 +94,14 @@ export function ModalActions({
   busy,
   disabled,
   onCancel,
-  cancelLabel = "Cancel",
+  cancelLabel,
   onSubmit,
   leading,
   tone = "default",
   cancelOnMobile = false,
   hint = !onSubmit,
 }: ModalActionsProps) {
+  const { t } = useTranslation();
   const showCancel = !!onCancel;
   // phones: the primary action fills the bar unless something sits next to it
   const fillOnMobile = !leading && !(cancelOnMobile && showCancel);
@@ -114,7 +117,7 @@ export function ModalActions({
             onClick={onCancel}
             className={cn("max-sm:h-9", cancelOnMobile ? "max-sm:flex-1" : "hidden sm:inline-flex")}
           >
-            {cancelLabel}
+            {cancelLabel ?? t("common.cancel")}
           </Button>
         )}
         <Button
@@ -170,6 +173,8 @@ function ResponsiveModal({
   children,
 }: ResponsiveModalProps) {
   const isMobile = useIsMobile();
+  const { t } = useTranslation();
+  const { isRtl } = useLanguage();
   const asSheet = isMobile || variant === "drawer";
 
   const guard = preventOutsideClose
@@ -196,7 +201,7 @@ function ResponsiveModal({
             <DialogTitle asChild>
               <div>{header}</div>
             </DialogTitle>
-            <DialogDescription className="sr-only">{description ?? "Dialog"}</DialogDescription>
+            <DialogDescription className="sr-only">{description ?? t("common.dialog")}</DialogDescription>
           </DialogHeader>
           <div className="flex min-h-0 flex-1 flex-col">{children}</div>
         </DialogContent>
@@ -208,7 +213,7 @@ function ResponsiveModal({
     <Sheet open={open} onOpenChange={onOpenChange}>
       {trigger && <SheetTrigger asChild>{trigger}</SheetTrigger>}
       <SheetContent
-        side={isMobile ? "bottom" : "right"}
+        side={isMobile ? "bottom" : isRtl ? "left" : "right"}
         className={cn(
           "gap-0 p-0",
           isMobile
@@ -222,7 +227,7 @@ function ResponsiveModal({
           <SheetTitle asChild>
             <div>{header}</div>
           </SheetTitle>
-          <SheetDescription className="sr-only">{description ?? "Panel"}</SheetDescription>
+          <SheetDescription className="sr-only">{description ?? t("common.panel")}</SheetDescription>
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
       </SheetContent>

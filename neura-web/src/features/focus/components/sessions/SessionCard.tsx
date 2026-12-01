@@ -4,6 +4,7 @@ import type { FocusSession } from "@/features/focus/types/focusSession";
 import { formatDuration, TAG_BADGE_CLASSES, TAG_LABELS } from "@/features/focus/utils/time";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   session: FocusSession;
@@ -12,6 +13,7 @@ interface Props {
 }
 
 function SessionCard({ session, onEdit, onDelete }: Props) {
+  const { t } = useTranslation();
   const tagKey = session.tag ?? "untagged";
   const start = new Date(session.startTime);
   const end = new Date(session.endTime);
@@ -45,14 +47,14 @@ function SessionCard({ session, onEdit, onDelete }: Props) {
 
         {/* Always visible on touch screens, on hover / focus on larger ones */}
         <div className="flex gap-0.5 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
-          <Button size="icon-sm" variant="ghost" className="text-muted-foreground hover:text-foreground" aria-label="Edit session" onClick={onEdit}>
+          <Button size="icon-sm" variant="ghost" className="text-muted-foreground hover:text-foreground" aria-label={t("focus.session.edit")} onClick={onEdit}>
             <LucidePencil />
           </Button>
           <Button
             size="icon-sm"
             variant="ghost"
             className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-            aria-label="Delete session"
+            aria-label={t("focus.session.delete")}
             onClick={onDelete}
           >
             <LucideTrash2 />

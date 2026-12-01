@@ -14,6 +14,8 @@ import { MonthCalendar } from "@/features/habits/components/MonthCalendar";
 import { YearHeatmap } from "@/features/habits/components/YearHeatmap";
 import type { Habit, HabitView } from "@/features/habits/types/habit";
 import { toast } from "@/lib/toast";
+import { useTranslation } from "react-i18next";
+import { useLanguage } from "@/hooks/useLanguage";
 
 const VIEW_KEYS: Record<string, HabitView> = { w: "week", m: "month", y: "year", a: "all" };
 
@@ -26,11 +28,12 @@ function shouldIgnoreShortcut(e: KeyboardEvent): boolean {
 }
 
 function Legend() {
+  const { t } = useTranslation();
   const items = [
-    { label: "Done", className: "bg-primary" },
-    { label: "Not done", className: "bg-muted" },
-    { label: "Not tracked", className: "bg-muted/35" },
-    { label: "Upcoming", className: "border border-dashed border-border" },
+    { label: t("habits.state.done"), className: "bg-primary" },
+    { label: t("habits.state.open"), className: "bg-muted" },
+    { label: t("habits.state.inactive"), className: "bg-muted/35" },
+    { label: t("habits.state.future"), className: "border border-dashed border-border" },
   ];
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[11px] text-muted-foreground">
@@ -40,12 +43,14 @@ function Legend() {
           {i.label}
         </span>
       ))}
-      <span>Click any past day to check it off or undo it.</span>
+      <span>{t("habits.page.legendHint")}</span>
     </div>
   );
 }
 
 export function HabitsPage() {
+  const { t } = useTranslation();
+  const { isRtl } = useLanguage();
   const view = useHabitsStore((s) => s.view);
   const setView = useHabitsStore((s) => s.setView);
   const [anchorDate, setAnchorDate] = useState(() => new Date());
@@ -71,15 +76,16 @@ export function HabitsPage() {
   const confirmDelete = () => {
     if (!deleting) return;
     const { id, title } = deleting;
-    deleteHabit.mutate(id, { onSuccess: () => toast.success(`"${title}" deleted`) });
+    deleteHabit.mutate(id, { onSuccess: () => toast.success(t("habits.toast.deleted", { title })) });
   };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (shouldIgnoreShortcut(e)) return;
       const key = e.key.toLowerCase();
-      if (e.key === "ArrowLeft") setAnchorDate((d) => shiftAnchor(view, d, -1));
-      else if (e.key === "ArrowRight") setAnchorDate((d) => shiftAnchor(view, d, 1));
+      // in RTL "previous" sits on the right, so the arrows swap
+      if (e.key === "ArrowLeft") setAnchorDate((d) => shiftAnchor(view, d, isRtl ? 1 : -1));
+      else if (e.key === "ArrowRight") setAnchorDate((d) => shiftAnchor(view, d, isRtl ? -1 : 1));
       else if (key === "t") setAnchorDate(new Date());
       else if (key === "n") {
         setFormHabit(null);
@@ -90,7 +96,7 @@ export function HabitsPage() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [view, setView]);
+  }, [view, setView, isRtl]);
 
   const isCurrentPeriod = !!data && data.rangeStart <= data.today && data.today <= data.rangeEnd;
   const actions = { onEdit: openEdit, onDelete: setDeleting, onToggle };
@@ -98,7 +104,7 @@ export function HabitsPage() {
   return (
     <div className="space-y-5">
       <HabitsHeader
-        title={data ? formatRangeTitle(view, data.rangeStart, data.rangeEnd) : "Habits"}
+        title={data ? formatRangeTitle(view, data.rangeStart, data.rangeEnd) : t("habits.eyebrow")}
         view={view}
         isFetching={isFetching && (isPlaceholderData || !data)}
         isCurrentPeriod={isCurrentPeriod}
@@ -133,19 +139,19 @@ export function HabitsPage() {
               {isCurrentPeriod || view === "all" ? (
                 <>
                   <div>
-                    <p className="font-medium">Build your first habit</p>
-                    <p className="text-sm text-muted-foreground">Pick something small you can do every day.</p>
+                    <p className="font-medium">{t("habits.page.firstTitle")}</p>
+                    <p className="text-sm text-muted-foreground">{t("habits.page.firstHint")}</p>
                   </div>
                
                   <Button type="button" onClick={openCreate} size="sm">
-                  <Plus /> New habit
+                  <Plus /> {t("habits.header.newHabit")}
                 </Button>
                 </>
               ) : (
                 <div>
-                  <p className="font-medium">No habits in this period</p>
+                  <p className="font-medium">{t("habits.page.noPeriod")}</p>
                   <p className="text-sm text-muted-foreground">
-                    None of your habits were running then. Edit a habit's start date to backfill it.
+                    {t("habits.page.noPeriodHint")}
                   </p>
                 </div>
               )}
@@ -186,10 +192,9 @@ export function HabitsPage() {
       <AlertDialog
         open={!!deleting}
         setOpen={(open) => !open && setDeleting(null)}
-        title="Delete habit?"
-        description={`"${deleting?.title ?? ""}" and its whole check-in history will be removed. This can't be undone.`}
-        acceptButtonText="Delete"
-        cancelButtonText="Cancel"
+        title={t("habits.page.deleteTitle")}
+        description={t("habits.page.deleteBody", { title: deleting?.title ?? "" })}
+        acceptButtonText={t("common.delete")}
         AcceptButtonVariant="danger"
         onConfirm={confirmDelete}
       />

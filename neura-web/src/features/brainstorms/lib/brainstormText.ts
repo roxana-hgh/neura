@@ -1,6 +1,7 @@
 import { format, formatDistanceToNowStrict, isSameWeek, isToday, isYesterday } from "date-fns";
 import type { WeekStartsOn } from "@/lib/weekStart";
 import type { Brainstorm, ReviewMode } from "@/features/brainstorms/types/brainstorm";
+import i18n from "@/i18n/i18n";
 
 /** Field limits of the task and reminder forms */
 const LIMITS = {
@@ -40,8 +41,8 @@ export const reviewQueue = (inbox: Brainstorm[], mode: ReviewMode) =>
 
 export function timeAgo(iso: string) {
   const date = new Date(iso);
-  if (Date.now() - date.getTime() < 60_000) return "just now";
-  return `${formatDistanceToNowStrict(date)} ago`;
+  if (Date.now() - date.getTime() < 60_000) return i18n.t("brainstorms.justNow");
+  return formatDistanceToNowStrict(date, { addSuffix: true });
 }
 
 /** Exact time for tooltips */
@@ -55,10 +56,10 @@ export interface BrainstormGroup {
 /** Inbox sections by capture day: Today / Yesterday / Earlier this week / Older */
 export function groupByCaptureDay(items: Brainstorm[], weekStartsOn: WeekStartsOn): BrainstormGroup[] {
   const groups: BrainstormGroup[] = [
-    { label: "Today", items: [] },
-    { label: "Yesterday", items: [] },
-    { label: "Earlier this week", items: [] },
-    { label: "Older", items: [] },
+    { label: i18n.t("brainstorms.groups.today"), items: [] },
+    { label: i18n.t("brainstorms.groups.yesterday"), items: [] },
+    { label: i18n.t("brainstorms.groups.earlierThisWeek"), items: [] },
+    { label: i18n.t("brainstorms.groups.older"), items: [] },
   ];
   const now = new Date();
   for (const item of items) {

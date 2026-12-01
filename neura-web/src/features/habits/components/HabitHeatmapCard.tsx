@@ -7,13 +7,15 @@ import EmptyState from "@/components/shared/EmptyState";
 import { useHabits, useToggleHabitEntry } from "@/features/habits/hooks/useHabits";
 import { fromDayKey, getCellState, toDayKey } from "@/features/habits/lib/habitDate";
 import { HabitCell } from "@/features/habits/components/HabitCell";
+import { useTranslation } from "react-i18next";
 
 function TrendBadge({ current, previous }: { current: number; previous: number }) {
+  const { t } = useTranslation();
   const delta = current - previous;
   const isUp = delta >= 0;
   return (
     <span
-      title="vs last week"
+      title={t("habits.card.vsLastWeek")}
       className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium tabular-nums ${isUp
           ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
           : "bg-red-500/10 text-red-600 dark:text-red-400"
@@ -26,6 +28,7 @@ function TrendBadge({ current, previous }: { current: number; previous: number }
 }
 
 function HabitHeatmapCard() {
+  const { t } = useTranslation();
   const { data, isPending } = useHabits("week", new Date());
   const toggleEntry = useToggleHabitEntry();
 
@@ -40,7 +43,7 @@ function HabitHeatmapCard() {
   return (
     <SectionCard
       icon={<Flame className="size-4 text-orange-500" />}
-      title="Habits this week"
+      title={t("habits.card.title")}
       action={data && <TrendBadge current={data.currentPercent} previous={data.previousPercent} />}
       viewAllTo="/habits"
       className="h-full"
@@ -55,11 +58,11 @@ function HabitHeatmapCard() {
         <EmptyState
           compact
           icon={Sprout}
-          title="No habits yet"
-          description="Small daily wins add up."
+          title={t("habits.card.empty")}
+          description={t("habits.card.emptyHint")}
           action={
             <Button asChild size="sm" variant="outline">
-              <Link className="text-xs" to="/habits">Create a habit</Link>
+              <Link className="text-xs" to="/habits">{t("habits.card.create")}</Link>
             </Button>
           }
         />
@@ -104,7 +107,7 @@ function HabitHeatmapCard() {
 
           {overflowCount > 0 && (
             <Link to="/habits" className="text-xs text-muted-foreground hover:text-foreground mt-1">
-              +{overflowCount} more habit{overflowCount > 1 ? "s" : ""}
+              {t("habits.card.more", { count: overflowCount })}
             </Link>
           )}
         </div>

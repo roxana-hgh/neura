@@ -1,5 +1,6 @@
 import { goalColor } from "@/features/goals/utils/goalStyles";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface GoalProgressBarProps {
   progress: number;
@@ -10,6 +11,7 @@ interface GoalProgressBarProps {
 }
 
 export function GoalProgressBar({ progress, expected, color, className }: GoalProgressBarProps) {
+  const { t } = useTranslation();
   return (
     <div
       className={cn("relative h-1.5 w-full overflow-visible rounded-full bg-muted", className)}
@@ -25,8 +27,8 @@ export function GoalProgressBar({ progress, expected, color, className }: GoalPr
       {expected !== undefined && expected > 0 && expected < 100 && (
         <div
           className="absolute -top-0.5 h-2.5 w-0.5 rounded-full bg-foreground/30"
-          style={{ left: `calc(${expected}% - 1px)` }}
-          title={`Expected by now: ${expected}%`}
+          style={{ insetInlineStart: `calc(${expected}% - 1px)` }}
+          title={t("goals.expectedByNow", { percent: expected })}
         />
       )}
     </div>

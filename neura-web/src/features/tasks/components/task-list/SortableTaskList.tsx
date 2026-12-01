@@ -22,6 +22,7 @@ import type { Task } from "@/features/tasks/types/task";
 import TaskListItem from "@/features/tasks/components/task-list/TaskListItem";
 import { useReorderTasks } from "@/features/tasks/hooks/useTasks";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface Iprops {
   tasks: Task[];
@@ -73,6 +74,7 @@ function SortableTaskList({ tasks }: Iprops) {
 }
 
 function SortableTaskRow({ task }: { task: Task }) {
+  const { t } = useTranslation();
   const {
     attributes,
     listeners,
@@ -98,7 +100,7 @@ function SortableTaskRow({ task }: { task: Task }) {
           <button
             type="button"
             ref={setActivatorNodeRef}
-            aria-label={`Reorder "${task.title}"`}
+            aria-label={t("tasks.sort.reorder", { title: task.title })}
             className={cn(
               "flex h-5 shrink-0 cursor-grab touch-none items-center rounded text-muted-foreground/60",
               "transition-opacity hover:text-foreground focus-visible:opacity-100 active:cursor-grabbing",

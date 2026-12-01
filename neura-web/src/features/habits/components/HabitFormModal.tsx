@@ -17,19 +17,21 @@ import {
 import type { DurationUnit, Habit } from "@/features/habits/types/habit";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n/i18n";
 
 interface Preset {
-  label: string;
   days: number | null;
 }
 
-const PRESETS: Preset[] = [
-  { label: "Forever", days: null },
-  { label: "1 week", days: 7 },
-  { label: "21 days", days: 21 },
-  { label: "30 days", days: 30 },
-  { label: "66 days", days: 66 },
-];
+const PRESETS: Preset[] = [{ days: null }, { days: 7 }, { days: 21 }, { days: 30 }, { days: 66 }];
+
+const presetLabel = ({ days }: Preset) =>
+  days === null
+    ? i18n.t("habits.form.forever")
+    : days === 7
+      ? i18n.t("habits.units.week", { count: 1 })
+      : i18n.t("habits.units.day", { count: days });
 
 function defaultValues(habit: Habit | null): HabitFormValues {
   const duration = habit?.durationDays != null ? daysToDurationInput(habit.durationDays) : null;
@@ -51,6 +53,7 @@ interface HabitFormModalProps {
 }
 
 export function HabitFormModal({ habit, open, onOpenChange }: HabitFormModalProps) {
+  const { t } = useTranslation();
   const isEdit = habit !== null;
   const createHabit = useCreateHabit();
   const updateHabit = useUpdateHabit();
@@ -101,44 +104,44 @@ export function HabitFormModal({ habit, open, onOpenChange }: HabitFormModalProp
       durationDays: values.hasDuration ? unitToDays(values.durationUnit, values.durationValue) : null,
     };
     const onSuccess = () => {
-      toast.success(isEdit ? "Habit updated" : "Habit created");
+      toast.success(isEdit ? t("habits.toast.updated") : t("habits.toast.created"));
       onOpenChange(false);
     };
     if (isEdit) updateHabit.mutate({ id: habit.id, ...input }, { onSuccess });
     else createHabit.mutate(input, { onSuccess });
   };
 
-  const summary = startDate && startDate !== todayKey ? [`Starts ${format(fromDayKey(startDate), "MMM d")}`] : [];
+  const summary = startDate && startDate !== todayKey ? [t("habits.form.starts", { date: format(fromDayKey(startDate), "MMM d") })] : [];
 
   return (
     <ResponsiveModal
       open={open}
       onOpenChange={onOpenChange}
       preventOutsideClose
-      title={<span className="text-lg font-semibold leading-none">{isEdit ? "Edit habit" : "New habit"}</span>}
-      description={isEdit ? "Edit this habit" : "Create a habit"}
+      title={<span className="text-lg font-semibold leading-none">{isEdit ? t("habits.form.editTitle") : t("habits.form.newTitle")}</span>}
+      description={isEdit ? t("habits.form.editDescription") : t("habits.form.newDescription")}
       headerExtra={
         <p className="text-sm text-muted-foreground">
-          {isEdit ? "Changes apply to the whole history of this habit." : "Small daily actions add up."}
+          {isEdit ? t("habits.form.editHint") : t("habits.form.newHint")}
         </p>
       }
     >
       <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
         <ModalBody className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="habit-title">Title</Label>
-            <Input id="habit-title" placeholder="e.g. Read 10 pages, Workout, Meditate" autoFocus {...register("title")} />
+            <Label htmlFor="habit-title">{t("habits.form.title")}</Label>
+            <Input id="habit-title" placeholder={t("habits.form.titlePlaceholder")} autoFocus {...register("title")} />
             {errors.title && <p className="text-xs text-destructive">{errors.title.message}</p>}
           </div>
 
           <div className="space-y-2">
-            <Label>Duration</Label>
+            <Label>{t("habits.form.duration")}</Label>
             <div className="flex flex-wrap gap-2">
               {PRESETS.map((p) => {
                 const active = p.days === null ? !hasDuration : hasDuration && durationDays === p.days;
                 return (
                   <button
-                    key={p.label}
+                    key={p.days ?? "forever"}
                     type="button"
                     onClick={() => applyPreset(p)}
                     className={cn(
@@ -148,7 +151,7 @@ export function HabitFormModal({ habit, open, onOpenChange }: HabitFormModalProp
                         : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground",
                     )}
                   >
-                    {p.label}
+                    {presetLabel(p)}
                   </button>
                 );
               })}
@@ -158,7 +161,7 @@ export function HabitFormModal({ habit, open, onOpenChange }: HabitFormModalProp
                   onClick={() => setValue("hasDuration", true)}
                   className="rounded-full border border-dashed border-border px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer"
                 >
-                  Custom…
+                  {t("habits.form.custom")}
                 </button>
               ) : null}
             </div>
@@ -181,9 +184,9 @@ export function HabitFormModal({ habit, open, onOpenChange }: HabitFormModalProp
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="day">Days</SelectItem>
-                        <SelectItem value="week">Weeks</SelectItem>
-                        <SelectItem value="month">Months</SelectItem>
+                        <SelectItem value="day">{t("habits.form.days")}</SelectItem>
+                        <SelectItem value="week">{t("habits.form.weeks")}</SelectItem>
+                        <SelectItem value="month">{t("habits.form.months")}</SelectItem>
                       </SelectContent>
                     </Select>
                   )}
@@ -195,14 +198,18 @@ export function HabitFormModal({ habit, open, onOpenChange }: HabitFormModalProp
             {startDate && (
               <p className="text-[11px] text-muted-foreground">
                 {lastKey
-                  ? `Tracks ${format(fromDayKey(startDate), "MMM d")} → ${format(fromDayKey(lastKey), "MMM d, yyyy")} (${durationDays} days)`
-                  : `Tracks every day from ${format(fromDayKey(startDate), "MMM d, yyyy")}`}
+                  ? t("habits.form.tracksRange", {
+                      start: format(fromDayKey(startDate), "MMM d"),
+                      end: format(fromDayKey(lastKey), "MMM d, yyyy"),
+                      count: durationDays ?? 0,
+                    })
+                  : t("habits.form.tracksForever", { date: format(fromDayKey(startDate), "MMM d, yyyy") })}
               </p>
             )}
           </div>
 
           <div className="space-y-2">
-            <Label>Color</Label>
+            <Label>{t("habits.form.color")}</Label>
             <div className="flex flex-wrap gap-2">
               {HABIT_COLORS.map((c) => (
                 <button
@@ -214,7 +221,7 @@ export function HabitFormModal({ habit, open, onOpenChange }: HabitFormModalProp
                     color === c && "ring-2 ring-offset-2 ring-offset-background",
                   )}
                   style={{ backgroundColor: c, ["--tw-ring-color" as string]: c }}
-                  aria-label={`Color ${c}`}
+                  aria-label={t("habits.form.colorLabel", { color: c })}
                   aria-pressed={color === c}
                 >
                   {color === c && <Check className="size-3.5" strokeWidth={3} />}
@@ -225,7 +232,7 @@ export function HabitFormModal({ habit, open, onOpenChange }: HabitFormModalProp
 
           <MoreOptions open={moreOpen} onOpenChange={setMoreOpen} summary={summary}>
           <div className="space-y-2">
-            <Label htmlFor="habit-start">Start date</Label>
+            <Label htmlFor="habit-start">{t("habits.form.startDate")}</Label>
             <DatePicker
               id="habit-start"
               value={startDate}
@@ -234,14 +241,14 @@ export function HabitFormModal({ habit, open, onOpenChange }: HabitFormModalProp
               className="w-44"
             />
             {errors.startDate && <p className="text-xs text-destructive">{errors.startDate.message}</p>}
-            <p className="text-[11px] text-muted-foreground">Pick an earlier date to fill in past days.</p>
+            <p className="text-[11px] text-muted-foreground">{t("habits.form.startHint")}</p>
           </div>
 
           </MoreOptions>
         </ModalBody>
 
         <ModalActions
-          submitLabel={isEdit ? "Save changes" : "Create habit"}
+          submitLabel={isEdit ? t("common.saveChanges") : t("habits.form.create")}
           busy={isPending}
           onCancel={() => onOpenChange(false)}
         />

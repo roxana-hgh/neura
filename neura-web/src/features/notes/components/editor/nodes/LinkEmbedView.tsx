@@ -6,6 +6,8 @@ import { detectLink, titleFromUrl } from "@/features/notes/lib/linkProviders";
 import type { LinkPreview } from "@/features/notes/types/note";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
+import { kindLabel } from "@/features/notes/lib/linkProviders";
 
 interface EmbedAttrs {
   url: string;
@@ -17,6 +19,7 @@ interface EmbedAttrs {
 }
 
 export default function LinkEmbedView({ node, editor, getPos, selected, deleteNode }: ReactNodeViewProps) {
+  const { t } = useTranslation();
   const attrs = node.attrs as EmbedAttrs;
   const info = detectLink(attrs.url);
   const [playing, setPlaying] = useState(false);
@@ -55,7 +58,7 @@ export default function LinkEmbedView({ node, editor, getPos, selected, deleteNo
   if (!info) {
     return (
       <NodeViewWrapper className="my-3 rounded-xl border border-dashed p-3 text-sm text-muted-foreground" contentEditable={false}>
-        Invalid link
+        {t("notes.embed.invalid")}
       </NodeViewWrapper>
     );
   }
@@ -101,7 +104,7 @@ export default function LinkEmbedView({ node, editor, getPos, selected, deleteNo
             <button
               type="button"
               onClick={() => setPlaying(true)}
-              aria-label={`Play ${info.kind.toLowerCase()}`}
+              aria-label={t("notes.embed.play", { kind: kindLabel(info.kind) })}
               className="group/play absolute inset-0 flex cursor-pointer items-center justify-center"
             >
               {thumbnail && <img src={thumbnail} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />}
@@ -119,7 +122,7 @@ export default function LinkEmbedView({ node, editor, getPos, selected, deleteNo
           <p className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
             <span className="truncate">{info.name}</span>
             <span aria-hidden>·</span>
-            <span className="shrink-0">{info.kind}</span>
+            <span className="shrink-0">{kindLabel(info.kind)}</span>
           </p>
           <a
             href={info.url}
@@ -145,18 +148,18 @@ export default function LinkEmbedView({ node, editor, getPos, selected, deleteNo
       {editor.isEditable && (
         <div
           className={cn(
-            "absolute top-2 right-2 flex gap-0.5 rounded-lg border bg-background/90 p-0.5 shadow-sm backdrop-blur transition-opacity",
+            "absolute top-2 end-2 flex gap-0.5 rounded-lg border bg-background/90 p-0.5 shadow-sm backdrop-blur transition-opacity",
             "opacity-0 group-hover/embed:opacity-100 focus-within:opacity-100",
             selected && "opacity-100"
           )}
         >
-          <CardButton label="Open in new tab" onClick={() => window.open(info.url, "_blank", "noopener,noreferrer")}>
+          <CardButton label={t("notes.embed.openNewTab")} onClick={() => window.open(info.url, "_blank", "noopener,noreferrer")}>
             <ExternalLink />
           </CardButton>
-          <CardButton label="Show as text link" onClick={toTextLink}>
+          <CardButton label={t("notes.embed.showAsText")} onClick={toTextLink}>
             <Link2 />
           </CardButton>
-          <CardButton label="Remove card" onClick={deleteNode}>
+          <CardButton label={t("notes.embed.removeCard")} onClick={deleteNode}>
             <X />
           </CardButton>
         </div>

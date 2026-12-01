@@ -1,6 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/vazirmatn/wght.css'
 import '@/index.css'
+import '@/i18n/i18n'
 import App from '@/app/App'
 import '@/stores/themeStore'
 import '@/features/pwa/stores/installStore'

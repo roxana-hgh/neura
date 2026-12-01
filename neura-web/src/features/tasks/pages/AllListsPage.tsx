@@ -5,8 +5,10 @@ import ListCardItem from "@/features/tasks/components/lists/ListCardItem";
 import NoList from "@/features/tasks/components/lists/NoList";
 import { useTaskLists } from "@/features/tasks/hooks/useTasks";
 import PageHeader from "@/components/shared/PageHeader";
+import { useTranslation } from "react-i18next";
 
 function AllLists() {
+  const { t } = useTranslation();
   const { data: lists, isPending } = useTaskLists();
   const setLists = useTasksStore((s) => s.setLists);
 
@@ -17,12 +19,12 @@ function AllLists() {
   return (
     <div className="lists-page container mx-auto space-y-5">
       <PageHeader
-        eyebrow="Tasks"
-        title="Lists"
+        eyebrow={t("tasks.page.eyebrow")}
+        title={t("tasks.lists.title")}
         description={
           lists?.length
-            ? `${lists.length} ${lists.length === 1 ? "list" : "lists"} to keep your tasks organised.`
-            : "Keep related tasks together."
+            ? t("tasks.lists.count", { count: lists.length })
+            : t("tasks.lists.emptyDescription")
         }
         actions={<AddNewList />}
       />

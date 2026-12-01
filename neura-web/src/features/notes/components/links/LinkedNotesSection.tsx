@@ -8,6 +8,7 @@ import { formatNoteDate, getNotePreview } from "@/features/notes/utils/textPrevi
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface LinkedNotesSectionProps {
   target: NoteLinkTarget;
@@ -20,6 +21,7 @@ const linkedTo = (n: Note, type: NoteLinkTarget["type"]) =>
 
 /** Notes linked to a task or task list: open, unlink, link an existing note, write a new one. */
 export default function LinkedNotesSection({ target, variant = "compact" }: LinkedNotesSectionProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [pickerOpen, setPickerOpen] = useState(false);
   const { data: notes = [], isLoading } = useLinkedNotes(target);
@@ -36,12 +38,12 @@ export default function LinkedNotesSection({ target, variant = "compact" }: Link
       <div className={cn("flex items-center justify-between gap-2", isCard && "mb-2")}>
         {isCard ? (
           <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <StickyNote className="size-4 text-primary" /> Notes
+            <StickyNote className="size-4 text-primary" /> {t("notes.linked.notes")}
             {notes.length > 0 && <span className="text-xs font-normal text-muted-foreground">{notes.length}</span>}
           </h2>
         ) : (
           <h3 className="text-[10px] font-medium tracking-wide text-neutral-600 uppercase dark:text-neutral-400">
-            Notes
+            {t("notes.linked.notes")}
           </h3>
         )}
         <div className="flex items-center">
@@ -50,21 +52,21 @@ export default function LinkedNotesSection({ target, variant = "compact" }: Link
             onOpenChange={setPickerOpen}
             trigger={
               <Button variant="ghost" size="xs" className="text-muted-foreground">
-                <Link2 /> Link note
+                <Link2 /> {t("notes.linked.linkNote")}
               </Button>
             }
             items={candidates.map((n) => {
               const current = linkedTo(n, target.type);
               return {
                 id: String(n.id),
-                label: n.title || "Untitled",
-                hint: current ? `Linked to: ${current}` : n.folder?.name ?? null,
+                label: n.title || t("notes.untitled"),
+                hint: current ? t("notes.linked.linkedTo", { title: current }) : n.folder?.name ?? null,
                 icon: <StickyNote className="size-3.5 shrink-0 text-muted-foreground" />,
               };
             })}
             onSelect={(id) => setLinks.mutate({ id, links: { [key]: target.id } })}
-            placeholder="Search notes…"
-            emptyText="No notes to link"
+            placeholder={t("notes.linked.searchNotes")}
+            emptyText={t("notes.linked.noNotesToLink")}
             loading={allLoading}
           />
           <Button
@@ -73,7 +75,7 @@ export default function LinkedNotesSection({ target, variant = "compact" }: Link
             className="text-muted-foreground"
             onClick={() => navigate(`/note/new?${target.type}=${target.id}`)}
           >
-            <Plus /> New
+            <Plus /> {t("notes.linked.new")}
           </Button>
         </div>
       </div>
@@ -82,7 +84,7 @@ export default function LinkedNotesSection({ target, variant = "compact" }: Link
         <div className="h-10 animate-pulse rounded-md bg-muted" />
       ) : notes.length === 0 ? (
         <p className="rounded-md border border-dashed border-border px-3 py-2.5 text-xs text-muted-foreground">
-          No notes yet. Write one for research, meeting notes or a plan.
+          {t("notes.linked.empty")}
         </p>
       ) : (
         <div className={cn("divide-y divide-border/60", !isCard && "rounded-md border border-border")}>
@@ -94,7 +96,7 @@ export default function LinkedNotesSection({ target, variant = "compact" }: Link
                 <StickyNote className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
                 <Link to={`/note/${id}`} className="min-w-0 flex-1">
                   <p dir="auto" className={cn("truncate font-medium hover:underline", isCard ? "text-sm" : "text-xs")}>
-                    {n.title || "Untitled"}
+                    {n.title || t("notes.untitled")}
                   </p>
                   {text && <p dir="auto" className="line-clamp-1 text-[11px] text-muted-foreground">{text}</p>}
                 </Link>
@@ -103,8 +105,8 @@ export default function LinkedNotesSection({ target, variant = "compact" }: Link
                   type="button"
                   disabled={busyId === id}
                   onClick={() => setLinks.mutate({ id, links: { [key]: null } })}
-                  aria-label="Unlink note"
-                  title="Unlink (the note is kept)"
+                  aria-label={t("notes.linked.unlink")}
+                  title={t("notes.linked.unlinkHint")}
                   className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100"
                 >
                   {busyId === id ? <Spinner className="size-3" /> : <Unlink className="size-3" />}

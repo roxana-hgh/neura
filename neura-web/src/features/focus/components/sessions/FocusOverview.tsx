@@ -2,14 +2,17 @@ import { LucideCalendarDays, LucideFlame, LucideInfinity } from "lucide-react";
 import type { DateRangeFilter } from "@/features/focus/types/focusSession";
 import { useFocusSessionStats } from "@/features/focus/hooks/useFocusSessions";
 import { formatDuration } from "@/features/focus/utils/time";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n/i18n";
 
 const TILES: { range: DateRangeFilter; label: string; Icon: typeof LucideFlame; iconClass: string }[] = [
-  { range: "today", label: "Today", Icon: LucideFlame, iconClass: "bg-orange-500/10 text-orange-600 dark:text-orange-400" },
-  { range: "week", label: "This week", Icon: LucideCalendarDays, iconClass: "bg-sky-500/10 text-sky-600 dark:text-sky-400" },
-  { range: "all", label: "All time", Icon: LucideInfinity, iconClass: "bg-violet-500/10 text-violet-600 dark:text-violet-400" },
+  { range: "today", get label() { return i18n.t("focus.overview.today"); }, Icon: LucideFlame, iconClass: "bg-orange-500/10 text-orange-600 dark:text-orange-400" },
+  { range: "week", get label() { return i18n.t("focus.overview.week"); }, Icon: LucideCalendarDays, iconClass: "bg-sky-500/10 text-sky-600 dark:text-sky-400" },
+  { range: "all", get label() { return i18n.t("focus.overview.all"); }, Icon: LucideInfinity, iconClass: "bg-violet-500/10 text-violet-600 dark:text-violet-400" },
 ];
 
 function StatTile({ range, label, Icon, iconClass }: (typeof TILES)[number]) {
+  const { t } = useTranslation();
   const { data, isLoading } = useFocusSessionStats(range);
 
   return (
@@ -27,7 +30,7 @@ function StatTile({ range, label, Icon, iconClass }: (typeof TILES)[number]) {
           </p>
         )}
         <p className="text-[11px] text-muted-foreground tabular-nums">
-          {data?.sessionCount ?? 0} {data?.sessionCount === 1 ? "session" : "sessions"}
+          {t("focus.overview.sessions", { count: data?.sessionCount ?? 0 })}
         </p>
       </div>
     </div>

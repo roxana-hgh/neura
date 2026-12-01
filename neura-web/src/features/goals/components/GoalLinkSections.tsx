@@ -29,9 +29,11 @@ import { TASK_PRIORITY_STYLES } from "@/features/goals/utils/goalStyles";
 import { GOAL_TASK_SORTS, groupGoalTasks, sortGoalTasks } from "@/features/goals/utils/goalTasks";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 /** Searchable list of unlinked tasks, or of note folders + notes. */
 function LinkExistingPopover({ goalId, type }: { goalId: string; type: "task" | "note" }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const { data, isLoading } = useGoalLinkOptions(goalId, open);
@@ -43,13 +45,13 @@ function LinkExistingPopover({ goalId, type }: { goalId: string; type: "task" | 
         ...(data?.folders ?? []).map((f) => ({ ...f, kind: "folder" as const })),
         ...(data?.notes ?? []).map((n) => ({ ...n, kind: "note" as const })),
       ];
-  const filtered = items.filter((i) => (i.title || "Untitled").toLowerCase().includes(q.toLowerCase().trim()));
+  const filtered = items.filter((i) => (i.title || t("goals.links.untitled")).toLowerCase().includes(q.toLowerCase().trim()));
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="sm" className="text-muted-foreground">
-          <Link2 className="size-3.5" /> Link existing
+          <Link2 className="size-3.5" /> {t("goals.links.linkExisting")}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 p-0">
@@ -58,13 +60,13 @@ function LinkExistingPopover({ goalId, type }: { goalId: string; type: "task" | 
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder={type === "task" ? "Search open tasks…" : "Search folders and notes…"}
+            placeholder={type === "task" ? t("goals.links.searchTasks") : t("goals.links.searchNotes")}
             className="h-8 w-full rounded-md bg-transparent px-2 text-sm outline-none"
           />
         </div>
         <div className="max-h-64 overflow-y-auto p-1">
           {isLoading && <div className="m-2 h-6 animate-pulse rounded bg-muted" />}
-          {!isLoading && filtered.length === 0 && <p className="px-2 py-6 text-center text-xs text-muted-foreground">Nothing to link</p>}
+          {!isLoading && filtered.length === 0 && <p className="px-2 py-6 text-center text-xs text-muted-foreground">{t("goals.links.nothing")}</p>}
           {filtered.map((i) => {
             const linking = link.isPending && link.variables?.targetId === i.id;
             return (
@@ -73,18 +75,18 @@ function LinkExistingPopover({ goalId, type }: { goalId: string; type: "task" | 
                 type="button"
                 disabled={link.isPending}
                 onClick={() => link.mutate({ id: goalId, type: i.kind, targetId: i.id, attach: true })}
-                className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent"
+                className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent"
               >
                 {i.kind === "folder" && <Folder className="size-3.5 shrink-0 text-muted-foreground" />}
                 {i.kind === "note" && <StickyNote className="size-3.5 shrink-0 text-muted-foreground" />}
-                <span dir="auto" className="min-w-0 flex-1 truncate">{i.title || "Untitled"}</span>
+                <span dir="auto" className="min-w-0 flex-1 truncate">{i.title || t("goals.links.untitled")}</span>
                 {i.kind === "folder" && !linking && !i.goalId && (
                   <span className="shrink-0 text-[10px] text-muted-foreground tabular-nums">{i.noteCount}</span>
                 )}
                 {linking ? (
                   <Spinner className="size-3.5 shrink-0 text-muted-foreground" />
                 ) : (
-                  i.goalId && <span className="shrink-0 text-[10px] text-muted-foreground">moves here</span>
+                  i.goalId && <span className="shrink-0 text-[10px] text-muted-foreground">{t("goals.links.movesHere")}</span>
                 )}
               </button>
             );
@@ -98,6 +100,7 @@ function LinkExistingPopover({ goalId, type }: { goalId: string; type: "task" | 
 function TaskRow({ task, goal, hideMilestone, onEdit, onRemind }: {
   task: GoalTask; goal: GoalDetail; hideMilestone: boolean; onEdit: () => void; onRemind: () => void;
 }) {
+  const { t } = useTranslation();
   const toggle = useToggleGoalTask();
   const link = useGoalLink();
   const visibility = useSetGoalTaskVisibility();
@@ -119,18 +122,18 @@ function TaskRow({ task, goal, hideMilestone, onEdit, onRemind }: {
           checked={task.completed}
           disabled={link.isPending || remove.isPending}
           onCheckedChange={(c) => toggle.mutate({ id: task.id, completed: !!c })}
-          aria-label={task.completed ? `Mark "${task.title}" as not done` : `Mark "${task.title}" as done`}
+          aria-label={task.completed ? t("goals.sub.markNotDone", { title: task.title }) : t("goals.sub.markDone", { title: task.title })}
         />
       )}
-      <button type="button" onClick={onEdit} disabled={remove.isPending} className="block min-w-0 flex-1 cursor-pointer text-left">
+      <button type="button" onClick={onEdit} disabled={remove.isPending} className="block min-w-0 flex-1 cursor-pointer text-start">
         <p dir="auto" className={cn("truncate text-sm", task.completed && "text-muted-foreground line-through")}>{task.title}</p>
         {task.description && <p dir="auto" className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{task.description}</p>}
         {(due || sub || priority || task.showInTasks) && (
           <div className="mt-0.5 flex flex-wrap gap-x-3 text-[11px] text-muted-foreground">
-            {due && <span className={cn(overdue && "text-rose-600 dark:text-rose-400")}>{isToday(due) ? "Today" : format(due, "MMM d")}</span>}
+            {due && <span className={cn(overdue && "text-rose-600 dark:text-rose-400")}>{isToday(due) ? t("goals.links.today") : format(due, "MMM d")}</span>}
             {priority && <span className={priority.text}>{priority.label}</span>}
             {sub && <span className="truncate">↳ {sub.title}</span>}
-            {task.showInTasks && <span className="inline-flex items-center gap-1"><ListTodo className="size-3" /> Also in Tasks</span>}
+            {task.showInTasks && <span className="inline-flex items-center gap-1"><ListTodo className="size-3" /> {t("goals.links.alsoInTasks")}</span>}
           </div>
         )}
       </button>
@@ -139,42 +142,41 @@ function TaskRow({ task, goal, hideMilestone, onEdit, onRemind }: {
         !busy && "sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100",
       )}>
         {!task.completed && (
-          <Button variant="ghost" size="icon-sm" onClick={onRemind} aria-label="Remind me" title="Remind me" className="text-muted-foreground">
+          <Button variant="ghost" size="icon-sm" onClick={onRemind} aria-label={t("goals.links.remindMe")} title={t("goals.links.remindMe")} className="text-muted-foreground">
             <Bell className="size-4" />
           </Button>
         )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" disabled={busy} aria-label="More actions" className="text-muted-foreground">
+            <Button variant="ghost" size="icon-sm" disabled={busy} aria-label={t("goals.links.moreActions")} className="text-muted-foreground">
               {busy ? <Spinner /> : <MoreHorizontal className="size-4" />}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-52">
-            <DropdownMenuItem onSelect={onEdit}><Pencil /> Edit</DropdownMenuItem>
+            <DropdownMenuItem onSelect={onEdit}><Pencil /> {t("common.edit")}</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => visibility.mutate({ goalId: goal.id, taskId: task.id, showInTasks: !task.showInTasks })}>
-              <ListTodo /> {task.showInTasks ? "Remove from Tasks list" : "Also show in Tasks list"}
+              <ListTodo /> {task.showInTasks ? t("goals.links.removeFromTasks") : t("goals.links.showInTasks")}
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => link.mutate({ id: task.goalId ?? goal.id, type: "task", targetId: task.id, attach: false })}>
-              <Unlink /> Unlink from goal
+              <Unlink /> {t("goals.links.unlink")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}><Trash2 /> Delete</DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}><Trash2 /> {t("common.delete")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
 
       {confirmDelete && (
         <AlertDialog
-          title="Delete task?"
-          description={`"${task.title}" and its subtasks will be removed. This can't be undone.`}
-          acceptButtonText="Delete"
-          cancelButtonText="Cancel"
+          title={t("goals.links.deleteTitle")}
+          description={t("goals.links.deleteBody", { title: task.title })}
+          acceptButtonText={t("common.delete")}
           AcceptButtonVariant="danger"
           open={confirmDelete}
           setOpen={setConfirmDelete}
           onConfirm={() => remove.mutate(
             { goalId: goal.id, taskId: task.id },
-            { onSuccess: () => toast.default("Task deleted") },
+            { onSuccess: () => toast.default(t("goals.toast.taskDeleted")) },
           )}
         />
       )}
@@ -192,11 +194,11 @@ function TaskGroupSection({ title, tasks, collapsed, onToggle, children }: {
         type="button"
         onClick={onToggle}
         aria-expanded={!collapsed}
-        className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs font-medium hover:bg-muted/40 sm:px-3"
+        className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-start text-xs font-medium hover:bg-muted/40 sm:px-3"
       >
         <ChevronDown className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform", collapsed && "-rotate-90")} />
         <span dir="auto" className="min-w-0 truncate">{title}</span>
-        <span className="ml-auto shrink-0 font-normal text-muted-foreground tabular-nums">{done}/{tasks.length}</span>
+        <span className="ms-auto shrink-0 font-normal text-muted-foreground tabular-nums">{done}/{tasks.length}</span>
       </button>
       {!collapsed && <div className="divide-y divide-border/60">{children}</div>}
     </div>
@@ -204,6 +206,7 @@ function TaskGroupSection({ title, tasks, collapsed, onToggle, children }: {
 }
 
 export function GoalTasksSection({ goal }: { goal: GoalDetail }) {
+  const { t } = useTranslation();
   const createTask = useCreateGoalTask();
   const { sort, grouped, setSort, setGrouped } = useGoalTasksViewStore();
   const [title, setTitle] = useState("");
@@ -217,7 +220,7 @@ export function GoalTasksSection({ goal }: { goal: GoalDetail }) {
   const done = goal.tasks.filter((t) => t.completed).length;
   const hasSubs = goal.subGoals.length > 0;
   const openSubs = goal.subGoals.filter((s) => s.status !== "completed");
-  const noun = goal.metric === "milestone" ? "milestone" : "sub-goal";
+  const isMilestone = goal.metric === "milestone";
 
   // A sub-goal can be completed or deleted while it's selected: fall back instead of pointing at it.
   const addTo = openSubs.some((s) => s.id === target) ? target : goal.id;
@@ -260,8 +263,8 @@ export function GoalTasksSection({ goal }: { goal: GoalDetail }) {
   return (
     <SectionCard
       icon={<CircleCheckBig className="size-4 text-primary" />}
-      title="Tasks"
-      description={goal.tasks.length ? `${done} of ${goal.tasks.length} done` : goal.metric === "task" ? "Progress comes from these tasks" : "Concrete actions toward this goal"}
+      title={t("goals.links.tasks")}
+      description={goal.tasks.length ? t("goals.links.doneOf", { done, total: goal.tasks.length }) : goal.metric === "task" ? t("goals.links.fromTasks") : t("goals.links.concrete")}
       action={<LinkExistingPopover goalId={goal.id} type="task" />}
       contentClassName="pt-1"
     >
@@ -270,9 +273,9 @@ export function GoalTasksSection({ goal }: { goal: GoalDetail }) {
           <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Add a task…"
+            placeholder={t("goals.links.addPlaceholder")}
             maxLength={100}
-            aria-label="New task"
+            aria-label={t("goals.links.newTask")}
           />
           {/* preventDefault keeps focus in the input, so the mobile keyboard stays open between tasks */}
           <Button
@@ -280,8 +283,8 @@ export function GoalTasksSection({ goal }: { goal: GoalDetail }) {
             size="icon"
             disabled={!title.trim() || createTask.isPending}
             onMouseDown={(e) => e.preventDefault()}
-            aria-label="Add task"
-            title="Add task"
+            aria-label={t("goals.links.addTask")}
+            title={t("goals.links.addTask")}
             className="shrink-0"
           >
             {createTask.isPending ? <Spinner /> : <Plus className="size-4" />}
@@ -290,11 +293,11 @@ export function GoalTasksSection({ goal }: { goal: GoalDetail }) {
         <div className="flex items-center gap-2">
           {openSubs.length > 0 && (
             <Select value={addTo} onValueChange={setTarget}>
-              <SelectTrigger size="sm" className="min-w-0 flex-1 text-xs sm:max-w-64" aria-label="Add to">
+              <SelectTrigger size="sm" className="min-w-0 flex-1 text-xs sm:max-w-64" aria-label={t("goals.links.addTo")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper" align="start" className="max-w-[calc(100vw-2rem)]">
-                <SelectItem value={goal.id}>This goal</SelectItem>
+                <SelectItem value={goal.id}>{t("goals.thisGoal")}</SelectItem>
                 {openSubs.map((s) => <SelectItem key={s.id} value={s.id}>↳ {s.title}</SelectItem>)}
               </SelectContent>
             </Select>
@@ -303,15 +306,15 @@ export function GoalTasksSection({ goal }: { goal: GoalDetail }) {
             size="sm"
             pressed={showInTasks}
             onPressedChange={setShowInTasks}
-            aria-label="Also add to Tasks list"
-            title={showInTasks ? "New tasks also go to your Tasks list" : "New tasks stay on this goal only — click to also add them to your Tasks list"}
+            aria-label={t("goals.links.alsoAdd")}
+            title={showInTasks ? t("goals.links.alsoAddOn") : t("goals.links.alsoAddOff")}
             className={cn(
               "h-8 shrink-0 cursor-pointer gap-1 px-2 text-xs text-muted-foreground",
               showInTasks && "data-[state=on]:bg-primary/10 data-[state=on]:text-primary",
             )}
           >
             <ListTodo className="size-3.5" />
-            {showInTasks ? "In Tasks" : "Goal only"}
+            {showInTasks ? t("goals.links.inTasks") : t("goals.links.goalOnly")}
           </Toggle>
         </div>
       </form>
@@ -320,12 +323,12 @@ export function GoalTasksSection({ goal }: { goal: GoalDetail }) {
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
           {hasSubs && (
             <Select value={filter} onValueChange={changeFilter}>
-              <SelectTrigger size="sm" className="min-w-0 basis-full text-xs sm:max-w-64 sm:flex-1 sm:basis-auto" aria-label={`Filter by ${noun}`}>
+              <SelectTrigger size="sm" className="min-w-0 basis-full text-xs sm:max-w-64 sm:flex-1 sm:basis-auto" aria-label={isMilestone ? t("goals.links.filterByMilestone") : t("goals.links.filterBySubGoal")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper" align="start" className="max-w-[calc(100vw-2rem)]">
-                <SelectItem value="all">All tasks ({goal.tasks.length})</SelectItem>
-                <SelectItem value={goal.id}>This goal ({countOf(goal.id)})</SelectItem>
+                <SelectItem value="all">{t("goals.links.allTasks", { count: goal.tasks.length })}</SelectItem>
+                <SelectItem value={goal.id}>{t("goals.links.thisGoalCount", { count: countOf(goal.id) })}</SelectItem>
                 {goal.subGoals.map((s) => <SelectItem key={s.id} value={s.id}>↳ {s.title} ({countOf(s.id)})</SelectItem>)}
               </SelectContent>
             </Select>
@@ -335,18 +338,18 @@ export function GoalTasksSection({ goal }: { goal: GoalDetail }) {
               size="sm"
               pressed={grouped}
               onPressedChange={setGrouped}
-              aria-label={`Group by ${noun}`}
-              title={grouped ? "Show one flat list" : `Group by ${noun}`}
+              aria-label={isMilestone ? t("goals.links.groupByMilestone") : t("goals.links.groupBySubGoal")}
+              title={grouped ? t("goals.links.flatList") : isMilestone ? t("goals.links.groupByMilestone") : t("goals.links.groupBySubGoal")}
               className={cn(
                 "h-8 shrink-0 cursor-pointer gap-1 px-2 text-xs text-muted-foreground",
                 grouped && "data-[state=on]:bg-primary/10 data-[state=on]:text-primary",
               )}
             >
-              <Layers className="size-3.5" /> Group
+              <Layers className="size-3.5" /> {t("goals.links.group")}
             </Toggle>
           )}
           <Select value={sort} onValueChange={(v) => setSort(v as typeof sort)}>
-            <SelectTrigger size="sm" className="ml-auto w-auto shrink-0 gap-1.5 text-xs" aria-label="Sort tasks">
+            <SelectTrigger size="sm" className="ms-auto w-auto shrink-0 gap-1.5 text-xs" aria-label={t("goals.links.sortTasks")}>
               <ArrowUpDown className="size-3.5" />
               <SelectValue />
             </SelectTrigger>
@@ -382,7 +385,7 @@ export function GoalTasksSection({ goal }: { goal: GoalDetail }) {
           <div className="divide-y divide-border/60">{visible.map(renderRow)}</div>
         )}
         {filter !== "all" && visible.length === 0 && (
-          <p className="px-2 py-6 text-center text-xs text-muted-foreground">No tasks here yet</p>
+          <p className="px-2 py-6 text-center text-xs text-muted-foreground">{t("goals.links.noTasks")}</p>
         )}
       </div>
 
@@ -404,10 +407,11 @@ export function GoalTasksSection({ goal }: { goal: GoalDetail }) {
 }
 
 function GoalNoteRow({ note, onDetach, detaching }: { note: GoalNote; onDetach?: () => void; detaching?: boolean }) {
+  const { t } = useTranslation();
   return (
     <div className={cn("group flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted/40 sm:px-3", detaching && "opacity-60")}>
       <StickyNote className="size-4 shrink-0 text-muted-foreground" />
-      <Link to={`/note/${note.id}`} dir="auto" className="min-w-0 flex-1 truncate text-sm hover:underline">{note.title || "Untitled"}</Link>
+      <Link to={`/note/${note.id}`} dir="auto" className="min-w-0 flex-1 truncate text-sm hover:underline">{note.title || t("goals.links.untitled")}</Link>
       <span className="shrink-0 text-[11px] text-muted-foreground">{format(new Date(note.updatedAt), "MMM d")}</span>
       {onDetach && (
         <Button
@@ -415,8 +419,8 @@ function GoalNoteRow({ note, onDetach, detaching }: { note: GoalNote; onDetach?:
           size="icon-sm"
           disabled={detaching}
           onClick={onDetach}
-          aria-label="Detach note"
-          title="Detach (the note is kept)"
+          aria-label={t("goals.links.detachNote")}
+          title={t("goals.links.detachNoteHint")}
           className={cn("text-muted-foreground", !detaching && "sm:opacity-0 sm:group-hover:opacity-100")}
         >
           {detaching ? <Spinner /> : <Unlink className="size-4" />}
@@ -427,6 +431,7 @@ function GoalNoteRow({ note, onDetach, detaching }: { note: GoalNote; onDetach?:
 }
 
 export function GoalNotesSection({ goal }: { goal: GoalDetail }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const link = useGoalLink();
   const [openFolders, setOpenFolders] = useState<string[]>([]);
@@ -442,19 +447,19 @@ export function GoalNotesSection({ goal }: { goal: GoalDetail }) {
   return (
     <SectionCard
       icon={<StickyNote className="size-4 text-primary" />}
-      title="Notes"
+      title={t("goals.links.notes")}
       action={
         <div className="flex items-center">
           <LinkExistingPopover goalId={goal.id} type="note" />
           <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => navigate(`/note/new?goal=${goal.id}`)}>
-            <Plus className="size-3.5" /> New
+            <Plus className="size-3.5" /> {t("goals.links.new")}
           </Button>
         </div>
       }
       contentClassName="pt-1"
     >
       {isEmpty ? (
-        <EmptyState compact icon={StickyNote} title="No notes attached" description="Attach plans, research or journal notes, or a whole folder." className="py-5" />
+        <EmptyState compact icon={StickyNote} title={t("goals.links.noNotes")} description={t("goals.links.noNotesHint")} className="py-5" />
       ) : (
         <div className="space-y-1">
           {goal.noteFolders.map((f) => {
@@ -466,17 +471,17 @@ export function GoalNotesSection({ goal }: { goal: GoalDetail }) {
                     type="button"
                     onClick={() => toggleFolder(f.id)}
                     aria-expanded={open}
-                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 px-2 py-2 text-left sm:px-3"
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 px-2 py-2 text-start sm:px-3"
                   >
                     <ChevronDown className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform", !open && "-rotate-90")} />
                     <Folder className="size-4 shrink-0 text-muted-foreground" />
                     <span dir="auto" className="min-w-0 truncate text-sm font-medium">{f.name}</span>
                     <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
-                      {f.notes.length} {f.notes.length === 1 ? "note" : "notes"}
+                      {t("goals.links.noteCount", { count: f.notes.length })}
                     </span>
                   </button>
                   <Button variant="ghost" size="icon-sm" asChild className="text-muted-foreground sm:opacity-0 sm:group-hover:opacity-100">
-                    <Link to={`/notes?folder=${f.id}`} aria-label="Open folder" title="Open folder">
+                    <Link to={`/notes?folder=${f.id}`} aria-label={t("goals.links.openFolder")} title={t("goals.links.openFolder")}>
                       <ArrowUpRight className="size-4" />
                     </Link>
                   </Button>
@@ -485,8 +490,8 @@ export function GoalNotesSection({ goal }: { goal: GoalDetail }) {
                     size="icon-sm"
                     disabled={busy(f.id)}
                     onClick={() => link.mutate({ id: goal.id, type: "folder", targetId: f.id, attach: false })}
-                    aria-label="Detach folder"
-                    title="Detach folder (its notes are kept)"
+                    aria-label={t("goals.links.detachFolder")}
+                    title={t("goals.links.detachFolderHint")}
                     className={cn("text-muted-foreground", !busy(f.id) && "sm:opacity-0 sm:group-hover:opacity-100")}
                   >
                     {busy(f.id) ? <Spinner /> : <Unlink className="size-4" />}
@@ -495,7 +500,7 @@ export function GoalNotesSection({ goal }: { goal: GoalDetail }) {
                 {open && (
                   <div className="ms-5 border-s border-border/60 ps-1">
                     {f.notes.length === 0 ? (
-                      <p className="px-3 py-2 text-xs text-muted-foreground">Empty folder</p>
+                      <p className="px-3 py-2 text-xs text-muted-foreground">{t("goals.links.emptyFolder")}</p>
                     ) : (
                       f.notes.map((n) => <GoalNoteRow key={n.id} note={n} />)
                     )}

@@ -3,11 +3,12 @@ import { isAxiosError } from "axios";
 import { api } from "@/lib/api";
 import { mapTask } from "@/features/tasks/hooks/useTasks";
 import type { TaskTag, TaskTagWithCount } from "@/features/tasks/types/task";
+import i18n from "@/i18n/i18n";
 
 export type TagInput = Pick<TaskTag, "name" | "color">;
 
 /** `{ error }` message from the API (e.g. "A tag with this name already exists"), or a fallback. */
-export function tagErrorMessage(error: unknown, fallback = "Something went wrong") {
+export function tagErrorMessage(error: unknown, fallback = i18n.t("common.somethingWrong")) {
   return (isAxiosError(error) && error.response?.data?.error) || fallback;
 }
 

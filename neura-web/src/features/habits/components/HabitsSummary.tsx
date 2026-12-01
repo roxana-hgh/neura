@@ -1,11 +1,13 @@
 import { CalendarCheck, CircleCheck, Flame, Target, TrendingDown, TrendingUp, Trophy } from "lucide-react";
 import type { HabitsResponse, HabitView } from "@/features/habits/types/habit";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n/i18n";
 
 const PERIOD_LABEL: Record<HabitView, string> = {
-  week: "last week",
-  month: "last month",
-  year: "last year",
+  get week() { return i18n.t("habits.summary.lastWeek"); },
+  get month() { return i18n.t("habits.summary.lastMonth"); },
+  get year() { return i18n.t("habits.summary.lastYear"); },
   all: "",
 };
 
@@ -23,6 +25,7 @@ function Tile({ icon, label, value, hint }: { icon: React.ReactNode; label: stri
 }
 
 export function HabitsSummary({ data, view }: { data: HabitsResponse; view: HabitView }) {
+  const { t } = useTranslation();
   const completed = data.habits.reduce((s, h) => s + h.stats.completed, 0);
   const total = data.habits.reduce((s, h) => s + h.stats.total, 0);
   const delta = data.currentPercent - data.previousPercent;
@@ -44,7 +47,7 @@ export function HabitsSummary({ data, view }: { data: HabitsResponse; view: Habi
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <Tile
         icon={<Target className="size-3.5" />}
-        label="Completion"
+        label={t("habits.summary.completion")}
         value={`${data.currentPercent}%`}
         hint={
           view !== "all" && (
@@ -55,48 +58,48 @@ export function HabitsSummary({ data, view }: { data: HabitsResponse; view: Habi
               )}
             >
               {delta >= 0 ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
-              {delta >= 0 ? "+" : ""}{delta}% vs {PERIOD_LABEL[view]}
+              {t("habits.summary.vs", { delta: `${delta >= 0 ? "+" : ""}${delta}`, period: PERIOD_LABEL[view] })}
             </span>
           )
         }
       />
       <Tile
         icon={<CalendarCheck className="size-3.5" />}
-        label="Check-ins"
+        label={t("habits.summary.checkins")}
         value={
           <>
             {completed}
             <span className="text-sm font-normal text-muted-foreground">/{total}</span>
           </>
         }
-        hint="days completed in this period"
+        hint={t("habits.summary.checkinsHint")}
       />
       {/* past periods only list the habits alive back then, so "today" would be incomplete */}
       {includesToday ? (
         <Tile
           icon={<CircleCheck className="size-3.5" />}
-          label="Today"
+          label={t("habits.summary.today")}
           value={
             <>
               {doneToday}
               <span className="text-sm font-normal text-muted-foreground">/{todayHabits.length}</span>
             </>
           }
-          hint={todayHabits.length > 0 && doneToday === todayHabits.length ? "All done, nice!" : "habits done today"}
+          hint={todayHabits.length > 0 && doneToday === todayHabits.length ? t("habits.summary.allDone") : t("habits.summary.doneToday")}
         />
       ) : (
         <Tile
           icon={<Trophy className="size-3.5 text-amber-500" />}
-          label="Best streak"
-          value={`${bestEver?.streak.best ?? 0}d`}
+          label={t("habits.summary.bestStreak")}
+          value={t("habits.streakDays", { count: bestEver?.streak.best ?? 0 })}
           hint={bestEver?.title ?? "—"}
         />
       )}
       <Tile
         icon={<Flame className="size-3.5 text-orange-500" />}
-        label="Top streak"
-        value={`${top?.streak.current ?? 0}d`}
-        hint={top && top.streak.current > 0 ? top.title : "Check in today to start one"}
+        label={t("habits.summary.topStreak")}
+        value={t("habits.streakDays", { count: top?.streak.current ?? 0 })}
+        hint={top && top.streak.current > 0 ? top.title : t("habits.summary.startOne")}
       />
     </div>
   );

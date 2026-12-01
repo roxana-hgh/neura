@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlarmClock, BellOff, BellRing, CalendarClock, CheckCheck, Plus } from "lucide-react";
+import { AlarmClock, BellOff, CalendarClock, CheckCheck, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import EmptyState from "@/components/shared/EmptyState";
@@ -10,20 +10,22 @@ import { ReminderList } from "@/features/reminders/components/ReminderList";
 import { ReminderQuickAdd } from "@/features/reminders/components/ReminderQuickAdd";
 import { useReminderCounts } from "@/features/reminders/hooks/useReminders";
 import type { ReminderView } from "@/features/reminders/types/reminder";
+import { useTranslation } from "react-i18next";
 
 type Tab = Extract<ReminderView, "upcoming" | "snoozed" | "done">;
 
-const EMPTY: Record<Tab, { icon: typeof BellRing; title: string; description: string }> = {
+const EMPTY = {
   upcoming: {
     icon: CalendarClock,
-    title: "Nothing coming up",
-    description: "Add a reminder above — no task or goal needed.",
+    title: "reminders.page.emptyUpcoming",
+    description: "reminders.page.emptyUpcomingHint",
   },
-  snoozed: { icon: BellOff, title: "No snoozed reminders", description: "Snoozed reminders wait here until their new time." },
-  done: { icon: CheckCheck, title: "Nothing done yet", description: "Reminders you finish show up here." },
-};
+  snoozed: { icon: BellOff, title: "reminders.page.emptySnoozed", description: "reminders.page.emptySnoozedHint" },
+  done: { icon: CheckCheck, title: "reminders.page.emptyDone", description: "reminders.page.emptyDoneHint" },
+} as const satisfies Record<Tab, object>;
 
 export function RemindersPage() {
+  const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>("upcoming");
   const [createOpen, setCreateOpen] = useState(false);
   const { data: counts, isLoading } = useReminderCounts();
@@ -32,13 +34,13 @@ export function RemindersPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Stay on track"
-        title="Reminders"
-        description="Anything you want to remember at a certain time, on its own or tied to a goal, task or note."
+        eyebrow={t("reminders.page.eyebrow")}
+        title={t("reminders.page.title")}
+        description={t("reminders.page.description")}
         actions={
 
           <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
-            <Plus /> New reminder
+            <Plus /> {t("reminders.page.newReminder")}
           </Button>
         }
       />
@@ -47,20 +49,20 @@ export function RemindersPage() {
         <StatTile
           isLoading={isLoading}
           icon={<AlarmClock className="size-3.5 text-rose-500" />}
-          label="Overdue"
+          label={t("reminders.page.overdue")}
           value={counts?.overdue ?? 0}
-          hint={counts?.overdue ? "waiting for you" : "All caught up"}
+          hint={counts?.overdue ? t("reminders.page.overdueHint") : t("reminders.page.allCaughtUp")}
         />
         <StatTile
           isLoading={isLoading}
           icon={<CalendarClock className="size-3.5 text-primary" />}
-          label="Later today"
+          label={t("reminders.page.laterToday")}
           value={counts?.today ?? 0}
         />
         <StatTile
           isLoading={isLoading}
           icon={<BellOff className="size-3.5 text-amber-500" />}
-          label="Snoozed"
+          label={t("reminders.page.snoozed")}
           value={counts?.snoozed ?? 0}
         />
       </div>
@@ -70,12 +72,12 @@ export function RemindersPage() {
       <section className="rounded-xl border border-border bg-card p-2 sm:p-3">
         <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="mb-2 px-1">
           <TabsList>
-            <TabsTrigger value="upcoming" className="text-xs">Upcoming</TabsTrigger>
+            <TabsTrigger value="upcoming" className="text-xs">{t("reminders.page.upcoming")}</TabsTrigger>
             <TabsTrigger value="snoozed" className="gap-1.5 text-xs">
-              Snoozed
+              {t("reminders.page.snoozed")}
               {!!counts?.snoozed && <span className="rounded-full bg-muted px-1.5 text-[10px] tabular-nums">{counts.snoozed}</span>}
             </TabsTrigger>
-            <TabsTrigger value="done" className="text-xs">Done</TabsTrigger>
+            <TabsTrigger value="done" className="text-xs">{t("reminders.page.done")}</TabsTrigger>
           </TabsList>
         </Tabs>
 
@@ -83,7 +85,7 @@ export function RemindersPage() {
           key={tab}
           view={tab}
           grouped={tab === "upcoming"}
-          empty={<EmptyState compact icon={empty.icon} title={empty.title} description={empty.description} />}
+          empty={<EmptyState compact icon={empty.icon} title={t(empty.title)} description={t(empty.description)} />}
         />
       </section>
 

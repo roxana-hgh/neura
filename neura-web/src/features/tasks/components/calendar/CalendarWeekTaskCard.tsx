@@ -9,9 +9,11 @@ import { getListColorClass } from "@/features/tasks/utils/colorMapper";
 import { isTaskOverdue, PRIORITY_STYLES } from "@/features/tasks/utils/calendar";
 import { formatDueTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 // Full task card for the week view: checkbox, title, priority, subtasks, list
 export function CalendarWeekTaskCard({ task }: { task: Task }) {
+  const { t } = useTranslation();
   const list = useTasksStore((s) => s.lists.find((l) => l.id === task.list_id));
   const { mutate: toggleTask } = useToggleTask();
   const [pending, setPending] = useState(false);
@@ -41,7 +43,7 @@ export function CalendarWeekTaskCard({ task }: { task: Task }) {
           <Checkbox
             checked={task.completed}
             onCheckedChange={(c) => onToggle(c === true)}
-            aria-label={`Mark "${task.title}" as ${task.completed ? "not done" : "done"}`}
+            aria-label={task.completed ? t("tasks.item.markNotDone", { title: task.title }) : t("tasks.item.markDone", { title: task.title })}
           />
         )}
       </div>
@@ -75,7 +77,7 @@ export function CalendarWeekTaskCard({ task }: { task: Task }) {
               )}
               {overdue && (
                 <span className="inline-flex items-center gap-0.5 font-medium text-red-600 dark:text-red-400">
-                  <AlertCircle className="size-3" /> Overdue
+                  <AlertCircle className="size-3" /> {t("tasks.sections.overdue")}
                 </span>
               )}
               {subtasks.length > 0 && (

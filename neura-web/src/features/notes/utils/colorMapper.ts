@@ -1,4 +1,5 @@
 import type { colors } from "@/types/color";
+import i18n from "@/i18n/i18n";
 
 interface NoteColorStyle {
   label: string;
@@ -8,35 +9,35 @@ interface NoteColorStyle {
 
 export const NOTE_COLORS: Record<colors, NoteColorStyle> = {
   gray: {
-    label: "Default",
+    get label() { return i18n.t("notes.colorDefault"); },
     swatch: "bg-zinc-400",
   },
   yellow: {
-    label: "Yellow",
+    get label() { return i18n.t("common.colors.yellow"); },
     swatch: "bg-yellow-400",
   },
   orange: {
-    label: "Orange",
+    get label() { return i18n.t("common.colors.orange"); },
     swatch: "bg-orange-400",
   },
   red: {
-    label: "Red",
+    get label() { return i18n.t("common.colors.red"); },
     swatch: "bg-red-400",
   },
   pink: {
-    label: "Pink",
+    get label() { return i18n.t("common.colors.pink"); },
     swatch: "bg-pink-400",
   },
   purple: {
-    label: "Purple",
+    get label() { return i18n.t("common.colors.purple"); },
     swatch: "bg-purple-400",
   },
   blue: {
-    label: "Blue",
+    get label() { return i18n.t("common.colors.blue"); },
     swatch: "bg-blue-400",
   },
   green: {
-    label: "Green",
+    get label() { return i18n.t("common.colors.green"); },
     swatch: "bg-green-400",
   },
 };

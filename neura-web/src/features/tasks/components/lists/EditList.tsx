@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import ListForm from "@/features/tasks/components/lists/ListForm";
 import { useUpdateList } from "@/features/tasks/hooks/useTasks";
 import { toast } from "@/lib/toast";
+import { useTranslation } from "react-i18next";
 
 
 interface IProps {
@@ -25,6 +26,7 @@ interface IProps {
 }
 
 function EditList({ list, trigger }: IProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   const queryClient = useQueryClient();
@@ -41,11 +43,11 @@ function EditList({ list, trigger }: IProps) {
           queryClient.setQueryData(["task-list", list.id], updated);
 
           setOpen(false);
-          toast.success("List has been updated")
+          toast.success(t("tasks.lists.updated"))
         },
         onError: (error) => {
           console.error("Error updating list:", error);
-          toast.error("Failed to update list");  
+          toast.error(t("tasks.lists.updateFailed"));  
         },
       },
     );
@@ -59,7 +61,7 @@ function EditList({ list, trigger }: IProps) {
             type="button"
             size="icon-sm"
             variant="outline"
-            aria-label="Edit list"
+            aria-label={t("tasks.lists.edit")}
           >
             <Pencil className="w-4 h-4" />
           </Button>
@@ -68,9 +70,9 @@ function EditList({ list, trigger }: IProps) {
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit List</DialogTitle>
+          <DialogTitle>{t("tasks.lists.editTitle")}</DialogTitle>
           <DialogDescription>
-            Update the name or colour of this list.
+            {t("tasks.lists.editDescription")}
           </DialogDescription>
         </DialogHeader>
 
@@ -81,7 +83,7 @@ function EditList({ list, trigger }: IProps) {
             description: list.description ?? "",
           }}
           onSubmit={submitHandler}
-          submitLabel="Save Changes"
+          submitLabel={t("common.saveChanges")}
         />
       </DialogContent>
     </Dialog>

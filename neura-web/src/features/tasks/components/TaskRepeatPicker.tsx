@@ -7,10 +7,11 @@ import { cn } from "@/lib/utils";
 import type { TaskRepeat } from "@/features/tasks/types/task";
 import {
   describeTaskRepeat,
-  REPEAT_UNIT,
+  repeatUnit,
   TASK_REPEAT_LABELS,
-  WEEKDAY_SHORT,
 } from "@/features/tasks/utils/taskRepeat";
+import { useTranslation } from "react-i18next";
+import { weekdayMin } from "@/lib/weekStart";
 
 export interface TaskRepeatValue {
   repeat: TaskRepeat;
@@ -30,6 +31,7 @@ interface IProps {
 
 /** Repeat rule of a task, laid out like the reminder form's: kind, every N, weekdays, end. */
 function TaskRepeatPicker({ value, onChange, dueDate, error }: IProps) {
+  const { t } = useTranslation();
   const { repeat, interval, weekdays, until } = value;
   const set = (patch: Partial<TaskRepeatValue>) => onChange({ ...value, ...patch });
 
@@ -50,7 +52,7 @@ function TaskRepeatPicker({ value, onChange, dueDate, error }: IProps) {
   return (
     <div className="space-y-2">
       <Label className="flex items-center gap-1.5">
-        <Repeat className="size-3.5" /> Repeat
+        <Repeat className="size-3.5" /> {t("tasks.repeat.label")}
       </Label>
       <Select value={repeat} onValueChange={(v) => setRepeat(v as TaskRepeat)}>
         <SelectTrigger className="w-full">
@@ -68,7 +70,7 @@ function TaskRepeatPicker({ value, onChange, dueDate, error }: IProps) {
       {repeat !== "none" && (
         <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-3">
           <div className="flex items-center gap-2 text-sm">
-            <span className="text-muted-foreground">Every</span>
+            <span className="text-muted-foreground">{t("tasks.repeat.every")}</span>
             <Input
               type="number"
               min={1}
@@ -78,17 +80,16 @@ function TaskRepeatPicker({ value, onChange, dueDate, error }: IProps) {
               onChange={(e) => set({ interval: e.target.valueAsNumber })}
             />
             <span className="text-muted-foreground">
-              {REPEAT_UNIT[repeat]}
-              {interval > 1 ? "s" : ""}
+              {repeatUnit(repeat, interval > 1 ? interval : 1)}
             </span>
           </div>
           {error && <p className="text-xs text-destructive">{error}</p>}
 
           {repeat === "weekly" && (
             <div className="flex gap-1">
-              {WEEKDAY_SHORT.map((label, day) => (
+              {[0, 1, 2, 3, 4, 5, 6].map((day) => (
                 <button
-                  key={label}
+                  key={day}
                   type="button"
                   onClick={() => toggleWeekday(day)}
                   aria-pressed={weekdays.includes(day)}
@@ -99,14 +100,14 @@ function TaskRepeatPicker({ value, onChange, dueDate, error }: IProps) {
                       : "border-border text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {label.slice(0, 2)}
+                  {weekdayMin(day)}
                 </button>
               ))}
             </div>
           )}
 
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-muted-foreground">Ends</span>
+            <span className="text-muted-foreground">{t("tasks.repeat.ends")}</span>
             <button
               type="button"
               onClick={() => set({ until: null })}
@@ -115,7 +116,7 @@ function TaskRepeatPicker({ value, onChange, dueDate, error }: IProps) {
                 until === null ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground",
               )}
             >
-              Never
+              {t("tasks.repeat.never")}
             </button>
             <button
               type="button"
@@ -125,7 +126,7 @@ function TaskRepeatPicker({ value, onChange, dueDate, error }: IProps) {
                 until !== null ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground",
               )}
             >
-              On date
+              {t("tasks.repeat.onDate")}
             </button>
             {until !== null && (
               <Input
@@ -140,7 +141,7 @@ function TaskRepeatPicker({ value, onChange, dueDate, error }: IProps) {
 
           {summary && (
             <p className="text-[11px] text-muted-foreground">
-              {summary}. Checking it off adds the next one.
+              {t("tasks.repeat.summary", { rule: summary })}
             </p>
           )}
         </div>

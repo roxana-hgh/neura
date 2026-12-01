@@ -8,6 +8,7 @@ import {
 import type {
   NotificationInbox, NotificationSettings, NotificationSettingsInput,
 } from "@/features/notifications/types/notification";
+import i18n from "@/i18n/i18n";
 
 /** Due reminders + today's / overdue tasks for the header bell and in-app toasts. */
 export function useNotificationInbox() {
@@ -50,7 +51,7 @@ export function useUpdateNotificationSettings() {
     },
     onError: (_e, _v, ctx) => {
       if (ctx?.previous) qc.setQueryData(["notifications", "settings"], ctx.previous);
-      toast.error("Couldn't save notification settings");
+      toast.error(i18n.t("notifications.toast.settingsFailed"));
     },
     onSuccess: (data) => qc.setQueryData(["notifications", "settings"], data),
   });
@@ -59,8 +60,8 @@ export function useUpdateNotificationSettings() {
 export function useSendTestNotification() {
   return useMutation({
     mutationFn: async () => (await api.post<{ sent: number }>("/notifications/test")).data,
-    onSuccess: () => toast.success("Test sent. Check your notifications"),
-    onError: () => toast.error("Couldn't send a test. Try turning notifications off and on"),
+    onSuccess: () => toast.success(i18n.t("notifications.toast.testSent")),
+    onError: () => toast.error(i18n.t("notifications.toast.testFailed")),
   });
 }
 
@@ -89,10 +90,10 @@ export function useEnablePush() {
   return useMutation({
     mutationFn: subscribePush,
     onSuccess: (permission) => {
-      if (permission === "granted") toast.success("Notifications are on 🔔");
-      else if (permission === "denied") toast.error("Notifications are blocked. Allow them in your browser's site settings");
+      if (permission === "granted") toast.success(i18n.t("notifications.toast.on"));
+      else if (permission === "denied") toast.error(i18n.t("notifications.toast.blocked"));
     },
-    onError: () => toast.error("Couldn't turn on notifications"),
+    onError: () => toast.error(i18n.t("notifications.toast.enableFailed")),
     onSettled: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
   });
 }
@@ -101,7 +102,7 @@ export function useDisablePush() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: unsubscribePush,
-    onSuccess: () => toast.default("Notifications are off on this device"),
+    onSuccess: () => toast.default(i18n.t("notifications.toast.off")),
     onSettled: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
   });
 }

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useDeleteNoteFolder } from "@/features/notes/hooks/useNoteFolders";
 import type { NoteFolder } from "@/features/notes/types/note";
 import { toast } from "@/lib/toast";
+import { useTranslation } from "react-i18next";
 
 interface DeleteFolderDialogProps {
   folder: NoteFolder | null;
@@ -19,6 +20,7 @@ interface DeleteFolderDialogProps {
 
 /** Deleting a folder keeps its notes (they become unfiled) unless the user deletes them too. */
 export default function DeleteFolderDialog({ folder, onOpenChange, onDeleted }: DeleteFolderDialogProps) {
+  const { t } = useTranslation();
   const remove = useDeleteNoteFolder();
   const count = folder?.noteCount ?? 0;
 
@@ -28,7 +30,7 @@ export default function DeleteFolderDialog({ folder, onOpenChange, onDeleted }: 
       { id: folder.id, deleteNotes },
       {
         onSuccess: () => {
-          toast.success(deleteNotes ? "Folder and notes deleted" : "Folder deleted");
+          toast.success(deleteNotes ? t("notes.toast.folderAndNotesDeleted") : t("notes.toast.folderDeleted"));
           onDeleted?.();
           onOpenChange(false);
         },
@@ -40,24 +42,24 @@ export default function DeleteFolderDialog({ folder, onOpenChange, onDeleted }: 
     <Dialog open={!!folder} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Delete “{folder?.name}”?</DialogTitle>
+          <DialogTitle>{t("notes.folders.deleteTitle", { name: folder?.name })}</DialogTitle>
           <DialogDescription>
             {count === 0
-              ? "The folder is empty."
-              : `It has ${count} ${count === 1 ? "note" : "notes"}. Keep them (they move to “Unfiled”) or delete them with the folder.`}
+              ? t("notes.folders.empty")
+              : t("notes.folders.hasNotes", { count })}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button type="button" variant="outline" className="sm:me-auto" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           {count > 0 && (
             <Button type="button" variant="destructive-soft" disabled={remove.isPending} onClick={() => run(true)}>
-              Delete notes too
+              {t("notes.folders.deleteNotesToo")}
             </Button>
           )}
           <Button type="button" variant="destructive" disabled={remove.isPending} onClick={() => run(false)}>
-            {count > 0 ? "Delete folder, keep notes" : "Delete folder"}
+            {count > 0 ? t("notes.folders.deleteKeepNotes") : t("notes.folders.deleteFolder")}
           </Button>
         </DialogFooter>
       </DialogContent>

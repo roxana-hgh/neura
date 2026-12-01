@@ -1,4 +1,5 @@
 import { format, isThisYear, isToday, isYesterday } from "date-fns";
+import i18n from "@/i18n/i18n";
 
 /**
  * Strips HTML tags from a TipTap-generated string and collapses whitespace,
@@ -53,7 +54,7 @@ export function getNotePreview(html: string | null, title = ""): NotePreview {
 export function formatNoteDate(value: string): string {
   const date = new Date(value);
   if (isToday(date)) return format(date, "HH:mm");
-  if (isYesterday(date)) return "Yesterday";
+  if (isYesterday(date)) return i18n.t("notes.yesterday");
   if (isThisYear(date)) return format(date, "MMM d");
   return format(date, "MMM d, yyyy");
 }

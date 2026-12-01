@@ -7,6 +7,9 @@ import { useSession } from "@/lib/auth-client";
 import { useAssistantStore } from "@/features/assistant/stores/assistantStore";
 import { TOOL_ACTIONS } from "@/features/assistant/lib/toolActions";
 import type { MentionType } from "@/features/assistant/lib/mentionItems";
+import i18n, { currentLanguage } from "@/i18n/i18n";
+import { enUS } from "date-fns/locale";
+import type { Language } from "@/i18n/i18n";
 
 export type AssistantMode =
   | "today" | "week" | "upcoming" | "overdue" | "suggestion" | "custom" | "daily_plan"
@@ -64,6 +67,8 @@ interface AskAssistantPayload {
   references?: MentionRef[];
   clientDate: string;
   timeZone: string;
+  /** UI language, so canned quick actions are answered in it */
+  language: Language;
 }
 
 const ASSISTANT_MUTATION_KEY = ["assistant"];
@@ -110,7 +115,7 @@ export function useAssistant() {
           {
             id: crypto.randomUUID(),
             role: "assistant",
-            content: serverMessage ?? "Sorry, I couldn't reach the assistant just now. Try again in a moment.",
+            content: serverMessage ?? i18n.t("assistant.unreachable"),
             createdAt: Date.now(),
             error: true,
             retry: { mode, question, references },
@@ -131,8 +136,10 @@ export function useAssistant() {
         // failed replies are UI-only, never part of the model's context
         history: history.filter((m) => !m.error).map(({ role, content }) => ({ role, content })),
         references,
-        clientDate: format(new Date(), "EEEE, yyyy-MM-dd HH:mm"),
+        // English weekday: the API reads the date out of this string
+        clientDate: format(new Date(), "EEEE, yyyy-MM-dd HH:mm", { locale: enUS }),
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        language: currentLanguage(),
       });
     },
     [mutation]

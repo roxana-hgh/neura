@@ -9,6 +9,7 @@ import { useMemo } from "react";
 import { eachDayOfInterval, format, isSameDay, startOfDay, subDays } from "date-fns";
 import { toast } from "@/lib/toast";
 import { dueDay } from "@/features/tasks/utils/dueDate";
+import i18n from "@/i18n/i18n";
 
 const formatDueDay = (dueDate: string) => format(dueDay({ due_date: dueDate })!, "EEE, MMM d");
 
@@ -125,7 +126,7 @@ export function useReorderTasks() {
     },
     // returned, so the mutation only settles once the saved order is back from the server
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["tasks"] }),
-    onError: () => toast.error("Couldn't save the new order"),
+    onError: () => toast.error(i18n.t("tasks.toast.reorderFailed")),
   });
 }
 
@@ -177,7 +178,7 @@ export function useToggleTask() {
     },
     onSuccess: (task) => {
       // a repeating task was completed: say when it comes back
-      if (task.next?.dueDate) toast.default(`Next "${task.title}": ${formatDueDay(task.next.dueDate)}`);
+      if (task.next?.dueDate) toast.default(i18n.t("tasks.repeat.next", { title: task.title, date: formatDueDay(task.next.dueDate) }));
       return queryClient.invalidateQueries({ queryKey: ["tasks"] });
     },
   });

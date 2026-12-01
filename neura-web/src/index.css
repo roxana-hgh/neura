@@ -130,6 +130,21 @@ body {
   overflow-x: hidden;
 }
 
+/* Persian: Vazirmatn (self-hosted, @fontsource-variable/vazirmatn) also covers Latin text and digits.
+   `lang` and `dir` are set on <html> by src/i18n/i18n.ts */
+html:lang(fa) {
+  --font-sans: "Vazirmatn Variable", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* RTL: mirror icons that point along the reading direction (back / next / chevrons) */
+[dir="rtl"] :is(
+  .lucide-chevron-left, .lucide-chevron-right, .lucide-chevrons-left, .lucide-chevrons-right,
+  .lucide-arrow-left, .lucide-arrow-right, .lucide-corner-down-left, .lucide-panel-left
+) {
+  scale: -1 1;
+}
+
 .bg-body {
   background: var(--background); 
 }

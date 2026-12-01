@@ -8,23 +8,21 @@ import {
 } from "@/components/ui/chart";
 import { useTasksCompletedByDay } from "@/features/tasks/hooks/useTasks";
 import SectionCard from "@/components/shared/SectionCard";
-
-const chartConfig = {
-  tasksCompleted: {
-    label: "Tasks completed",
-    color: "var(--chart-1)",
-  },
-} satisfies ChartConfig;
+import { useTranslation } from "react-i18next";
 
 function TasksCompletedChart() {
+  const { t } = useTranslation();
+  const chartConfig = {
+    tasksCompleted: { label: t("tasks.chart.title"), color: "var(--chart-1)" },
+  } satisfies ChartConfig;
   const { data, isPending } = useTasksCompletedByDay();
   const weekTotal = data.reduce((sum, d) => sum + d.tasksCompleted, 0);
 
   return (
     <SectionCard
       icon={<ListChecks className="size-4 text-muted-foreground" />}
-      title="Tasks completed"
-      description={`${weekTotal} finished in the last 7 days`}
+      title={t("tasks.chart.title")}
+      description={t("tasks.chart.finished", { count: weekTotal })}
       className="h-full"
     >
       {isPending ? (

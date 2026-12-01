@@ -16,6 +16,7 @@ import TagChip from "@/features/tasks/components/tags/TagChip";
 import AlertDialog from "@/components/shared/AlertDialog";
 import { useDeleteTask, useToggleTask } from "@/features/tasks/hooks/useTasks";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface Iprops {
   task: Task;
@@ -26,6 +27,7 @@ interface Iprops {
 }
 
 function TaskListItem({ task, compact = false, dragHandle }: Iprops) {
+  const { t } = useTranslation();
   const list = useTasksStore((s) => s.lists.find((l) => l.id === task.list_id));
   const [alertOpen, setAlertOpen] = useState(false);
   const [isTaskPending, setIsTaskPending] = useState(false);
@@ -56,7 +58,7 @@ function TaskListItem({ task, compact = false, dragHandle }: Iprops) {
         className={cn(
           "task-item group flex w-full items-start gap-3 rounded-lg transition-colors hover:bg-muted/40",
           compact ? "px-2 py-2" : "px-2 py-2.5 sm:px-3",
-          dragHandle && "gap-2 pl-1 sm:pl-1.5",
+          dragHandle && "gap-2 ps-1 sm:ps-1.5",
         )}
       >
         {dragHandle}
@@ -69,7 +71,7 @@ function TaskListItem({ task, compact = false, dragHandle }: Iprops) {
             <Checkbox
               checked={task.completed}
               id={checkboxId}
-              aria-label={task.completed ? `Mark "${task.title}" as not done` : `Mark "${task.title}" as done`}
+              aria-label={task.completed ? t("tasks.item.markNotDone", { title: task.title }) : t("tasks.item.markDone", { title: task.title })}
               onCheckedChange={TaskCheckHandler}
             />
           )}
@@ -98,11 +100,11 @@ function TaskListItem({ task, compact = false, dragHandle }: Iprops) {
               <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                 <span className={cn("inline-flex items-center gap-1", DUE_TONE_STYLES[due.tone])}>
                   <CalendarDays className="size-3.5" />
-                  {due.tone === "overdue" ? `Overdue · ${due.label}` : due.label}
+                  {due.tone === "overdue" ? t("tasks.due.overdue", { label: due.label }) : due.label}
                 </span>
 
                 {repeatLabel && (
-                  <span className="inline-flex items-center gap-1 text-muted-foreground" title={`Repeats: ${repeatLabel}`}>
+                  <span className="inline-flex items-center gap-1 text-muted-foreground" title={t("tasks.repeat.repeats", { rule: repeatLabel })}>
                     <Repeat className="size-3.5" />
                     {repeatLabel}
                   </span>
@@ -163,7 +165,7 @@ function TaskListItem({ task, compact = false, dragHandle }: Iprops) {
             <EditTask task={task} />
             <Button
               size="icon-xs"
-              aria-label="Delete task"
+              aria-label={t("tasks.item.delete")}
               className="text-muted-foreground hover:text-destructive"
               variant="ghost"
               onClick={() => setAlertOpen(true)}
@@ -176,10 +178,9 @@ function TaskListItem({ task, compact = false, dragHandle }: Iprops) {
 
       {alertOpen && (
         <AlertDialog
-          title="Delete task?"
-          description={`"${task.title}" and its subtasks will be removed. This can't be undone.`}
-          acceptButtonText="Delete"
-          cancelButtonText="Cancel"
+          title={t("tasks.item.deleteTitle")}
+          description={t("tasks.item.deleteBody", { title: task.title })}
+          acceptButtonText={t("common.delete")}
           AcceptButtonVariant="danger"
           open={alertOpen}
           setOpen={setAlertOpen}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { format, parseISO } from "date-fns";
 import { CalendarIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { Matcher } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -24,8 +25,9 @@ interface DatePickerProps {
 
 /** One day ("yyyy-MM-dd"): an outline button that opens the calendar in a popover and closes once a day is picked. */
 function DatePicker({
-  id, value, onChange, min, max, placeholder = "Pick a date", className, "aria-label": ariaLabel,
+  id, value, onChange, min, max, placeholder, className, "aria-label": ariaLabel,
 }: DatePickerProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const weekStartsOn = useWeekStartsOn();
   const selected = value ? parseISO(value) : undefined;
@@ -44,10 +46,10 @@ function DatePicker({
           type="button"
           variant="outline"
           aria-label={ariaLabel}
-          className={cn("w-full justify-start text-left font-normal", !value && "text-muted-foreground", className)}
+          className={cn("w-full justify-start text-start font-normal", !value && "text-muted-foreground", className)}
         >
           <CalendarIcon />
-          {value || placeholder}
+          {value || (placeholder ?? t("common.pickDate"))}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto overflow-hidden p-0" align="start">

@@ -3,6 +3,7 @@ import { Check, CornerDownLeft, Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCreateBrainstorm } from "@/features/brainstorms/hooks/useBrainstorms";
 import { cn } from "@/lib/utils";
+import { Trans, useTranslation } from "react-i18next";
 
 const MAX = 5000;
 
@@ -11,6 +12,7 @@ const MAX = 5000;
  * can be dumped in a row; Shift+Enter adds a new line.
  */
 export const BrainstormCapture = forwardRef<HTMLTextAreaElement>(function BrainstormCapture(_props, ref) {
+  const { t } = useTranslation();
   const [text, setText] = useState("");
   const [savedFlash, setSavedFlash] = useState(false);
   const create = useCreateBrainstorm();
@@ -54,12 +56,12 @@ export const BrainstormCapture = forwardRef<HTMLTextAreaElement>(function Brains
           rows={1}
           maxLength={MAX}
           dir="auto"
-          placeholder="What's on your mind? An idea, a to-do, something to look into…"
-          aria-label="New brainstorm"
+          placeholder={t("brainstorms.capture.placeholder")}
+          aria-label={t("brainstorms.capture.label")}
           className="field-sizing-content max-h-60 min-h-7 min-w-0 flex-1 resize-none bg-transparent py-1 text-sm leading-relaxed outline-none placeholder:text-muted-foreground"
         />
       </div>
-      <div className="mt-2 flex items-center justify-between gap-2 pl-9.5">
+      <div className="mt-2 flex items-center justify-between gap-2 ps-9.5">
         <p
           className={cn(
             "inline-flex items-center gap-1 text-[11px] transition-colors",
@@ -67,15 +69,15 @@ export const BrainstormCapture = forwardRef<HTMLTextAreaElement>(function Brains
           )}
         >
           {savedFlash ? (
-            <><Check className="size-3" /> Saved to your inbox</>
+            <><Check className="size-3" /> {t("brainstorms.capture.saved")}</>
           ) : (
             <span className="hidden sm:inline">
-              <kbd className="font-sans">Enter</kbd> to save · <kbd className="font-sans">Shift + Enter</kbd> for a new line
+              <Trans i18nKey="brainstorms.capture.hint" components={[<kbd className="font-sans" />, <kbd className="font-sans" />]} />
             </span>
           )}
         </p>
         <Button type="submit" size="sm" disabled={!text.trim()}>
-          <span className="text-xs">Capture</span> <CornerDownLeft className="size-3.5" />
+          <span className="text-xs">{t("brainstorms.capture.capture")}</span> <CornerDownLeft className="size-3.5" />
         </Button>
       </div>
     </form>

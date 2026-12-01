@@ -22,9 +22,11 @@ const assistantBody = z.object({
   })).max(20).optional(),
   clientDate: dayKey.optional().catch(undefined),
   timeZone: z.string().max(64).optional().catch(undefined),
+  // the app's UI language: quick actions have no typed text to infer the reply language from
+  language: z.enum(["en", "fa"]).optional().catch(undefined),
 });
 
-// POST /api/assistant  { mode, question?, history?, references?, clientDate?, timeZone? }
+// POST /api/assistant  { mode, question?, history?, references?, clientDate?, timeZone?, language? }
 export async function postMessage(req: Request, res: Response) {
   const request = parse(assistantBody, req.body);
   try {

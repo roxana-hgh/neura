@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import type { TaskTag } from "@/features/tasks/types/task";
 import { TAG_STYLES } from "@/features/tasks/utils/taskTags";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface IProps {
   tag: Pick<TaskTag, "name" | "color">;
@@ -15,6 +16,7 @@ interface IProps {
 
 /** Tinted pill with a color dot, used everywhere a tag is shown. */
 function TagChip({ tag, onRemove, size = "md", muted = false, className }: IProps) {
+  const { t } = useTranslation();
   const style = TAG_STYLES[tag.color] ?? TAG_STYLES.gray;
 
   return (
@@ -23,7 +25,7 @@ function TagChip({ tag, onRemove, size = "md", muted = false, className }: IProp
         "inline-flex max-w-40 min-w-0 items-center gap-1 rounded-full font-medium ring-1 ring-inset",
         size === "sm" ? "h-5 px-1.5 text-[11px]" : "h-6 px-2 text-xs",
         muted ? "bg-muted text-muted-foreground ring-border" : style.chip,
-        onRemove && "pr-0.5",
+        onRemove && "pe-0.5",
         className,
       )}
     >
@@ -32,7 +34,7 @@ function TagChip({ tag, onRemove, size = "md", muted = false, className }: IProp
       {onRemove && (
         <button
           type="button"
-          aria-label={`Remove tag ${tag.name}`}
+          aria-label={t("tasks.tags.remove", { name: tag.name })}
           onClick={(e) => {
             e.stopPropagation();
             onRemove();

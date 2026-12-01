@@ -8,21 +8,16 @@ import { eachDayOfInterval, format, isSameDay, parseISO, startOfDay } from "date
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { useFocusSessions } from "@/features/focus/hooks/useFocusSessions";
 import { useHabits } from "@/features/habits/hooks/useHabits";
+import { useTranslation } from "react-i18next";
 
 const dateKey = (d: Date) => format(d, "yyyy-MM-dd");
 
-const chartConfig = {
-  focusMinutes: {
-    label: "Focus (min)",
-    color: "var(--chart-3)",
-  },
-  habitPercent: {
-    label: "Habits %",
-    color: "var(--chart-2)",
-  },
-} satisfies ChartConfig;
-
 function WeeklyOverviewChart() {
+  const { t } = useTranslation();
+  const chartConfig = {
+    focusMinutes: { label: t("dashboard.weekly.focusMinutes"), color: "var(--chart-3)" },
+    habitPercent: { label: t("dashboard.weekly.habitPercent"), color: "var(--chart-2)" },
+  } satisfies ChartConfig;
   const today = startOfDay(new Date());
   const { data: habitsData, isPending: habitsPending } = useHabits(
     "week",
@@ -77,8 +72,8 @@ function WeeklyOverviewChart() {
   return (
     <SectionCard
       icon={<Activity className="size-4 text-muted-foreground" />}
-      title="Focus & habits"
-      description={`${totalFocus} min focused this week`}
+      title={t("dashboard.weekly.title")}
+      description={t("dashboard.weekly.minutesThisWeek", { count: totalFocus })}
       className="h-full"
     >
       {isPending ? (

@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import { Check } from "lucide-react";
 import { fromDayKey, type CellState } from "@/features/habits/lib/habitDate";
 import { cn } from "@/lib/utils";
+import i18n from "@/i18n/i18n";
 
 interface HabitCellProps {
   dayKey: string;
@@ -24,10 +25,10 @@ const SIZE_CLASS = {
 };
 
 const STATE_TEXT: Record<CellState, string> = {
-  done: "Done",
-  open: "Not done",
-  inactive: "Not tracked",
-  future: "Upcoming",
+  get done() { return i18n.t("habits.state.done"); },
+  get open() { return i18n.t("habits.state.open"); },
+  get inactive() { return i18n.t("habits.state.inactive"); },
+  get future() { return i18n.t("habits.state.future"); },
 };
 
 export function HabitCell({ dayKey, state, color, isToday, size = "lg", label, onToggle, className }: HabitCellProps) {

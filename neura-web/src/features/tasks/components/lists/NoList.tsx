@@ -1,13 +1,15 @@
 import { FolderPlus } from "lucide-react";
 import AddNewList from "@/features/tasks/components/lists/AddNewList";
 import EmptyState from "@/components/shared/EmptyState";
+import { useTranslation } from "react-i18next";
 
 function NoList() {
+  const { t } = useTranslation();
   return (
     <EmptyState
       icon={FolderPlus}
-      title="No lists yet"
-      description="Group related tasks into lists, like Work, Home or a project."
+      title={t("tasks.lists.noLists")}
+      description={t("tasks.lists.noListsHint")}
       action={<AddNewList />}
     />
   );

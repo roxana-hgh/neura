@@ -1,17 +1,19 @@
 // SignUpPage.tsx
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import SignUpForm from "@/features/auth/components/SignUpForm";
 import LoginSignUpLayout from "@/features/auth/components/LoginSignUpLayout";
 
 function SignUpPage() {
+  const { t } = useTranslation();
   return (
     <LoginSignUpLayout
-      title="Create your account"
-      subtitle="Start organizing your work and your life"
+      title={t("auth.signup.title")}
+      subtitle={t("auth.signup.subtitle")}
       footer={
         <>
-          Already have an account?
-          <Link to="/login">Log in</Link>
+          {t("auth.signup.haveAccount")}
+          <Link to="/login">{t("auth.signup.loginLink")}</Link>
         </>
       }
     >

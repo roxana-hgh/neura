@@ -28,9 +28,12 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { HIGHLIGHT_COLORS, TEXT_COLORS } from "@/features/notes/lib/editorExtensions";
+import { kindLabel } from "@/features/notes/lib/linkProviders";
 import { firstImageFile, insertImageFile } from "@/features/notes/lib/noteImage";
 import { detectLink, parseUrl } from "@/features/notes/lib/linkProviders";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n/i18n";
 
 interface NoteToolbarProps {
   editor: Editor;
@@ -43,20 +46,21 @@ interface NoteToolbarProps {
 const keepFocus = (e: React.MouseEvent) => e.preventDefault();
 
 const TEXT_STYLES = [
-  { label: "Title", level: 1, className: "text-xl font-bold" },
-  { label: "Heading", level: 2, className: "text-lg font-semibold" },
-  { label: "Subheading", level: 3, className: "text-base font-semibold" },
-  { label: "Body", level: 0, className: "text-sm" },
+  { get label() { return i18n.t("notes.toolbar.title"); }, level: 1, className: "text-xl font-bold" },
+  { get label() { return i18n.t("notes.toolbar.heading"); }, level: 2, className: "text-lg font-semibold" },
+  { get label() { return i18n.t("notes.toolbar.subheading"); }, level: 3, className: "text-base font-semibold" },
+  { get label() { return i18n.t("notes.toolbar.body"); }, level: 0, className: "text-sm" },
 ] as const;
 
 const ALIGNMENTS = [
-  { value: "left", label: "Align left", icon: AlignLeft },
-  { value: "center", label: "Align center", icon: AlignCenter },
-  { value: "right", label: "Align right", icon: AlignRight },
-  { value: "justify", label: "Justify", icon: AlignJustify },
+  { value: "left", get label() { return i18n.t("notes.toolbar.alignLeft"); }, icon: AlignLeft },
+  { value: "center", get label() { return i18n.t("notes.toolbar.alignCenter"); }, icon: AlignCenter },
+  { value: "right", get label() { return i18n.t("notes.toolbar.alignRight"); }, icon: AlignRight },
+  { value: "justify", get label() { return i18n.t("notes.toolbar.justify"); }, icon: AlignJustify },
 ] as const;
 
 export default function NoteToolbar({ editor, placement }: NoteToolbarProps) {
+  const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const side = placement === "bottom" ? "top" : "bottom";
 
@@ -91,10 +95,10 @@ export default function NoteToolbar({ editor, placement }: NoteToolbarProps) {
 
   return (
     <div className="flex items-center gap-0.5 overflow-x-auto no-scrollbar px-2 py-1.5">
-      <ToolButton label="Undo" disabled={!s.canUndo} onClick={() => chain().undo().run()}>
+      <ToolButton label={t("notes.toolbar.undo")} disabled={!s.canUndo} onClick={() => chain().undo().run()}>
         <Undo2 />
       </ToolButton>
-      <ToolButton label="Redo" disabled={!s.canRedo} onClick={() => chain().redo().run()}>
+      <ToolButton label={t("notes.toolbar.redo")} disabled={!s.canRedo} onClick={() => chain().redo().run()}>
         <Redo2 />
       </ToolButton>
 
@@ -103,7 +107,7 @@ export default function NoteToolbar({ editor, placement }: NoteToolbarProps) {
       {/* Text style */}
       <ToolPopover
         side={side}
-        label="Text style"
+        label={t("notes.toolbar.textStyle")}
         trigger={
           <span className="flex items-center gap-1 px-1.5 text-sm font-medium">
             {currentStyle.label}
@@ -124,7 +128,7 @@ export default function NoteToolbar({ editor, placement }: NoteToolbarProps) {
                   : chain().setHeading({ level: t.level }).run()
               }
               className={cn(
-                "flex items-center justify-between rounded-lg px-3 py-2 text-left transition-colors hover:bg-accent",
+                "flex items-center justify-between rounded-lg px-3 py-2 text-start transition-colors hover:bg-accent",
                 s.heading === t.level && "bg-accent"
               )}
             >
@@ -137,21 +141,21 @@ export default function NoteToolbar({ editor, placement }: NoteToolbarProps) {
 
       <Divider />
 
-      <ToolButton label="Bold" active={s.bold} onClick={() => chain().toggleBold().run()}>
+      <ToolButton label={t("notes.toolbar.bold")} active={s.bold} onClick={() => chain().toggleBold().run()}>
         <Bold />
       </ToolButton>
-      <ToolButton label="Italic" active={s.italic} onClick={() => chain().toggleItalic().run()}>
+      <ToolButton label={t("notes.toolbar.italic")} active={s.italic} onClick={() => chain().toggleItalic().run()}>
         <Italic />
       </ToolButton>
       <ToolButton
-        label="Underline"
+        label={t("notes.toolbar.underline")}
         active={s.underline}
         onClick={() => chain().toggleUnderline().run()}
       >
         <Underline />
       </ToolButton>
       <ToolButton
-        label="Strikethrough"
+        label={t("notes.toolbar.strikethrough")}
         active={s.strike}
         onClick={() => chain().toggleStrike().run()}
       >
@@ -161,7 +165,7 @@ export default function NoteToolbar({ editor, placement }: NoteToolbarProps) {
       {/* Text color + highlighter */}
       <ToolPopover
         side={side}
-        label="Color and highlight"
+        label={t("notes.toolbar.colorHighlight")}
         trigger={
           <span className="flex flex-col items-center gap-0.5">
             <span
@@ -180,7 +184,7 @@ export default function NoteToolbar({ editor, placement }: NoteToolbarProps) {
       >
         <div className="flex flex-col gap-3 p-2">
           <SwatchRow
-            title="Text color"
+            title={t("notes.toolbar.textColor")}
             options={TEXT_COLORS}
             active={s.color}
             onPick={(value) =>
@@ -188,7 +192,7 @@ export default function NoteToolbar({ editor, placement }: NoteToolbarProps) {
             }
           />
           <SwatchRow
-            title="Highlight"
+            title={t("notes.toolbar.highlight")}
             options={HIGHLIGHT_COLORS}
             active={s.highlight}
             onPick={(value) =>
@@ -203,21 +207,21 @@ export default function NoteToolbar({ editor, placement }: NoteToolbarProps) {
       <Divider />
 
       <ToolButton
-        label="Checklist"
+        label={t("notes.toolbar.checklist")}
         active={s.taskList}
         onClick={() => chain().toggleTaskList().run()}
       >
         <ListChecks />
       </ToolButton>
       <ToolButton
-        label="Bullet list"
+        label={t("notes.toolbar.bulletList")}
         active={s.bulletList}
         onClick={() => chain().toggleBulletList().run()}
       >
         <List />
       </ToolButton>
       <ToolButton
-        label="Numbered list"
+        label={t("notes.toolbar.numberedList")}
         active={s.orderedList}
         onClick={() => chain().toggleOrderedList().run()}
       >
@@ -225,7 +229,7 @@ export default function NoteToolbar({ editor, placement }: NoteToolbarProps) {
       </ToolButton>
 
       {/* Alignment */}
-      <ToolPopover side={side} label="Alignment" trigger={<AlignIcon className="size-[18px]" />}>
+      <ToolPopover side={side} label={t("notes.toolbar.alignment")} trigger={<AlignIcon className="size-[18px]" />}>
         <div className="flex gap-0.5 p-1">
           {ALIGNMENTS.map(({ value, label, icon: Icon }) => (
             <ToolButton
@@ -243,34 +247,34 @@ export default function NoteToolbar({ editor, placement }: NoteToolbarProps) {
       <Divider />
 
       <ToolButton
-        label="Quote"
+        label={t("notes.toolbar.quote")}
         active={s.blockquote}
         onClick={() => chain().toggleBlockquote().run()}
       >
         <Quote />
       </ToolButton>
       <ToolButton
-        label="Toggle block (collapsible)"
+        label={t("notes.toolbar.toggle")}
         active={s.details}
         onClick={() => (s.details ? chain().unsetDetails().run() : chain().setDetails().run())}
       >
         <ListCollapse />
       </ToolButton>
       <ToolButton
-        label="Code block"
+        label={t("notes.toolbar.codeBlock")}
         active={s.codeBlock}
         onClick={() => chain().toggleCodeBlock().run()}
       >
         <Code2 />
       </ToolButton>
-      <ToolButton label="Divider" onClick={() => chain().setHorizontalRule().run()}>
+      <ToolButton label={t("notes.toolbar.divider")} onClick={() => chain().setHorizontalRule().run()}>
         <Minus />
       </ToolButton>
 
       <LinkPopover editor={editor} side={side} active={s.link} />
       <LinkCardPopover editor={editor} side={side} />
 
-      <ToolButton label="Insert image" onClick={() => fileInputRef.current?.click()}>
+      <ToolButton label={t("notes.toolbar.image")} onClick={() => fileInputRef.current?.click()}>
         <ImagePlus />
       </ToolButton>
       <input
@@ -417,6 +421,7 @@ function LinkPopover({
   side: "top" | "bottom";
   active: boolean;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
 
@@ -438,8 +443,8 @@ function LinkPopover({
       <PopoverTrigger asChild>
         <button
           type="button"
-          title="Link"
-          aria-label="Link"
+          title={t("notes.toolbar.link")}
+          aria-label={t("notes.toolbar.link")}
           aria-pressed={active}
           onMouseDown={keepFocus}
           className={toolButtonClass(active)}
@@ -474,11 +479,11 @@ function LinkPopover({
                   setOpen(false);
                 }}
               >
-                Remove
+                {t("notes.toolbar.remove")}
               </Button>
             )}
             <Button type="submit" size="sm">
-              {active ? "Update" : "Add link"}
+              {active ? t("notes.toolbar.update") : t("notes.toolbar.addLink")}
             </Button>
           </div>
         </form>
@@ -489,6 +494,7 @@ function LinkPopover({
 
 /** Inserts a link as a card that shows what it is (YouTube video, post on X, Instagram reel, …) */
 function LinkCardPopover({ editor, side }: { editor: Editor; side: "top" | "bottom" }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
   const info = detectLink(url);
@@ -506,8 +512,8 @@ function LinkCardPopover({ editor, side }: { editor: Editor; side: "top" | "bott
       <PopoverTrigger asChild>
         <button
           type="button"
-          title="Link card (YouTube, X, Instagram, …)"
-          aria-label="Link card"
+          title={t("notes.toolbar.linkCardHint")}
+          aria-label={t("notes.toolbar.linkCard")}
           onMouseDown={keepFocus}
           className={toolButtonClass()}
         >
@@ -536,10 +542,10 @@ function LinkCardPopover({ editor, side }: { editor: Editor; side: "top" | "bott
           />
           <div className="flex items-center justify-between gap-2">
             <span className="truncate text-xs text-muted-foreground">
-              {info ? `${info.name} · ${info.kind}` : url.trim() ? "Not a valid link" : ""}
+              {info ? `${info.name} · ${kindLabel(info.kind)}` : url.trim() ? t("notes.toolbar.invalidLink") : ""}
             </span>
             <Button type="submit" size="sm" disabled={!info}>
-              Insert card
+              {t("notes.toolbar.insertCard")}
             </Button>
           </div>
         </form>

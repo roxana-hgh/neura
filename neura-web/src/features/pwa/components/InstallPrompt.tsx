@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useInstallStore } from "@/features/pwa/stores/installStore";
 import { getInstallPlatform, isStandalone } from "@/features/pwa/lib/platform";
+import { Trans, useTranslation } from "react-i18next";
 
 const SEEN_KEY = "neura:install-prompt-seen";
 const SHOW_DELAY_MS = 2500;
@@ -30,6 +31,7 @@ function markPromptSeen() {
 }
 
 function InstallPrompt() {
+  const { t } = useTranslation();
   const deferredPrompt = useInstallStore((s) => s.deferredPrompt);
   const isInstalled = useInstallStore((s) => s.isInstalled);
   const promptInstall = useInstallStore((s) => s.promptInstall);
@@ -110,7 +112,7 @@ function InstallPrompt() {
             : "-translate-y-[calc(100%+1.5rem)] scale-95 opacity-0",
         )}
       >
-        <div className="flex items-start gap-3 p-4 pr-11">
+        <div className="flex items-start gap-3 p-4 pe-11">
           <img
             src="/favicon/web-app-manifest-192x192.png"
             alt=""
@@ -119,7 +121,7 @@ function InstallPrompt() {
 
           <div className="min-w-0 flex-1">
             <p id="install-prompt-title" className="text-sm font-semibold leading-tight">
-              Install Neura
+              {t("pwa.title")}
             </p>
 
             <p
@@ -127,32 +129,31 @@ function InstallPrompt() {
               className="mt-1 text-xs leading-relaxed text-muted-foreground"
             >
               {platform === "ios" && (
-                <>
-                  Tap <Share className="inline size-3.5 -translate-y-px" aria-hidden />{" "}
-                  <span className="font-medium text-foreground">Share</span>, then{" "}
-                  <SquarePlus className="inline size-3.5 -translate-y-px" aria-hidden />{" "}
-                  <span className="font-medium text-foreground">Add to Home Screen</span>.
-                </>
+                <Trans
+                  i18nKey="pwa.ios"
+                  components={[
+                    <Share className="inline size-3.5 -translate-y-px" aria-hidden />,
+                    <span className="font-medium text-foreground" />,
+                    <SquarePlus className="inline size-3.5 -translate-y-px" aria-hidden />,
+                    <span className="font-medium text-foreground" />,
+                  ]}
+                />
               )}
               {platform === "macos-safari" && (
-                <>
-                  In the menu bar choose{" "}
-                  <span className="font-medium text-foreground">File → Add to Dock</span>{" "}
-                  for a full app window.
-                </>
+                <Trans i18nKey="pwa.macSafari" components={[<span className="font-medium text-foreground" />]} />
               )}
               {platform === "prompt" &&
-                "Get quick, full-screen access from your home screen or desktop. No app store needed."}
+                t("pwa.prompt")}
             </p>
 
             {platform === "prompt" && (
               <div className="mt-3 flex gap-2">
                 <Button size="sm" onClick={handleInstall}>
                   <Download />
-                  Install
+                  {t("pwa.install")}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={close}>
-                  Not now
+                  {t("pwa.notNow")}
                 </Button>
               </div>
             )}
@@ -162,9 +163,9 @@ function InstallPrompt() {
         <Button
           variant="ghost"
           size="icon-sm"
-          className="absolute top-2 right-2 rounded-full text-muted-foreground"
+          className="absolute top-2 end-2 rounded-full text-muted-foreground"
           onClick={close}
-          aria-label="Dismiss"
+          aria-label={t("pwa.dismiss")}
         >
           <X />
         </Button>
@@ -172,7 +173,7 @@ function InstallPrompt() {
         {/* Countdown until auto-close */}
         <div className="absolute inset-x-0 bottom-0 h-0.5 bg-muted/60">
           <div
-            className="h-full origin-left bg-primary/50 transition-transform ease-linear"
+            className="h-full origin-left rtl:origin-right bg-primary/50 transition-transform ease-linear"
             style={{
               transform: phase === "entering" ? "scaleX(1)" : "scaleX(0)",
               transitionDuration: phase === "entering" ? "0ms" : `${AUTO_CLOSE_MS}ms`,

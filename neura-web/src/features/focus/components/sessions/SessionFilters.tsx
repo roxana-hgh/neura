@@ -2,12 +2,14 @@ import type { DateRangeFilter, FocusSessionTag } from "@/features/focus/types/fo
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TAG_COLORS, TAG_LABELS } from "@/features/focus/utils/time";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n/i18n";
 
 const RANGES: { value: DateRangeFilter; label: string }[] = [
-  { value: "today", label: "Today" },
-  { value: "week", label: "Week" },
-  { value: "month", label: "Month" },
-  { value: "all", label: "All" },
+  { value: "today", get label() { return i18n.t("focus.filters.today"); } },
+  { value: "week", get label() { return i18n.t("focus.filters.week"); } },
+  { value: "month", get label() { return i18n.t("focus.filters.month"); } },
+  { value: "all", get label() { return i18n.t("focus.filters.all"); } },
 ];
 const TAGS: FocusSessionTag[] = ["work", "personal", "study", "break", "other"];
 
@@ -19,6 +21,7 @@ interface Props {
 }
 
 function SessionFilters({ range, onRangeChange, tag, onTagChange }: Props) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
       <div className="inline-flex items-center gap-1 rounded-full border bg-muted/50 p-1">
@@ -39,10 +42,10 @@ function SessionFilters({ range, onRangeChange, tag, onTagChange }: Props) {
 
       <Select value={tag} onValueChange={(v) => onTagChange(v as FocusSessionTag | "all")}>
         <SelectTrigger size="sm" className="w-36">
-          <SelectValue placeholder="Category" />
+          <SelectValue placeholder={t("focus.filters.category")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All categories</SelectItem>
+          <SelectItem value="all">{t("focus.filters.allCategories")}</SelectItem>
           {TAGS.map((t) => (
             <SelectItem key={t} value={t}>
               <span className="flex items-center gap-2">

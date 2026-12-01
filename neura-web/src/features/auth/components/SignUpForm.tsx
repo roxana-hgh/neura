@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n/i18n";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { InputAlt } from "@/components/ui/inputAlt";
@@ -14,19 +16,20 @@ import { authStyles as s } from "@/features/auth/lib/authStyles";
 
 const signUpSchema = z
   .object({
-    name: z.string().min(2, "Name must be at least 2 characters"),
-    email: z.string().email("Invalid email address"),
-    password: z.string().min(8, "Password must be at least 8 characters"),
+    name: z.string().min(2, { error: () => i18n.t("validation.nameMin") }),
+    email: z.email({ error: () => i18n.t("validation.invalidEmail") }),
+    password: z.string().min(8, { error: () => i18n.t("validation.passwordMin") }),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords do not match",
+    error: () => i18n.t("validation.passwordsMismatch"),
     path: ["confirmPassword"],
   });
 
 type SignUpFormData = z.infer<typeof signUpSchema>;
 
 function SignUpForm() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -47,7 +50,7 @@ function SignUpForm() {
     });
 
     if (error) {
-      setServerError(error.message ?? "Something went wrong. Please try again.");
+      setServerError(error.message ?? t("auth.genericError"));
       return;
     }
 
@@ -58,10 +61,10 @@ function SignUpForm() {
     <div className="flex flex-col gap-4">
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3" noValidate>
         <div className="flex flex-col gap-1">
-          <Label className={s.label}>Name</Label>
+          <Label className={s.label}>{t("auth.name")}</Label>
           <InputAlt
             className={s.input}
-            placeholder="Your name"
+            placeholder={t("auth.namePlaceholder")}
             autoComplete="name"
             {...register("name")}
           />
@@ -69,11 +72,12 @@ function SignUpForm() {
         </div>
 
         <div className="flex flex-col gap-1">
-          <Label className={s.label}>Email</Label>
+          <Label className={s.label}>{t("auth.email")}</Label>
           <InputAlt
             className={s.input}
-            placeholder="you@example.com"
+            placeholder={t("auth.emailPlaceholder")}
             type="email"
+            dir="ltr"
             autoComplete="email"
             {...register("email")}
           />
@@ -82,10 +86,10 @@ function SignUpForm() {
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
-            <Label className={s.label}>Password</Label>
+            <Label className={s.label}>{t("auth.password")}</Label>
             <PasswordInput
               className={s.input}
-              placeholder="Min. 8 chars"
+              placeholder={t("auth.newPasswordPlaceholder")}
               autoComplete="new-password"
               {...register("password")}
             />
@@ -93,10 +97,10 @@ function SignUpForm() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <Label className={s.label}>Confirm</Label>
+            <Label className={s.label}>{t("auth.confirm")}</Label>
             <PasswordInput
               className={s.input}
-              placeholder="Repeat it"
+              placeholder={t("auth.confirmPlaceholder")}
               autoComplete="new-password"
               {...register("confirmPassword")}
             />
@@ -113,12 +117,12 @@ function SignUpForm() {
         )}
 
         <Button type="submit" disabled={isSubmitting} className={s.primaryButton}>
-          {isSubmitting ? "Creating account..." : "Create account"}
+          {isSubmitting ? t("auth.signup.submitting") : t("auth.signup.submit")}
         </Button>
       </form>
 
-      <AuthDivider label="Or sign up with" />
-      <GoogleButton label="Google" disabled={isSubmitting} />
+      <AuthDivider label={t("auth.orSignUpWith")} />
+      <GoogleButton label={t("auth.google")} disabled={isSubmitting} />
     </div>
   );
 }

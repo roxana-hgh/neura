@@ -1,17 +1,19 @@
 // LoginPage.tsx
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import LoginForm from "@/features/auth/components/LoginForm";
 import LoginSignUpLayout from "@/features/auth/components/LoginSignUpLayout";
 
 function LoginPage() {
+  const { t } = useTranslation();
   return (
     <LoginSignUpLayout
-      title="Welcome back"
-      subtitle="Sign in to continue to Neura"
+      title={t("auth.login.title")}
+      subtitle={t("auth.login.subtitle")}
       footer={
         <>
-          Don't have an account?
-          <Link to="/signup">Sign up</Link>
+          {t("auth.login.noAccount")}
+          <Link to="/signup">{t("auth.login.signUpLink")}</Link>
         </>
       }
     >

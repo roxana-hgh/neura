@@ -1,3 +1,5 @@
+import i18n from "@/i18n/i18n";
+
 export type Meridiem = "AM" | "PM";
 
 /** "20:30" → { hour: 8, minute: 30, meridiem: "PM" } (hour 1–12) */
@@ -15,7 +17,7 @@ export function from12h(hour: number, minute: number, meridiem: Meridiem): strin
 /** "20:30" → "8:30 PM" (12h, how Tasks shows a deadline time) */
 export function formatDueTime(time: string): string {
   const { hour, minute, meridiem } = to12h(time);
-  return `${hour}:${String(minute).padStart(2, "0")} ${meridiem}`;
+  return `${hour}:${String(minute).padStart(2, "0")} ${i18n.t(meridiem === "AM" ? "common.am" : "common.pm")}`;
 }
 
 const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";

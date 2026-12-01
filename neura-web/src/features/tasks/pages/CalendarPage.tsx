@@ -17,6 +17,7 @@ import {
   groupTasksByDay,
   shiftCursor,
 } from "@/features/tasks/utils/calendar";
+import { useLanguage } from "@/hooks/useLanguage";
 
 // Ignore shortcuts while typing or while a dialog is open
 function shouldIgnoreShortcut(e: KeyboardEvent): boolean {
@@ -29,6 +30,7 @@ function shouldIgnoreShortcut(e: KeyboardEvent): boolean {
 }
 
 export function CalendarPage() {
+  const { isRtl } = useLanguage();
   const view = useCalendarStore((s) => s.view);
   const setView = useCalendarStore((s) => s.setView);
   const [cursor, setCursor] = useState(() => new Date());
@@ -66,11 +68,12 @@ export function CalendarPage() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (shouldIgnoreShortcut(e)) return;
       switch (e.key) {
+        // in RTL the "previous" button sits on the right, so the arrows swap
         case "ArrowLeft":
-          setCursor((c) => shiftCursor(view, c, -1));
+          setCursor((c) => shiftCursor(view, c, isRtl ? 1 : -1));
           break;
         case "ArrowRight":
-          setCursor((c) => shiftCursor(view, c, 1));
+          setCursor((c) => shiftCursor(view, c, isRtl ? -1 : 1));
           break;
         case "t":
         case "T":
@@ -91,7 +94,7 @@ export function CalendarPage() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [view, setView]);
+  }, [view, setView, isRtl]);
 
   return (
     <div className="p-3 sm:p-4 md:p-6 h-full flex flex-col gap-4 md:gap-5">

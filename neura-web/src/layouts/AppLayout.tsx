@@ -9,6 +9,7 @@ import QuickAccessFab from "@/layouts/QuickAccessFab";
 import MobileDock from "@/layouts/MobileDock";
 import { DOCK_SPACE_CLASS, hidesDock } from "@/layouts/bottomChrome";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/hooks/useLanguage";
 
 // toasts float above the phone dock (`--dock-space` is set on the wrapper below)
 const TOAST_OFFSET = { bottom: "max(24px, var(--dock-space, 1.25rem))" };
@@ -16,6 +17,7 @@ const TOAST_MOBILE_OFFSET = { bottom: "max(16px, var(--dock-space, 1.25rem))" };
 
 function AppLayout() {
   const { pathname } = useLocation();
+  const { dir } = useLanguage();
 
   return (
     <SidebarProvider>
@@ -26,7 +28,12 @@ function AppLayout() {
         <main className="container mx-auto w-full px-3 pt-5 pb-[var(--dock-space,1.25rem)] lg:px-6">
           <Outlet />
         </main>
-        <Toaster offset={TOAST_OFFSET} mobileOffset={TOAST_MOBILE_OFFSET} />
+        <Toaster
+          dir={dir}
+          position={dir === "rtl" ? "bottom-left" : "bottom-right"}
+          offset={TOAST_OFFSET}
+          mobileOffset={TOAST_MOBILE_OFFSET}
+        />
         <NotificationWatcher />
         <GlobalSearch />
         <MobileDock />

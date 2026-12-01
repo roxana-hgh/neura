@@ -5,6 +5,7 @@ import { useCreateFocusSession } from "@/features/focus/hooks/useFocusSessions";
 import type { FocusTimerControls } from "@/features/focus/hooks/useFocusTimer";
 import { defaultSessionName, formatDuration } from "@/features/focus/utils/time";
 import { toast } from "@/lib/toast";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   blocker: Blocker;
@@ -13,6 +14,7 @@ interface Props {
 
 /** Shown when the user navigates away from /focus while a session is in progress. */
 function LeaveFocusDialog({ blocker, timer }: Props) {
+  const { t } = useTranslation();
   const { mutateAsync: createSession, isPending } = useCreateFocusSession();
   const open = blocker.state === "blocked";
   const canSave = timer.elapsedSeconds > 0 && timer.startTime !== null;
@@ -28,10 +30,10 @@ function LeaveFocusDialog({ blocker, timer }: Props) {
         startTime: timer.startTime.toISOString(),
         endTime: new Date().toISOString(),
       });
-      toast.success("Focus session logged");
+      toast.success(t("focus.toast.logged"));
       blocker.proceed?.();
     } catch {
-      toast.error("Couldn't save the session");
+      toast.error(t("focus.toast.saveFailed"));
     }
   };
 
@@ -39,10 +41,10 @@ function LeaveFocusDialog({ blocker, timer }: Props) {
     <Dialog open={open} onOpenChange={(o) => !o && !isPending && stay()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Leave your focus session?</DialogTitle>
+          <DialogTitle>{t("focus.leave.title")}</DialogTitle>
           <DialogDescription>
-            The timer will stop if you leave this page.
-            {canSave && ` You've focused for ${formatDuration(timer.elapsedSeconds)} so far.`}
+            {t("focus.leave.body")}
+            {canSave && t("focus.leave.focusedSoFar", { duration: formatDuration(timer.elapsedSeconds) })}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -51,11 +53,11 @@ function LeaveFocusDialog({ blocker, timer }: Props) {
           </Button>
           {canSave && (
             <Button variant="outline" disabled={isPending} onClick={saveAndLeave}>
-              {isPending ? "Saving..." : "Save & leave"}
+              {isPending ? t("focus.leave.saving") : t("focus.leave.saveLeave")}
             </Button>
           )}
           <Button autoFocus disabled={isPending} onClick={stay}>
-            Keep focusing
+            {t("focus.leave.keep")}
           </Button>
         </DialogFooter>
       </DialogContent>

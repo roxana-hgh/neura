@@ -7,6 +7,7 @@ import ResponsiveModal from "@/components/shared/ResponsiveModal";
 import type { TaskFormValues } from "@/features/tasks/schemas/task.schema";
 import { useCreateTask } from "@/features/tasks/hooks/useTasks";
 import { toast } from "@/lib/toast";
+import { useTranslation } from "react-i18next";
 
 
 interface IProps {
@@ -20,6 +21,7 @@ interface IProps {
 }
 
 function AddNewTask({ defaultListId, initialDueDate, isSmall = false, trigger }: IProps) {
+  const { t } = useTranslation();
   const [openModal, setOpenModal] = useState(false);
 
   const { mutate: createTask, isPending } = useCreateTask();
@@ -28,10 +30,10 @@ function AddNewTask({ defaultListId, initialDueDate, isSmall = false, trigger }:
     createTask(values, {
       onSuccess: () => {
         setOpenModal(false);
-        toast.success("Task created successfully!");
+        toast.success(t("tasks.toast.created"));
       },
       onError: (error) => {
-        toast.error(`Error creating task: ${error.message}`);
+        toast.error(t("tasks.toast.createError", { message: error.message }));
       },
     });
   };
@@ -46,13 +48,13 @@ function AddNewTask({ defaultListId, initialDueDate, isSmall = false, trigger }:
     <ResponsiveModal
       open={openModal}
       onOpenChange={setOpenModal}
-      title={<span className="text-lg font-semibold leading-none">New task</span>}
-      description="Add a new task"
+      title={<span className="text-lg font-semibold leading-none">{t("tasks.form.newTitle")}</span>}
+      description={t("tasks.form.newDescription")}
       preventOutsideClose
       trigger={
         trigger ?? (
           <Button type="button" size={isSmall ? "xs" : "sm"} variant="outline">
-            <span className={`hidden sm:block  ${isSmall ? "text-xs" : "text-sm"}`}>Add Task</span> <Plus className="size-3.5" />
+            <span className={`hidden sm:block  ${isSmall ? "text-xs" : "text-sm"}`}>{t("tasks.form.addTaskButton")}</span> <Plus className="size-3.5" />
           </Button>
         )
       }
@@ -61,7 +63,7 @@ function AddNewTask({ defaultListId, initialDueDate, isSmall = false, trigger }:
         defaultListId={defaultListId}
         onSubmit={handleSubmit}
         initialValues={initialValues}
-        submitLabel="Add task"
+        submitLabel={t("tasks.form.addTask")}
         isPending={isPending}
         onCancel={() => setOpenModal(false)}
       />

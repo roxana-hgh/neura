@@ -16,12 +16,13 @@ import TimePicker from "@/components/shared/TimePicker";
 import { ReminderLinkPicker } from "@/features/reminders/components/ReminderLinkPicker";
 import { useCreateReminder, useDeleteReminder, useUpdateReminder } from "@/features/reminders/hooks/useReminders";
 import {
-  combineDateTime, describeRepeat, quickTimePresets, REPEAT_LABELS, userTimeZone, WEEKDAY_LETTERS,
+  combineDateTime, describeRepeat, quickTimePresets, REPEAT_LABELS, userTimeZone, weekdayLetter,
 } from "@/features/reminders/lib/reminderTime";
 import { reminderFormSchema, type ReminderFormValues } from "@/features/reminders/schemas/reminder.schema";
 import type { Reminder, ReminderInput, ReminderLink, ReminderRepeat } from "@/features/reminders/types/reminder";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 export interface ReminderDefaults {
   title?: string;
@@ -42,7 +43,7 @@ interface ReminderFormDialogProps {
   onSaved?: (reminder: Reminder) => void;
 }
 
-const UNIT: Record<Exclude<ReminderRepeat, "none">, string> = { daily: "day", weekly: "week", monthly: "month", yearly: "year" };
+const UNIT = { daily: "tasks.repeat.unitDay", weekly: "tasks.repeat.unitWeek", monthly: "tasks.repeat.unitMonth", yearly: "tasks.repeat.unitYear" } as const;
 
 function linkOf(r: Reminder): ReminderLink | null {
   if (r.goal) return { type: "goal", id: r.goal.id, title: r.goal.title };
@@ -66,7 +67,7 @@ function defaultValues(reminder: Reminder | null | undefined, defaults: Reminder
       endDate: reminder.repeatUntil ? format(new Date(reminder.repeatUntil), "yyyy-MM-dd") : "",
     };
   }
-  const at = defaults?.at ?? quickTimePresets().find((p) => p.label === "Tomorrow 9:00")!.at();
+  const at = defaults?.at ?? quickTimePresets().find((p) => p.id === "tomorrow")!.at();
   return {
     title: defaults?.title ?? "",
     description: defaults?.description ?? "",
@@ -81,6 +82,7 @@ function defaultValues(reminder: Reminder | null | undefined, defaults: Reminder
 }
 
 export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, lockLink, onSaved }: ReminderFormDialogProps) {
+  const { t } = useTranslation();
   const isEdit = !!reminder;
   const createReminder = useCreateReminder();
   const updateReminder = useUpdateReminder();
@@ -163,18 +165,18 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
       // unchanged schedule isn't sent, so editing a title doesn't restart a series
       updateReminder.mutate(
         { id: reminder.id, ...base, ...(scheduleChanged && schedule), ...(linkChanged && linkFields) },
-        { onSuccess: (saved) => { toast.success("Reminder updated"); onSaved?.(saved); onOpenChange(false); } },
+        { onSuccess: (saved) => { toast.success(t("reminders.toast.updated")); onSaved?.(saved); onOpenChange(false); } },
       );
     } else {
       createReminder.mutate(
         { ...base, ...schedule, ...linkFields },
-        { onSuccess: (saved) => { toast.success("Reminder created"); onSaved?.(saved); onOpenChange(false); } },
+        { onSuccess: (saved) => { toast.success(t("reminders.toast.created")); onSaved?.(saved); onOpenChange(false); } },
       );
     }
   };
 
   const summary = describeRepeat({ repeat, interval: interval || 1, weekdays });
-  const extras = [repeat !== "none" && "Repeat", !!link && "Link", !!description && "Details"].filter(Boolean) as string[];
+  const extras = [repeat !== "none" && t("reminders.form.repeat"), !!link && t("reminders.form.link"), !!description && t("reminders.form.details")].filter(Boolean) as string[];
 
   return (
     <>
@@ -182,16 +184,16 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
         open={open}
         onOpenChange={onOpenChange}
         preventOutsideClose
-        title={<span className="text-lg font-semibold leading-none">{isEdit ? "Edit reminder" : "New reminder"}</span>}
-        description="Title, time, repeat and link of the reminder."
+        title={<span className="text-lg font-semibold leading-none">{isEdit ? t("reminders.form.editTitle") : t("reminders.form.newTitle")}</span>}
+        description={t("reminders.form.description")}
       >
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
           <ModalBody className="space-y-4">
             <div>
               <Input
-                placeholder="Remind me to…"
+                placeholder={t("reminders.form.titlePlaceholder")}
                 autoFocus={!isEdit}
-                aria-label="Title"
+                aria-label={t("reminders.form.title")}
                 className="h-11 text-base md:text-base"
                 {...register("title")}
               />
@@ -199,19 +201,19 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
             </div>
 
             <div className="space-y-2">
-              <Label>When</Label>
+              <Label>{t("reminders.form.when")}</Label>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <DatePicker
-                  aria-label="Date"
+                  aria-label={t("reminders.form.date")}
                   value={date}
                   onChange={(day) => setValue("date", day, { shouldValidate: true })}
                 />
                 <TimePicker
-                  aria-label="Time"
+                  aria-label={t("reminders.form.time")}
                   value={time}
                   onChange={(t) => t && setValue("time", t, { shouldValidate: true })}
                   required
-                  hint="Remind at"
+                  hint={t("reminders.form.remindAt")}
                   formatTime={(t) => t}
                 />
               </div>
@@ -224,7 +226,7 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
                   const active = date === format(at, "yyyy-MM-dd") && time === format(at, "HH:mm");
                   return (
                     <button
-                      key={p.label}
+                      key={p.id}
                       type="button"
                       onClick={() => applyPreset(at)}
                       className={cn(
@@ -243,12 +245,12 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
 
             <MoreOptions open={moreOpen} onOpenChange={setMoreOpen} summary={extras}>
               <div className="space-y-2">
-                <Label htmlFor="reminder-details">Details</Label>
-                <Textarea id="reminder-details" placeholder="Optional" rows={2} className="max-h-40" {...register("description")} />
+                <Label htmlFor="reminder-details">{t("reminders.form.details")}</Label>
+                <Textarea id="reminder-details" placeholder={t("reminders.form.optional")} rows={2} className="max-h-40" {...register("description")} />
               </div>
 
             <div className="space-y-2">
-              <Label className="flex items-center gap-1.5"><Repeat className="size-3.5" /> Repeat</Label>
+              <Label className="flex items-center gap-1.5"><Repeat className="size-3.5" /> {t("reminders.form.repeat")}</Label>
               <Controller
                 control={control}
                 name="repeat"
@@ -267,17 +269,17 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
               {repeat !== "none" && (
                 <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-3">
                   <div className="flex items-center gap-2 text-sm">
-                    <span className="text-muted-foreground">Every</span>
+                    <span className="text-muted-foreground">{t("reminders.form.every")}</span>
                     <Input type="number" min={1} max={365} className="h-8 w-16" {...register("interval", { valueAsNumber: true })} />
-                    <span className="text-muted-foreground">{UNIT[repeat]}{interval > 1 ? "s" : ""}</span>
+                    <span className="text-muted-foreground">{t(UNIT[repeat], { count: interval > 1 ? interval : 1 })}</span>
                   </div>
                   {errors.interval && <p className="text-xs text-destructive">{errors.interval.message}</p>}
 
                   {repeat === "weekly" && (
                     <div className="flex gap-1">
-                      {WEEKDAY_LETTERS.map((label, day) => (
+                      {[0, 1, 2, 3, 4, 5, 6].map((day) => (
                         <button
-                          key={label}
+                          key={day}
                           type="button"
                           onClick={() => toggleWeekday(day)}
                           aria-pressed={weekdays.includes(day)}
@@ -288,31 +290,31 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
                               : "border-border text-muted-foreground hover:text-foreground",
                           )}
                         >
-                          {label.slice(0, 2)}
+                          {weekdayLetter(day)}
                         </button>
                       ))}
                     </div>
                   )}
 
                   <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="text-muted-foreground">Ends</span>
+                    <span className="text-muted-foreground">{t("reminders.form.ends")}</span>
                     <button
                       type="button"
                       onClick={() => setValue("hasEnd", false)}
                       className={cn("cursor-pointer rounded-full border px-2.5 py-0.5 text-xs", !hasEnd ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground")}
                     >
-                      Never
+                      {t("reminders.form.never")}
                     </button>
                     <button
                       type="button"
                       onClick={() => setValue("hasEnd", true)}
                       className={cn("cursor-pointer rounded-full border px-2.5 py-0.5 text-xs", hasEnd ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground")}
                     >
-                      On date
+                      {t("reminders.form.onDate")}
                     </button>
                     {hasEnd && (
                       <DatePicker
-                        aria-label="End date"
+                        aria-label={t("reminders.form.endDate")}
                         value={endDate}
                         min={date}
                         onChange={(day) => setValue("endDate", day, { shouldValidate: true })}
@@ -321,13 +323,13 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
                     )}
                   </div>
                   {errors.endDate && <p className="text-xs text-destructive">{errors.endDate.message}</p>}
-                  {summary && <p className="text-[11px] text-muted-foreground">{summary} at {time}</p>}
+                  {summary && <p className="text-[11px] text-muted-foreground">{t("reminders.form.summaryAt", { rule: summary, time })}</p>}
                 </div>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label>Link <span className="font-normal text-muted-foreground">(optional)</span></Label>
+              <Label>{t("reminders.form.link")} <span className="font-normal text-muted-foreground">{t("reminders.form.linkOptional")}</span></Label>
               <ReminderLinkPicker value={link} onChange={setLink} locked={lockLink} />
             </div>
 
@@ -335,13 +337,13 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
           </ModalBody>
 
           <ModalActions
-            submitLabel={isEdit ? "Save" : "Create"}
+            submitLabel={isEdit ? t("common.save") : t("common.create")}
             busy={isPending}
             onCancel={() => onOpenChange(false)}
             leading={
               isEdit ? (
                 <Button type="button" variant="destructive-soft" onClick={() => setConfirmDelete(true)}>
-                  <Trash2 className="size-3.5" /> Delete
+                  <Trash2 className="size-3.5" /> {t("common.delete")}
                 </Button>
               ) : undefined
             }
@@ -352,13 +354,12 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
       <AlertDialog
         open={confirmDelete}
         setOpen={setConfirmDelete}
-        title="Delete reminder?"
-        description={`"${reminder?.title ?? ""}" will be removed${reminder?.repeat !== "none" ? " with all its future occurrences" : ""}.`}
-        acceptButtonText="Delete"
-        cancelButtonText="Cancel"
+        title={t("reminders.form.deleteTitle")}
+        description={t(reminder?.repeat !== "none" ? "reminders.form.deleteSeriesBody" : "reminders.form.deleteBody", { title: reminder?.title ?? "" })}
+        acceptButtonText={t("common.delete")}
         AcceptButtonVariant="danger"
         onConfirm={() => reminder && deleteReminder.mutate(reminder.id, {
-          onSuccess: () => { toast.success("Reminder deleted"); onOpenChange(false); },
+          onSuccess: () => { toast.success(t("reminders.toast.deleted")); onOpenChange(false); },
         })}
       />
     </>

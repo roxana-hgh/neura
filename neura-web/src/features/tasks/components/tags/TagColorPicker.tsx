@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import type { colors } from "@/types/color";
 import { TAG_COLORS, TAG_STYLES } from "@/features/tasks/utils/taskTags";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface IProps {
   value: colors;
@@ -12,8 +13,9 @@ interface IProps {
 
 /** Row of round color swatches; the selected one shows a check. */
 function TagColorPicker({ value, onChange, size = "md", className }: IProps) {
+  const { t } = useTranslation();
   return (
-    <div role="radiogroup" aria-label="Tag color" className={cn("flex flex-wrap items-center gap-1.5", className)}>
+    <div role="radiogroup" aria-label={t("tasks.tags.color")} className={cn("flex flex-wrap items-center gap-1.5", className)}>
       {TAG_COLORS.map((color) => {
         const selected = color === value;
         return (

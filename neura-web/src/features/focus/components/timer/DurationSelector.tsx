@@ -2,6 +2,7 @@ import { LucideMinus, LucidePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useFocusTimerStore } from "@/features/focus/stores/focusTimerStore";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 const PRESETS = [15, 25, 45, 60];
 const MIN = 1;
@@ -11,6 +12,7 @@ const STEP = 5;
 const clamp = (m: number) => Math.min(MAX, Math.max(MIN, m));
 
 function DurationSelector() {
+  const { t } = useTranslation();
   const durationMinutes = useFocusTimerStore((s) => s.durationMinutes);
   const setDurationMinutes = useFocusTimerStore((s) => s.setDurationMinutes);
 
@@ -40,7 +42,7 @@ function DurationSelector() {
           size="icon-sm"
           variant="ghost"
           className="rounded-full"
-          aria-label={`${STEP} minutes less`}
+          aria-label={t("focus.timer.minutesLess", { count: STEP })}
           disabled={durationMinutes <= MIN}
           onClick={() => setDurationMinutes(clamp(durationMinutes - STEP))}
         >
@@ -57,7 +59,7 @@ function DurationSelector() {
               const value = Number(e.target.value);
               if (value >= MIN && value <= MAX) setDurationMinutes(value);
             }}
-            aria-label="Session length in minutes"
+            aria-label={t("focus.timer.lengthLabel")}
             className="w-12 rounded-md bg-transparent text-center text-base font-semibold text-foreground tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           />
           min
@@ -67,7 +69,7 @@ function DurationSelector() {
           size="icon-sm"
           variant="ghost"
           className="rounded-full"
-          aria-label={`${STEP} minutes more`}
+          aria-label={t("focus.timer.minutesMore", { count: STEP })}
           disabled={durationMinutes >= MAX}
           onClick={() => setDurationMinutes(clamp(durationMinutes + STEP))}
         >

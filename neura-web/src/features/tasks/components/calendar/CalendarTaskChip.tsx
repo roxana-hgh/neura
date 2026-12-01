@@ -11,8 +11,8 @@ export function CalendarTaskChip({ task }: { task: Task }) {
     <div
       title={task.due_time ? `${formatDueTime(task.due_time)} · ${task.title}` : task.title}
       className={cn(
-        "relative truncate rounded-md py-0.5 pl-2 pr-1.5 text-[11px] leading-4 font-medium",
-        "before:absolute before:inset-y-1 before:left-0.5 before:w-0.5 before:rounded-full",
+        "relative truncate rounded-md py-0.5 ps-2 pe-1.5 text-[11px] leading-4 font-medium",
+        "before:absolute before:inset-y-1 before:start-0.5 before:w-0.5 before:rounded-full",
         PRIORITY_STYLES[task.priority].bar,
         overdue
           ? "bg-red-500/10 text-red-600 dark:text-red-400"

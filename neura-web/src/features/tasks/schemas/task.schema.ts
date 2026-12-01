@@ -1,16 +1,17 @@
 import { z } from "zod";
+import i18n from "@/i18n/i18n";
 
 export const TaskSchema = z.object({
   title: z
     .string()
-    .min(1, "Title is required")
-    .max(100, "Title must be 100 characters or less"),
+    .min(1, { error: () => i18n.t("tasks.validation.titleRequired") })
+    .max(100, { error: () => i18n.t("tasks.validation.titleMax", { max: 100 }) }),
 
-  priority: z.enum(["low", "medium", "high"], { message: "Please select a valid priority" }),
+  priority: z.enum(["low", "medium", "high"], { error: () => i18n.t("tasks.validation.priorityInvalid") }),
 
   description: z
     .string()
-    .max(500, "Description must be 500 characters or less")
+    .max(500, { error: () => i18n.t("tasks.validation.descriptionMax", { max: 500 }) })
     .nullable()
     .optional()
     .transform((val) => val ?? null),
@@ -23,7 +24,7 @@ export const TaskSchema = z.object({
 
   due_time: z
     .string()
-    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Pick a valid time")
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: () => i18n.t("tasks.validation.timeInvalid") })
     .nullable()
     .optional()
     .transform((val) => val ?? null),
@@ -39,10 +40,10 @@ export const TaskSchema = z.object({
   // a repeating task needs a due date; TaskForm fills today when none is picked
   repeat: z.enum(["none", "daily", "weekly", "monthly", "yearly"]).optional(),
   repeat_interval: z
-    .number({ message: "Enter a number" })
-    .int("Whole numbers only")
-    .min(1, "At least 1")
-    .max(365, "At most 365")
+    .number({ error: () => i18n.t("tasks.validation.enterNumber") })
+    .int({ error: () => i18n.t("tasks.validation.wholeNumber") })
+    .min(1, { error: () => i18n.t("tasks.validation.atLeast", { min: 1 }) })
+    .max(365, { error: () => i18n.t("tasks.validation.atMost", { max: 365 }) })
     .optional(),
   repeat_weekdays: z.array(z.number().int().min(0).max(6)).optional(),
   repeat_until: z.string().nullable().optional(),

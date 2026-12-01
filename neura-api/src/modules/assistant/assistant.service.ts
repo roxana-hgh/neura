@@ -25,6 +25,8 @@ export interface AssistantRequest {
   references?: { id: string; title: string; type: (typeof REFERENCE_TYPES)[number] }[];
   clientDate?: string;
   timeZone?: string;
+  /** UI language; the reply defaults to it (the user writing in another language still wins) */
+  language?: "en" | "fa";
 }
 
 type Profile = Awaited<ReturnType<typeof buildUserProfile>>;
@@ -38,7 +40,7 @@ const safeReferences = (references: AssistantRequest["references"] = []) =>
 async function buildUserPrompt(
   { userId, todayKey, timeZone }: ToolContext,
   profile: Profile,
-  { mode, question, history = [], references, clientDate, timeZone: clientZone }: AssistantRequest,
+  { mode, question, history = [], references, clientDate, timeZone: clientZone, language }: AssistantRequest,
 ) {
   const instruction = QUICK_INSTRUCTIONS[mode] ?? question ?? "Summarize the user's tasks.";
 
@@ -80,9 +82,13 @@ async function buildUserPrompt(
   const todayLine = `Today is ${String(clientDate ?? todayKey).slice(0, 40)}${
     clientZone ? ` (${String(clientZone).slice(0, 40)})` : ""
   }.`;
+  const languageLine = language === "fa"
+    ? "The user's app is in Persian: reply in Persian unless they write to you in another language."
+    : "";
 
   return `
 ${todayLine}
+${languageLine}
 ${profileBlock}
 
 Task snapshot (JSON, may be slightly stale — call list_tasks for exact ids/fresh data):

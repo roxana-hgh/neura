@@ -14,6 +14,7 @@ import type { Task } from "@/features/tasks/types/task";
 import type { CalendarView } from "@/features/tasks/stores/calendarStore";
 import type { WeekStartsOn } from "@/lib/weekStart";
 import { compareDueTime, isPastDue } from "@/features/tasks/utils/dueDate";
+import i18n from "@/i18n/i18n";
 
 export interface CalendarRange {
   start: Date;
@@ -113,19 +114,19 @@ export const PRIORITY_STYLES: Record<
   { label: string; dot: string; bar: string; badge: string }
 > = {
   high: {
-    label: "High",
+    get label() { return i18n.t("tasks.priority.high"); },
     dot: "bg-rose-500",
     bar: "before:bg-rose-500",
     badge: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
   },
   medium: {
-    label: "Medium",
+    get label() { return i18n.t("tasks.priority.medium"); },
     dot: "bg-amber-500",
     bar: "before:bg-amber-500",
     badge: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
   },
   low: {
-    label: "Low",
+    get label() { return i18n.t("tasks.priority.low"); },
     dot: "bg-sky-500",
     bar: "before:bg-sky-500",
     badge: "bg-sky-500/10 text-sky-600 dark:text-sky-400",

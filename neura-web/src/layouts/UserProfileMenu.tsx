@@ -11,9 +11,11 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { detachPushOnSignOut } from "@/features/notifications/lib/push";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 function ProfileMenu() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: session } = authClient.useSession();  
 
@@ -26,7 +28,7 @@ function ProfileMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Account menu" className="size-8">
+        <Button variant="ghost" size="icon" aria-label={t("accountMenu.label")} className="size-8">
           <CircleUser className="size-4.5 sm:size-5" />
         </Button>
       </DropdownMenuTrigger>
@@ -37,25 +39,25 @@ function ProfileMenu() {
               {/* <AvatarImage src="https://github.com/shadcn.png" /> */}
               <AvatarFallback className="text-xs">{session?.user?.name.slice(0,2)}</AvatarFallback>
             </Avatar>
-            <span className="text-sm"> {session?.user?.name}</span>
+            <span dir="auto" className="text-sm">{session?.user?.name}</span>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => navigate("/settings")}>
-          <User className="mr-px h-4 w-4" />
-          <span className="text-sm">Account</span>
+          <User className="me-px h-4 w-4" />
+          <span className="text-sm">{t("accountMenu.account")}</span>
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => navigate("/settings")}>
-          <SettingsIcon className="mr-px h-4 w-4" />
-          <span className="text-sm">Settings</span>
+          <SettingsIcon className="me-px h-4 w-4" />
+          <span className="text-sm">{t("accountMenu.settings")}</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={handleLogout}
           className="text-red-500 focus:text-red-600"
         >
-          <LogOut className="mr-px h-4 w-4 text-red-500" />
-          <span className="text-sm">Logout</span>
+          <LogOut className="me-px h-4 w-4 text-red-500" />
+          <span className="text-sm">{t("accountMenu.logout")}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

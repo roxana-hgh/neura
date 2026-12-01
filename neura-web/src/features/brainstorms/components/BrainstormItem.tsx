@@ -9,6 +9,7 @@ import { BrainstormEditor } from "@/features/brainstorms/components/BrainstormEd
 import { exactTime, isNew, timeAgo } from "@/features/brainstorms/lib/brainstormText";
 import type { Brainstorm, ConvertKind } from "@/features/brainstorms/types/brainstorm";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface BrainstormItemProps {
   item: Brainstorm;
@@ -20,13 +21,14 @@ interface BrainstormItemProps {
 
 /** Where a processed item went */
 function OutcomeChip({ item }: { item: Brainstorm }) {
+  const { t } = useTranslation();
   const base = "inline-flex max-w-56 items-center gap-1 rounded-full px-2 py-0.5 text-[11px]";
   if (item.convertedTo === "task") {
     return (
       <Link to="/tasks" className={cn(base, "bg-primary/10 text-primary hover:bg-primary/15")}>
         <CircleCheckBig className="size-3 shrink-0" />
         <span className={cn("truncate", item.task?.completed && "line-through")}>
-          {item.task ? item.task.title : "Task (deleted)"}
+          {item.task ? item.task.title : t("brainstorms.item.taskDeleted")}
         </span>
       </Link>
     );
@@ -35,18 +37,19 @@ function OutcomeChip({ item }: { item: Brainstorm }) {
     return (
       <Link to="/reminders" className={cn(base, "bg-amber-500/10 text-amber-700 hover:bg-amber-500/15 dark:text-amber-400")}>
         <Bell className="size-3 shrink-0" />
-        <span className="truncate">{item.reminder ? item.reminder.title : "Reminder (deleted)"}</span>
+        <span className="truncate">{item.reminder ? item.reminder.title : t("brainstorms.item.reminderDeleted")}</span>
       </Link>
     );
   }
   return (
     <span className={cn(base, "bg-muted text-muted-foreground")}>
-      <CircleSlash className="size-3" /> Let go
+      <CircleSlash className="size-3" /> {t("brainstorms.item.letGo")}
     </span>
   );
 }
 
 export function BrainstormItem({ item, onConvert, onDismiss, onRestore, onDelete }: BrainstormItemProps) {
+  const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const processed = item.status === "processed";
   const fresh = !processed && isNew(item);
@@ -58,7 +61,7 @@ export function BrainstormItem({ item, onConvert, onDismiss, onRestore, onDelete
           "mt-2 size-2 shrink-0 rounded-full",
           processed ? "bg-muted-foreground/30" : fresh ? "bg-primary" : "bg-muted-foreground/40",
         )}
-        title={fresh ? "New since your last reset" : undefined}
+        title={fresh ? t("brainstorms.item.newSinceReset") : undefined}
       />
 
       <div className="min-w-0 flex-1">
@@ -68,8 +71,8 @@ export function BrainstormItem({ item, onConvert, onDismiss, onRestore, onDelete
           <button
             type="button"
             onClick={() => !processed && setEditing(true)}
-            className={cn("block w-full text-left", !processed && "cursor-text")}
-            title={processed ? undefined : "Click to edit"}
+            className={cn("block w-full text-start", !processed && "cursor-text")}
+            title={processed ? undefined : t("brainstorms.item.clickToEdit")}
           >
             <p
               dir="auto"
@@ -86,7 +89,7 @@ export function BrainstormItem({ item, onConvert, onDismiss, onRestore, onDelete
         {!editing && (
           <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground">
             <span title={exactTime(item.createdAt)}>{timeAgo(item.createdAt)}</span>
-            {fresh && <span className="rounded-full bg-primary/10 px-1.5 font-medium text-primary">New</span>}
+            {fresh && <span className="rounded-full bg-primary/10 px-1.5 font-medium text-primary">{t("brainstorms.item.new")}</span>}
             {processed && (
               <>
                 <span aria-hidden>→</span>
@@ -106,26 +109,26 @@ export function BrainstormItem({ item, onConvert, onDismiss, onRestore, onDelete
                 size="xs"
                 onClick={() => onConvert(item, "task")}
                 className="text-muted-foreground hover:text-foreground"
-                title="Turn into a task"
+                title={t("brainstorms.item.toTask")}
               >
-                <CircleCheckBig /> <span className="hidden md:inline">Task</span>
+                <CircleCheckBig /> <span className="hidden md:inline">{t("brainstorms.item.task")}</span>
               </Button>
               <Button
                 variant="ghost"
                 size="xs"
                 onClick={() => onConvert(item, "reminder")}
                 className="text-muted-foreground hover:text-foreground"
-                title="Set a reminder"
+                title={t("brainstorms.item.setReminder")}
               >
-                <Bell /> <span className="hidden md:inline">Remind</span>
+                <Bell /> <span className="hidden md:inline">{t("brainstorms.item.remind")}</span>
               </Button>
               <Button
                 variant="ghost"
                 size="icon-xs"
                 onClick={() => onDismiss(item)}
                 className="text-muted-foreground hover:text-foreground"
-                aria-label="Done, let it go"
-                title="Done, let it go"
+                aria-label={t("brainstorms.item.done")}
+                title={t("brainstorms.item.done")}
               >
                 <Check />
               </Button>
@@ -133,19 +136,19 @@ export function BrainstormItem({ item, onConvert, onDismiss, onRestore, onDelete
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-xs" aria-label="More actions" className="text-muted-foreground">
+              <Button variant="ghost" size="icon-xs" aria-label={t("brainstorms.item.moreActions")} className="text-muted-foreground">
                 <MoreHorizontal />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-44">
               {processed ? (
-                <DropdownMenuItem onSelect={() => onRestore(item)}><RotateCcw /> Back to inbox</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onRestore(item)}><RotateCcw /> {t("brainstorms.item.backToInbox")}</DropdownMenuItem>
               ) : (
                 <>
-                  <DropdownMenuItem onSelect={() => setEditing(true)}><Pencil /> Edit</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => onConvert(item, "task")}><CircleCheckBig /> Turn into a task</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => onConvert(item, "reminder")}><Bell /> Set a reminder</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => onDismiss(item)}><Check /> Done, let it go</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setEditing(true)}><Pencil /> {t("common.edit")}</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => onConvert(item, "task")}><CircleCheckBig /> {t("brainstorms.item.toTask")}</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => onConvert(item, "reminder")}><Bell /> {t("brainstorms.item.setReminder")}</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => onDismiss(item)}><Check /> {t("brainstorms.item.done")}</DropdownMenuItem>
                 </>
               )}
               <DropdownMenuSeparator />

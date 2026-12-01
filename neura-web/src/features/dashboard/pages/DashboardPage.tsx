@@ -43,16 +43,17 @@ import { useDailyPlan } from "@/features/assistant/hooks/useDailyPlan";
 import { MarkdownMessage } from "@/features/assistant/components/MarkdownMessage";
 import WeeklyOverviewChart from "@/features/dashboard/components/WeeklyOverviewChart";
 import GoalsAndRemindersRow from "@/features/dashboard/components/GoalsAndRemindersRow";
+import { useTranslation } from "react-i18next";
 
 type TaskTab = "today" | "week" | "later";
 const MAX_TASKS = 3;
 
-function getGreeting() {
+function getGreetingKey() {
   const hour = new Date().getHours();
-  if (hour >= 5 && hour < 12) return "Good morning";
-  if (hour >= 12 && hour < 17) return "Good afternoon";
-  if (hour >= 17 && hour < 21) return "Good evening";
-  return "Good night";
+  if (hour >= 5 && hour < 12) return "dashboard.greeting.morning";
+  if (hour >= 12 && hour < 17) return "dashboard.greeting.afternoon";
+  if (hour >= 17 && hour < 21) return "dashboard.greeting.evening";
+  return "dashboard.greeting.night";
 }
 
 const openFirst = (a: Task, b: Task) => Number(a.completed) - Number(b.completed);
@@ -80,6 +81,7 @@ function bucketTasks(tasks: Task[], weekStartsOn: WeekStartsOn): Record<TaskTab,
 }
 
 function SectionHeading({ icon, title, to }: { icon: ReactNode; title: string; to: string }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center justify-between px-1">
       <h2 className="flex items-center gap-2 text-sm font-medium">
@@ -90,26 +92,27 @@ function SectionHeading({ icon, title, to }: { icon: ReactNode; title: string; t
         to={to}
         className="inline-flex items-center gap-0.5 rounded-md px-1.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
       >
-        View all <ChevronRight className="size-3.5" />
+        {t("common.viewAll")} <ChevronRight className="size-3.5" />
       </Link>
     </div>
   );
 }
 
 function DailyPlanCard({ className }: { className?: string }) {
+  const { t } = useTranslation();
   const dailyPlan = useDailyPlan();
 
   return (
     <SectionCard
       icon={<Sparkles className="size-4 text-primary" />}
-      title="Daily plan"
+      title={t("dashboard.dailyPlan.title")}
       action={
         dailyPlan.data && (
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label="Refresh plan"
-            title="Refresh plan"
+            aria-label={t("dashboard.dailyPlan.refresh")}
+            title={t("dashboard.dailyPlan.refresh")}
             disabled={dailyPlan.isPending}
             onClick={() => dailyPlan.mutate()}
             className="text-muted-foreground"
@@ -131,7 +134,7 @@ function DailyPlanCard({ className }: { className?: string }) {
         </div>
       ) : dailyPlan.isError ? (
         <p className="text-sm text-muted-foreground">
-          Couldn't get a plan just now. Try again in a moment.
+          {t("dashboard.dailyPlan.error")}
         </p>
       ) : dailyPlan.data ? (
         <div className="no-scrollbar relative max-h-72 overflow-y-auto text-foreground">
@@ -139,7 +142,7 @@ function DailyPlanCard({ className }: { className?: string }) {
         </div>
       ) : (
         <p className="relative text-sm text-muted-foreground">
-          Get a quick read on today: what to start with, what can wait and which habits are at risk.
+          {t("dashboard.dailyPlan.intro")}
         </p>
       )}
 
@@ -147,12 +150,12 @@ function DailyPlanCard({ className }: { className?: string }) {
         {!dailyPlan.data && (
           <Button size="sm" disabled={dailyPlan.isPending} onClick={() => dailyPlan.mutate()}>
             <Sparkles className="size-3.5" />
-            <span className="text-xs">{dailyPlan.isPending ? "Thinking…" : dailyPlan.isError ? "Try again" : "Plan my day"}</span>
+            <span className="text-xs">{dailyPlan.isPending ? t("dashboard.dailyPlan.thinking") : dailyPlan.isError ? t("dashboard.dailyPlan.tryAgain") : t("dashboard.dailyPlan.planMyDay")}</span>
             
           </Button>
         )}
         <Button asChild size="sm" variant="outline">
-          <Link className="text-xs" to="/assistant">Open assistant</Link>
+          <Link className="text-xs" to="/assistant">{t("dashboard.dailyPlan.openAssistant")}</Link>
         </Button>
       </div>
     </SectionCard>
@@ -161,13 +164,14 @@ function DailyPlanCard({ className }: { className?: string }) {
 
 /** Tall card beside the tasks list: today's focus time centered, start button at the bottom */
 function FocusCard({ className }: { className?: string }) {
+  const { t } = useTranslation();
   const { data, isPending } = useFocusSessionStats("today");
   const sessions = data?.sessionCount ?? 0;
 
   return (
     <SectionCard
       icon={<Timer className="size-4 text-amber-500" />}
-      title="Focus"
+      title={t("dashboard.focus.title")}
       viewAllTo="/focus"
       className={cn("relative overflow-hidden", className)}
       contentClassName="flex flex-col"
@@ -179,17 +183,17 @@ function FocusCard({ className }: { className?: string }) {
           <div className="h-12 w-28 animate-pulse rounded-lg bg-muted" />
         ) : (
           <p className="text-4xl font-bold tabular-nums tracking-tight md:text-5xl">
-            {sessions ? formatDuration(data!.totalDuration) : "0m"}
+            {sessions ? formatDuration(data!.totalDuration) : t("dashboard.focus.zero")}
           </p>
         )}
         <p className="mt-2 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-          {sessions ? `${sessions} ${sessions === 1 ? "session" : "sessions"} today` : "Focused today"}
+          {sessions ? t("dashboard.focus.sessionsToday", { count: sessions }) : t("dashboard.focus.focusedToday")}
         </p>
       </div>
 
       <Button asChild size="sm" className="relative w-full">
         <Link to="/focus">
-          <Timer className="size-4" /> Start session
+          <Timer className="size-4" /> {t("dashboard.focus.start")}
         </Link>
       </Button>
     </SectionCard>
@@ -197,6 +201,7 @@ function FocusCard({ className }: { className?: string }) {
 }
 
 function Dashboard() {
+  const { t } = useTranslation();
   const { data: session } = useSession();
   const { data: tasks, isPending: tasksPending } = useTasks();
   const { data: habitsData, isPending: habitsPending } = useHabits("week", new Date());
@@ -220,23 +225,27 @@ function Dashboard() {
   const firstName = session?.user.name?.split(" ")[0];
 
   const tabEmpty: Record<TaskTab, { title: string; description: string; date?: Date }> = {
-    today: { title: "Nothing due today", description: "Enjoy the space, or plan something.", date: new Date() },
-    week: { title: "A light week", description: "No more tasks due this week." },
-    later: { title: "Nothing scheduled later", description: "Tasks due after this week show up here." },
+    today: { title: t("dashboard.tasks.emptyToday"), description: t("dashboard.tasks.emptyTodayHint"), date: new Date() },
+    week: { title: t("dashboard.tasks.emptyWeek"), description: t("dashboard.tasks.emptyWeekHint") },
+    later: { title: t("dashboard.tasks.emptyLater"), description: t("dashboard.tasks.emptyLaterHint") },
   };
 
   return (
     <div className="flex flex-col gap-5 pb-20">
       <PageHeader
         eyebrow={format(new Date(), "EEEE, MMMM d")}
-        title={`${getGreeting()}${firstName ? `, ${firstName}` : ""}`}
+        title={
+          firstName
+            ? t("dashboard.greeting.withName", { greeting: t(getGreetingKey()), name: firstName })
+            : t(getGreetingKey())
+        }
         actions={
           <>
             <AddNewTask
               trigger={
              
                 <Button type="button" size="sm">
-                  <Plus /> New task
+                  <Plus /> {t("dashboard.newTask")}
                 </Button>
               }
             />
@@ -250,23 +259,23 @@ function Dashboard() {
         <StatTile
           isLoading={tasksPending}
           icon={<CalendarCheck className="size-3.5 text-primary" />}
-          label="Due today"
+          label={t("dashboard.stats.dueToday")}
           value={stats.dueToday}
-          hint={stats.dueToday ? "open tasks for today" : "Nothing due today"}
+          hint={stats.dueToday ? t("dashboard.stats.dueTodayHint") : t("dashboard.stats.nothingDue")}
         />
         <StatTile
           isLoading={tasksPending}
           icon={<AlarmClock className="size-3.5 text-rose-500" />}
-          label="Overdue"
+          label={t("dashboard.stats.overdue")}
           value={
             <span className={stats.overdue ? "text-rose-600 dark:text-rose-400" : undefined}>{stats.overdue}</span>
           }
-          hint={stats.overdue ? "need a new date" : "You're on track"}
+          hint={stats.overdue ? t("dashboard.stats.overdueHint") : t("dashboard.stats.onTrack")}
         />
         <StatTile
           isLoading={habitsPending}
           icon={<Flame className="size-3.5 text-orange-500" />}
-          label="Habits today"
+          label={t("dashboard.stats.habitsToday")}
           value={
             <>
               {habitsToday.done}
@@ -274,22 +283,22 @@ function Dashboard() {
             </>
           }
           hint={
-            habitsToday.total > 0 && habitsToday.done === habitsToday.total ? "All done, nice!" : "checked in today"
+            habitsToday.total > 0 && habitsToday.done === habitsToday.total ? t("dashboard.stats.allDone") : t("dashboard.stats.checkedIn")
           }
         />
         <StatTile
           isLoading={tasksPending}
           icon={<CircleCheck className="size-3.5 text-emerald-500" />}
-          label="Done"
+          label={t("dashboard.stats.done")}
           value={stats.doneThisWeek}
-          hint="tasks in the last 7 days"
+          hint={t("dashboard.stats.doneHint")}
         />
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
         <SectionCard
           icon={<ListTodo className="size-4 text-muted-foreground" />}
-          title="Tasks"
+          title={t("dashboard.tasks.title")}
           viewAllTo="/tasks"
           className="md:col-span-3"
           contentClassName="px-2 pb-2"
@@ -298,9 +307,9 @@ function Dashboard() {
             <TabsList>
               {(
                 [
-                  ["today", "Today", buckets.today.filter((t) => !t.completed).length],
-                  ["week", "This week", buckets.week.length],
-                  ["later", "Later", buckets.later.length],
+                  ["today", t("dashboard.tasks.today"), buckets.today.filter((task) => !task.completed).length],
+                  ["week", t("dashboard.tasks.week"), buckets.week.length],
+                  ["later", t("dashboard.tasks.later"), buckets.later.length],
                 ] as const
               ).map(([value, label, count]) => (
                 <TabsTrigger key={value} value={value} className="gap-1.5 text-xs">
@@ -336,7 +345,7 @@ function Dashboard() {
                   to="/tasks"
                   className="block px-2 pt-1.5 text-xs text-muted-foreground hover:text-foreground"
                 >
-                  +{visible.length - MAX_TASKS} more
+                  {t("dashboard.tasks.more", { count: visible.length - MAX_TASKS })}
                 </Link>
               )}
             </>
@@ -362,7 +371,7 @@ function Dashboard() {
 
       {lists.length > 0 && (
         <section className="space-y-2.5">
-          <SectionHeading icon={<FolderKanban className="size-4 text-muted-foreground" />} title="Lists" to="/lists" />
+          <SectionHeading icon={<FolderKanban className="size-4 text-muted-foreground" />} title={t("dashboard.lists")} to="/lists" />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {lists.slice(0, 4).map((list) => (
               <ListCardItem key={list.id} list={list} />
@@ -373,7 +382,7 @@ function Dashboard() {
 
       {notes.length > 0 && (
         <section className="space-y-2.5">
-          <SectionHeading icon={<StickyNote className="size-4 text-muted-foreground" />} title="Latest notes" to="/notes" />
+          <SectionHeading icon={<StickyNote className="size-4 text-muted-foreground" />} title={t("dashboard.latestNotes")} to="/notes" />
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
             {notes.slice(0, 4).map((note) => (
               <NoteItem key={note.id} note={note} />

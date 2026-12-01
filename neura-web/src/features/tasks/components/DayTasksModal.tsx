@@ -10,6 +10,7 @@ import {
 import AddNewTask from "@/features/tasks/components/AddTask";
 import type { Task } from "@/features/tasks/types/task";
 import TaskListItem from "@/features/tasks/components/task-list/TaskListItem";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   date: Date;
@@ -19,6 +20,7 @@ interface Props {
 }
 
 export function DayTasksModal({ date, tasks, open, onClose }: Props) {
+  const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-md p-0 gap-0 flex flex-col max-h-[80vh]">
@@ -37,7 +39,7 @@ export function DayTasksModal({ date, tasks, open, onClose }: Props) {
           {tasks.length === 0 ? (
             <div className="text-center py-10">
               <p className="text-xs text-neutral-500 dark:text-neutral-600">
-                No tasks for this day
+                {t("tasks.empty.noTasksDay")}
               </p>
             </div>
           ) : (

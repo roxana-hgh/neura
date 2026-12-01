@@ -2,6 +2,7 @@ import {
   addDays, addMonths, addWeeks, addYears, differenceInCalendarDays, format, parseISO,
 } from "date-fns";
 import type { DurationUnit, Habit, HabitView } from "@/features/habits/types/habit";
+import i18n from "@/i18n/i18n";
 
 /** Local calendar day <-> "yyyy-MM-dd". Never use toISOString() for this (see CLAUDE.md "Dates"). */
 export const toDayKey = (d: Date) => format(d, "yyyy-MM-dd");
@@ -21,9 +22,9 @@ export function daysToDurationInput(days: number): { value: number; unit: Durati
 }
 
 export function durationLabel(durationDays: number | null) {
-  if (durationDays == null) return "Every day, no end date";
+  if (durationDays == null) return i18n.t("habits.forever");
   const { value, unit } = daysToDurationInput(durationDays);
-  return `${value} ${unit}${value > 1 ? "s" : ""}`;
+  return i18n.t(`habits.units.${unit}`, { count: value });
 }
 
 /** Last trackable day for a start day + duration, mirrors the API's habitLastKey. */
@@ -40,9 +41,9 @@ export function habitDueDate(habit: Habit): Date | null {
 export function habitEndLabel(habit: Habit, todayKey: string) {
   if (!habit.lastKey) return null;
   const date = format(fromDayKey(habit.lastKey), "MMM d");
-  if (habit.lastKey < todayKey) return `Ended ${date}`;
+  if (habit.lastKey < todayKey) return i18n.t("habits.ended", { date });
   const left = differenceInCalendarDays(fromDayKey(habit.lastKey), fromDayKey(todayKey)) + 1;
-  return `${left} day${left > 1 ? "s" : ""} left`;
+  return i18n.t("habits.left", { count: left });
 }
 
 export type CellState = "done" | "open" | "inactive" | "future";
@@ -70,7 +71,7 @@ export function formatRangeTitle(view: HabitView, startKey: string, endKey: stri
   const end = fromDayKey(endKey);
   if (view === "month") return format(start, "MMMM yyyy");
   if (view === "year") return format(start, "yyyy");
-  if (view === "all") return `Since ${format(start, "MMM d, yyyy")}`;
+  if (view === "all") return i18n.t("habits.since", { date: format(start, "MMM d, yyyy") });
   const sameYear = start.getFullYear() === end.getFullYear();
   const sameMonth = sameYear && start.getMonth() === end.getMonth();
   if (sameMonth) return `${format(start, "MMM d")} – ${format(end, "d, yyyy")}`;

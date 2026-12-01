@@ -4,6 +4,7 @@ import { useWeekStartsOn } from "@/hooks/useWeekStartsOn";
 import { toast } from "@/lib/toast";
 import { toDayKey } from "@/features/habits/lib/habitDate";
 import type { HabitsResponse, HabitView, CreateHabitInput, UpdateHabitInput } from "@/features/habits/types/habit";
+import i18n from "@/i18n/i18n";
 
 export function useHabits(view: HabitView, date: Date) {
   const weekStartsOn = useWeekStartsOn();
@@ -25,7 +26,7 @@ export function useCreateHabit() {
   return useMutation({
     mutationFn: async (input: CreateHabitInput) => (await api.post("/habits", input)).data,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["habits"] }),
-    onError: () => toast.error("Couldn't create the habit"),
+    onError: () => toast.error(i18n.t("habits.toast.createFailed")),
   });
 }
 
@@ -34,7 +35,7 @@ export function useUpdateHabit() {
   return useMutation({
     mutationFn: async ({ id, ...rest }: UpdateHabitInput) => (await api.patch(`/habits/${id}`, rest)).data,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["habits"] }),
-    onError: () => toast.error("Couldn't save the habit"),
+    onError: () => toast.error(i18n.t("habits.toast.saveFailed")),
   });
 }
 
@@ -43,7 +44,7 @@ export function useDeleteHabit() {
   return useMutation({
     mutationFn: async (id: string) => { await api.delete(`/habits/${id}`); },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["habits"] }),
-    onError: () => toast.error("Couldn't delete the habit"),
+    onError: () => toast.error(i18n.t("habits.toast.deleteFailed")),
   });
 }
 
@@ -85,7 +86,7 @@ export function useToggleHabitEntry() {
     },
     onError: (_err, _vars, context) => {
       context?.previous.forEach(([key, data]) => queryClient.setQueryData(key, data));
-      toast.error("Couldn't update that day");
+      toast.error(i18n.t("habits.toast.toggleFailed"));
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["habits"] }),
   });

@@ -10,6 +10,8 @@ import { NOTE_COLORS, getNoteColor } from "@/features/notes/utils/colorMapper";
 import { formatNoteDate, getNotePreview } from "@/features/notes/utils/textPreview";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n/i18n";
 
 interface NoteItemProps {
   note: Note;
@@ -21,6 +23,7 @@ interface NoteItemProps {
 }
 
 function NoteItem({ note, className = "", showFolder = false, menu = false }: NoteItemProps) {
+  const { t } = useTranslation();
   const palette = getNoteColor(note.color);
   const colored = palette !== NOTE_COLORS.gray;
   const { text, image } = getNotePreview(note.description, note.title);
@@ -40,7 +43,7 @@ function NoteItem({ note, className = "", showFolder = false, menu = false }: No
         {colored && <span aria-hidden className={cn("absolute inset-x-0 top-0 h-1", palette.swatch)} />}
 
         <h3 dir="auto" className={cn("line-clamp-2 font-semibold leading-snug", menu && "pe-6")}>
-          {note.title || "Untitled"}
+          {note.title || t("notes.untitled")}
         </h3>
 
         {image && (
@@ -95,14 +98,15 @@ function LinkBadge({ icon, children }: { icon: ReactNode; children: ReactNode })
 }
 
 const ROWS: { key: NoteLinkKey; label: string; icon: ReactNode }[] = [
-  { key: "folderId", label: "Folder", icon: <Folder className="size-4" /> },
-  { key: "goalId", label: "Goal", icon: <Target className="size-4" /> },
-  { key: "taskId", label: "Task", icon: <CircleCheckBig className="size-4" /> },
-  { key: "listId", label: "List", icon: <ListTodo className="size-4" /> },
+  { key: "folderId", get label() { return i18n.t("notes.item.folder"); }, icon: <Folder className="size-4" /> },
+  { key: "goalId", get label() { return i18n.t("notes.item.goal"); }, icon: <Target className="size-4" /> },
+  { key: "taskId", get label() { return i18n.t("notes.item.task"); }, icon: <CircleCheckBig className="size-4" /> },
+  { key: "listId", get label() { return i18n.t("notes.item.list"); }, icon: <ListTodo className="size-4" /> },
 ];
 
 /** ⋯ on a note card: pick a row (folder / goal / task / list), then search and pick inside the same popover. */
 function NoteLinkMenu({ note }: { note: Note }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   return (
@@ -110,10 +114,10 @@ function NoteLinkMenu({ note }: { note: Note }) {
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label="Move or link note"
-          title="Move or link"
+          aria-label={t("notes.item.moveOrLinkLabel")}
+          title={t("notes.item.moveOrLink")}
           className={cn(
-            "absolute top-3 right-3 flex size-7 cursor-pointer items-center justify-center rounded-lg bg-card/80 text-muted-foreground backdrop-blur transition-opacity hover:bg-accent hover:text-foreground",
+            "absolute top-3 end-3 flex size-7 cursor-pointer items-center justify-center rounded-lg bg-card/80 text-muted-foreground backdrop-blur transition-opacity hover:bg-accent hover:text-foreground",
             "sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 data-[state=open]:opacity-100"
           )}
         >
@@ -128,6 +132,7 @@ function NoteLinkMenu({ note }: { note: Note }) {
 }
 
 function NoteLinkMenuContent({ note, onClose }: { note: Note; onClose: () => void }) {
+  const { t } = useTranslation();
   const [view, setView] = useState<NoteLinkKey | null>(null);
   const setLinks = useSetNoteLinks();
   const snake: Record<NoteLinkKey, "folder_id" | "goal_id" | "task_id" | "list_id"> = {
@@ -154,15 +159,14 @@ function NoteLinkMenuContent({ note, onClose }: { note: Note; onClose: () => voi
   };
 
   if (view) {
-    const row = ROWS.find((r) => r.key === view)!;
     return (
       <>
         <button
           type="button"
           onClick={() => setView(null)}
-          className="flex w-full cursor-pointer items-center gap-1.5 border-b border-border px-2 py-2 text-left text-xs font-medium text-muted-foreground hover:text-foreground"
+          className="flex w-full cursor-pointer items-center gap-1.5 border-b border-border px-2 py-2 text-start text-xs font-medium text-muted-foreground hover:text-foreground"
         >
-          <ChevronLeft className="size-3.5" /> {view === "folderId" ? "Move to folder" : `Link to ${row.label.toLowerCase()}`}
+          <ChevronLeft className="size-3.5" /> {t(view === "folderId" ? "notes.item.moveToFolder" : view === "goalId" ? "notes.item.linkToGoal" : view === "taskId" ? "notes.item.linkToTask" : "notes.item.linkToList")}
         </button>
         <LinkPickerList
           {...pickers[view]}
@@ -184,18 +188,18 @@ function NoteLinkMenuContent({ note, onClose }: { note: Note; onClose: () => voi
 
   return (
     <div className="p-1">
-      <p className="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground">Move or link</p>
+      <p className="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground">{t("notes.item.moveOrLink")}</p>
       {ROWS.map((r) => (
         <button
           key={r.key}
           type="button"
           onClick={() => setView(r.key)}
-          className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-2 text-left text-sm hover:bg-accent"
+          className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-2 text-start text-sm hover:bg-accent"
         >
           <span className="text-muted-foreground">{r.icon}</span>
           <span className="shrink-0">{r.label}</span>
           <span dir="auto" className="min-w-0 flex-1 truncate text-end text-xs text-muted-foreground">
-            {current[r.key] ?? "None"}
+            {current[r.key] ?? t("notes.item.none")}
           </span>
           <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
         </button>

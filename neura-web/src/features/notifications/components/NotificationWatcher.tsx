@@ -9,6 +9,7 @@ import {
   announceKey, loadAnnounced, reminderSubtitle, saveAnnounced,
 } from "@/features/notifications/lib/notificationText";
 import { useCompleteReminder, useSnoozeReminder } from "@/features/reminders/hooks/useReminders";
+import i18n from "@/i18n/i18n";
 
 /** A reminder that became due longer ago than this isn't toasted (the bell still lists it). */
 const TOAST_MAX_AGE_HOURS = 12;
@@ -82,16 +83,16 @@ function NotificationWatcher() {
         description: reminderSubtitle(r, now),
         icon: <BellRing className="size-4 text-primary" />,
         duration: Infinity,
-        action: { label: "Done", onClick: () => completeReminder({ id: r.id }) },
+        action: { label: i18n.t("notifications.toast.done"), onClick: () => completeReminder({ id: r.id }) },
         cancel: {
-          label: "Snooze 10m",
+          label: i18n.t("notifications.toast.snooze"),
           onClick: () => snoozeReminder({ id: r.id, until: addMinutes(new Date(), 10) }),
         },
       });
     });
     if (fresh.length > MAX_TOASTS) {
-      toast.default(`+${fresh.length - MAX_TOASTS} more reminders due`, {
-        description: "Open the bell to see them all.",
+      toast.default(i18n.t("notifications.toast.more", { count: fresh.length - MAX_TOASTS }), {
+        description: i18n.t("notifications.toast.moreHint"),
         icon: <BellRing className="size-4 text-primary" />,
       });
     }

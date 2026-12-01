@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 interface SectionCardProps {
   icon?: ReactNode;
   title?: ReactNode;
   description?: ReactNode;
-  /** Right side of the header (tabs, buttons) */
+  /** End side of the header (tabs, buttons) */
   action?: ReactNode;
   /** Adds a "View all" link to the header */
   viewAllTo?: string;
@@ -20,6 +21,7 @@ interface SectionCardProps {
 function SectionCard({
   icon, title, description, action, viewAllTo, children, className, contentClassName,
 }: SectionCardProps) {
+  const { t } = useTranslation();
   const hasHeader = title || action || viewAllTo;
 
   return (
@@ -42,7 +44,7 @@ function SectionCard({
                 to={viewAllTo}
                 className="inline-flex items-center gap-0.5 rounded-md px-1.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
-                View all <ChevronRight className="size-3.5" />
+                {t("common.viewAll")} <ChevronRight className="size-3.5" />
               </Link>
             )}
           </div>

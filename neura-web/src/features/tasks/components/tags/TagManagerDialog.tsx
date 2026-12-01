@@ -26,6 +26,7 @@ import { useTasksStore } from "@/features/tasks/stores/tasksStore";
 import type { TaskTagWithCount } from "@/features/tasks/types/task";
 import { TAG_NAME_MAX, nextTagColor, normalizeTagName } from "@/features/tasks/utils/taskTags";
 import { toast } from "@/lib/toast";
+import { useTranslation } from "react-i18next";
 
 interface IProps {
   open: boolean;
@@ -34,6 +35,7 @@ interface IProps {
 
 /** Create, rename, recolor and delete tags. */
 function TagManagerDialog({ open, onOpenChange }: IProps) {
+  const { t } = useTranslation();
   const { data: tags = [], isPending } = useTaskTags();
   const { mutate: createTag, isPending: isCreating } = useCreateTag();
   const { mutate: updateTag, isPending: isUpdating } = useUpdateTag();
@@ -48,7 +50,7 @@ function TagManagerDialog({ open, onOpenChange }: IProps) {
   const handleCreate = (values: TagInput) =>
     createTag(values, {
       onSuccess: () => setAdding(false),
-      onError: (e) => toast.error(tagErrorMessage(e, "Couldn't create the tag")),
+      onError: (e) => toast.error(tagErrorMessage(e, t("tasks.tags.createFailed"))),
     });
 
   const handleUpdate = (id: string, values: TagInput) =>
@@ -56,7 +58,7 @@ function TagManagerDialog({ open, onOpenChange }: IProps) {
       { id, values },
       {
         onSuccess: () => setEditingId(null),
-        onError: (e) => toast.error(tagErrorMessage(e, "Couldn't update the tag")),
+        onError: (e) => toast.error(tagErrorMessage(e, t("tasks.tags.updateFailed"))),
       },
     );
 
@@ -66,9 +68,9 @@ function TagManagerDialog({ open, onOpenChange }: IProps) {
     deleteTag(id, {
       onSuccess: () => {
         if (tagFilter.includes(id)) toggleTagFilter(id);
-        toast.success(`Tag "${name}" deleted`);
+        toast.success(t("tasks.tags.deleted", { name }));
       },
-      onError: (e) => toast.error(tagErrorMessage(e, "Couldn't delete the tag")),
+      onError: (e) => toast.error(tagErrorMessage(e, t("tasks.tags.deleteFailed"))),
     });
   };
 
@@ -77,16 +79,16 @@ function TagManagerDialog({ open, onOpenChange }: IProps) {
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Manage tags</DialogTitle>
+            <DialogTitle>{t("tasks.tags.manage")}</DialogTitle>
             <DialogDescription>
-              Rename, recolor or delete tags. Deleting a tag keeps its tasks.
+              {t("tasks.tags.manageDescription")}
             </DialogDescription>
           </DialogHeader>
 
           {adding ? (
             <TagEditor
               initial={{ name: "", color: nextTagColor(tags) }}
-              submitLabel="Create"
+              submitLabel={t("common.create")}
               pending={isCreating}
               onSubmit={handleCreate}
               onCancel={() => setAdding(false)}
@@ -102,7 +104,7 @@ function TagManagerDialog({ open, onOpenChange }: IProps) {
                 setAdding(true);
               }}
             >
-              <Plus className="size-3.5" /> New tag
+              <Plus className="size-3.5" /> {t("tasks.tags.newTag")}
             </Button>
           )}
 
@@ -117,8 +119,8 @@ function TagManagerDialog({ open, onOpenChange }: IProps) {
               <EmptyState
                 compact
                 icon={Tags}
-                title="No tags yet"
-                description="Tags group tasks across lists, like “work”, “errands” or “deep focus”."
+                title={t("tasks.tags.noTags")}
+                description={t("tasks.tags.emptyHint")}
               />
             )
           ) : (
@@ -128,7 +130,7 @@ function TagManagerDialog({ open, onOpenChange }: IProps) {
                   <li key={tag.id} className="p-2">
                     <TagEditor
                       initial={{ name: tag.name, color: tag.color }}
-                      submitLabel="Save"
+                      submitLabel={t("common.save")}
                       pending={isUpdating}
                       onSubmit={(values) => handleUpdate(tag.id, values)}
                       onCancel={() => setEditingId(null)}
@@ -146,15 +148,15 @@ function TagManagerDialog({ open, onOpenChange }: IProps) {
                     >
                       <TagChip tag={tag} />
                     </button>
-                    <span className="ml-auto shrink-0 text-xs tabular-nums text-muted-foreground">
-                      {tag.taskCount} {tag.taskCount === 1 ? "task" : "tasks"}
+                    <span className="ms-auto shrink-0 text-xs tabular-nums text-muted-foreground">
+                      {t("tasks.count", { count: tag.taskCount })}
                     </span>
                     <div className="flex shrink-0 items-center transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon-xs"
-                        aria-label={`Edit tag ${tag.name}`}
+                        aria-label={t("tasks.tags.edit", { name: tag.name })}
                         className="text-muted-foreground"
                         onClick={() => {
                           setAdding(false);
@@ -167,7 +169,7 @@ function TagManagerDialog({ open, onOpenChange }: IProps) {
                         type="button"
                         variant="ghost"
                         size="icon-xs"
-                        aria-label={`Delete tag ${tag.name}`}
+                        aria-label={t("tasks.tags.delete", { name: tag.name })}
                         className="text-muted-foreground hover:text-destructive"
                         onClick={() => setToDelete(tag)}
                       >
@@ -184,12 +186,9 @@ function TagManagerDialog({ open, onOpenChange }: IProps) {
 
       {toDelete && (
         <AlertDialog
-          title="Delete tag?"
-          description={`"${toDelete.name}" will be removed from ${toDelete.taskCount} ${
-            toDelete.taskCount === 1 ? "task" : "tasks"
-          }. The tasks themselves are kept.`}
-          acceptButtonText="Delete"
-          cancelButtonText="Cancel"
+          title={t("tasks.tags.deleteTitle")}
+          description={t("tasks.tags.deleteBody", { name: toDelete.name, count: toDelete.taskCount })}
+          acceptButtonText={t("common.delete")}
           AcceptButtonVariant="danger"
           open={!!toDelete}
           setOpen={(o) => !o && setToDelete(null)}
@@ -210,6 +209,7 @@ interface EditorProps {
 
 /** Inline name + color form, used for both "New tag" and editing a row. */
 function TagEditor({ initial, submitLabel, pending, onSubmit, onCancel }: EditorProps) {
+  const { t } = useTranslation();
   const [name, setName] = useState(initial.name);
   const [color, setColor] = useState<colors>(initial.color);
   const cleaned = normalizeTagName(name);
@@ -226,7 +226,7 @@ function TagEditor({ initial, submitLabel, pending, onSubmit, onCancel }: Editor
           dir="auto"
           value={name}
           maxLength={TAG_NAME_MAX}
-          placeholder="Tag name"
+          placeholder={t("tasks.tags.namePlaceholder")}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
@@ -240,9 +240,9 @@ function TagEditor({ initial, submitLabel, pending, onSubmit, onCancel }: Editor
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <TagColorPicker value={color} onChange={setColor} size="sm" />
-        <div className="ml-auto flex gap-1.5">
+        <div className="ms-auto flex gap-1.5">
           <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button type="button" size="sm" disabled={!cleaned || pending} onClick={submit}>
             {submitLabel}

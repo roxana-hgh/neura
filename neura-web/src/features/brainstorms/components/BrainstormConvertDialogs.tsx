@@ -9,6 +9,7 @@ import { useProcessBrainstorm } from "@/features/brainstorms/hooks/useBrainstorm
 import { suggestFields } from "@/features/brainstorms/lib/brainstormText";
 import type { Brainstorm, ConvertKind } from "@/features/brainstorms/types/brainstorm";
 import { toast } from "@/lib/toast";
+import { useTranslation } from "react-i18next";
 
 export interface ConvertTarget {
   item: Brainstorm;
@@ -37,6 +38,7 @@ function Original({ content }: { content: string }) {
  * (first line = title) and can be changed freely before saving.
  */
 export function BrainstormConvertDialogs({ target, onClose, onConverted }: BrainstormConvertDialogsProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const createTask = useCreateTask();
   const process = useProcessBrainstorm();
@@ -50,11 +52,11 @@ export function BrainstormConvertDialogs({ target, onClose, onConverted }: Brain
     createTask.mutate(values, {
       onSuccess: (task) => {
         process.mutate({ id: target.item.id, taskId: String(task.id) });
-        toast.success("Moved to your tasks", { action: { label: "Open", onClick: () => navigate("/tasks") } });
+        toast.success(t("brainstorms.toast.movedToTasks"), { action: { label: t("brainstorms.toast.open"), onClick: () => navigate("/tasks") } });
         onConverted?.(target);
         onClose();
       },
-      onError: (error) => toast.error(`Couldn't create the task: ${error.message}`),
+      onError: (error) => toast.error(t("brainstorms.toast.taskFailed", { message: error.message })),
     });
   };
 
@@ -63,8 +65,8 @@ export function BrainstormConvertDialogs({ target, onClose, onConverted }: Brain
       <ResponsiveModal
         open={target?.kind === "task"}
         onOpenChange={(open) => !open && onClose()}
-        title={<span className="text-lg font-semibold leading-none">Turn into a task</span>}
-        description="Give it a clear title and the details you need. It leaves your inbox once saved."
+        title={<span className="text-lg font-semibold leading-none">{t("brainstorms.convert.taskTitle")}</span>}
+        description={t("brainstorms.convert.taskDescription")}
         preventOutsideClose
       >
         {item && taskFields && (
@@ -76,7 +78,7 @@ export function BrainstormConvertDialogs({ target, onClose, onConverted }: Brain
               key={item.id}
               initialValues={{ title: taskFields.title, description: taskFields.description || null }}
               onSubmit={handleTask}
-              submitLabel="Create task"
+              submitLabel={t("brainstorms.convert.createTask")}
               isPending={createTask.isPending}
               onCancel={onClose}
             />

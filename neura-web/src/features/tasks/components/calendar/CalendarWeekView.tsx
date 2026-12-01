@@ -6,6 +6,7 @@ import AddNewTask from "@/features/tasks/components/AddTask";
 import { CalendarWeekTaskCard } from "@/features/tasks/components/calendar/CalendarWeekTaskCard";
 import { dayKey } from "@/features/tasks/utils/calendar";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   days: Date[];
@@ -15,6 +16,7 @@ interface Props {
 
 // Seven columns on md+, a stacked agenda (one card per day) on mobile
 export function CalendarWeekView({ days, tasksByDay, onSelectDay }: Props) {
+  const { t } = useTranslation();
   return (
     <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-7 gap-2 md:gap-0 md:rounded-xl md:border md:border-border md:overflow-hidden md:bg-card md:shadow-xs">
       {days.map((day) => {
@@ -29,7 +31,7 @@ export function CalendarWeekView({ days, tasksByDay, onSelectDay }: Props) {
             aria-label={format(day, "EEEE, MMMM d")}
             className={cn(
               "group flex flex-col min-h-0 min-w-0",
-              "rounded-xl border border-border bg-card md:rounded-none md:border-0 md:border-r md:last:border-r-0",
+              "rounded-xl border border-border bg-card md:rounded-none md:border-0 md:border-e md:last:border-e-0",
               isWeekend(day) && "md:bg-muted/20",
               today && "border-primary/50 md:bg-primary/5",
             )}
@@ -63,8 +65,8 @@ export function CalendarWeekView({ days, tasksByDay, onSelectDay }: Props) {
                 </span>
               </button>
 
-              <span className="ml-auto md:ml-0 text-[10px] text-muted-foreground tabular-nums">
-                {dayTasks.length === 0 ? "No tasks" : `${done}/${dayTasks.length} done`}
+              <span className="ms-auto md:ms-0 text-[10px] text-muted-foreground tabular-nums">
+                {dayTasks.length === 0 ? t("tasks.calendar.noTasks") : t("tasks.calendar.dayDone", { done, total: dayTasks.length })}
               </span>
             </div>
 
@@ -87,7 +89,7 @@ export function CalendarWeekView({ days, tasksByDay, onSelectDay }: Props) {
                       dayTasks.length > 0 && "md:opacity-0 md:group-hover:opacity-100",
                     )}
                   >
-                    <Plus className="size-3.5" /> Add task
+                    <Plus className="size-3.5" /> {t("tasks.calendar.addTask")}
                   </Button>
                 }
               />

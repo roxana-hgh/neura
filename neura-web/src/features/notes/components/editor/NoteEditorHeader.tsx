@@ -11,6 +11,7 @@ import type { SaveStatus } from "@/features/notes/hooks/useNoteAutosave";
 import { NOTE_COLOR_OPTIONS, NOTE_COLORS } from "@/features/notes/utils/colorMapper";
 import type { colors } from "@/types/color";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface NoteEditorHeaderProps {
   status: SaveStatus;
@@ -32,6 +33,7 @@ function NoteEditorHeader({
   onDelete,
   onRemind,
 }: NoteEditorHeaderProps) {
+  const { t } = useTranslation();
   return (
     <div className="flex h-14 items-center gap-1 px-2 sm:px-3">
       <Button
@@ -42,7 +44,7 @@ function NoteEditorHeader({
         onClick={onBack}
       >
         <ArrowLeft className="size-[18px]" />
-        <span className="hidden sm:inline">Notes</span>
+        <span className="hidden sm:inline">{t("notes.header.notes")}</span>
       </Button>
 
       <div className="flex-1" />
@@ -57,8 +59,8 @@ function NoteEditorHeader({
             variant="ghost"
             size="icon"
             className="rounded-full"
-            aria-label="Note color"
-            title="Note color"
+            aria-label={t("notes.header.noteColor")}
+            title={t("notes.header.noteColor")}
           >
             <span
               className={cn(
@@ -69,7 +71,7 @@ function NoteEditorHeader({
           </Button>
         </PopoverTrigger>
         <PopoverContent align="end" className="w-auto rounded-xl p-3">
-          <p className="mb-2 text-xs font-medium text-muted-foreground">Note color</p>
+          <p className="mb-2 text-xs font-medium text-muted-foreground">{t("notes.header.noteColor")}</p>
           <div className="grid grid-cols-4 gap-2">
             {NOTE_COLOR_OPTIONS.map((value) => (
               <button
@@ -98,7 +100,7 @@ function NoteEditorHeader({
             variant="ghost"
             size="icon"
             className="rounded-full"
-            aria-label="More options"
+            aria-label={t("notes.header.moreOptions")}
           >
             <MoreVertical className="size-[18px]" />
           </Button>
@@ -106,11 +108,11 @@ function NoteEditorHeader({
         <DropdownMenuContent align="end" className="min-w-40">
           {onRemind && (
             <DropdownMenuItem onSelect={onRemind}>
-              <Bell /> Remind me
+              <Bell /> {t("notes.header.remindMe")}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-            <Trash2 /> Delete note
+            <Trash2 /> {t("notes.header.deleteNote")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -119,6 +121,7 @@ function NoteEditorHeader({
 }
 
 function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry: () => void }) {
+  const { t } = useTranslation();
   if (status === "idle") return null;
 
   if (status === "error") {
@@ -126,10 +129,10 @@ function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry: () =>
       <button
         type="button"
         onClick={onRetry}
-        className="mr-1 flex cursor-pointer items-center gap-1.5 rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive"
+        className="me-1 flex cursor-pointer items-center gap-1.5 rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive"
       >
         <AlertCircle className="size-3.5" />
-        Not saved · Retry
+        {t("notes.header.notSaved")}
       </button>
     );
   }
@@ -137,7 +140,7 @@ function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry: () =>
   const saving = status === "saving" || status === "pending";
   return (
     <span
-      className="mr-1 flex items-center gap-1.5 px-1 text-xs text-muted-foreground"
+      className="me-1 flex items-center gap-1.5 px-1 text-xs text-muted-foreground"
       aria-live="polite"
     >
       {saving ? (
@@ -145,7 +148,7 @@ function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry: () =>
       ) : (
         <Cloud className="size-3.5" />
       )}
-      {saving ? "Saving…" : "Saved"}
+      {saving ? t("notes.header.saving") : t("notes.header.saved")}
     </span>
   );
 }

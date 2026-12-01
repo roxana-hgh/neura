@@ -3,6 +3,7 @@ import { AlarmClock, CalendarCheck, CircleDashed, CircleCheck } from "lucide-rea
 import StatTile from "@/components/shared/StatTile";
 import type { Task } from "@/features/tasks/types/task";
 import { getTaskStats } from "@/features/tasks/utils/taskStats";
+import { useTranslation } from "react-i18next";
 
 interface TasksSummaryProps {
   tasks: Task[] | undefined;
@@ -10,6 +11,7 @@ interface TasksSummaryProps {
 }
 
 function TasksSummary({ tasks, isLoading }: TasksSummaryProps) {
+  const { t } = useTranslation();
   const stats = useMemo(() => getTaskStats(tasks ?? []), [tasks]);
 
   return (
@@ -17,32 +19,32 @@ function TasksSummary({ tasks, isLoading }: TasksSummaryProps) {
       <StatTile
         isLoading={isLoading}
         icon={<CircleDashed className="size-3.5" />}
-        label="Open"
+        label={t("tasks.summary.open")}
         value={stats.open}
-        hint="tasks still to do"
+        hint={t("tasks.summary.openHint")}
       />
       <StatTile
         isLoading={isLoading}
         icon={<CalendarCheck className="size-3.5 text-primary" />}
-        label="Due today"
+        label={t("tasks.summary.dueToday")}
         value={stats.dueToday}
-        hint={stats.dueToday ? "on today's plate" : "Nothing due today"}
+        hint={stats.dueToday ? t("tasks.summary.dueTodayHint") : t("tasks.summary.nothingDue")}
       />
       <StatTile
         isLoading={isLoading}
         icon={<AlarmClock className="size-3.5 text-rose-500" />}
-        label="Overdue"
+        label={t("tasks.summary.overdue")}
         value={
           <span className={stats.overdue ? "text-rose-600 dark:text-rose-400" : undefined}>{stats.overdue}</span>
         }
-        hint={stats.overdue ? "need a new date" : "You're on track"}
+        hint={stats.overdue ? t("tasks.summary.overdueHint") : t("tasks.summary.onTrack")}
       />
       <StatTile
         isLoading={isLoading}
         icon={<CircleCheck className="size-3.5 text-emerald-500" />}
-        label="Done"
+        label={t("tasks.summary.done")}
         value={stats.doneThisWeek}
-        hint="completed in the last 7 days"
+        hint={t("tasks.summary.doneHint")}
       />
     </div>
   );

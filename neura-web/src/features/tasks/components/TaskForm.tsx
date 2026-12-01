@@ -35,6 +35,8 @@ import { cn } from "@/lib/utils";
 import TimePicker from "@/components/shared/TimePicker";
 import { ModalActions, ModalBody } from "@/components/shared/ResponsiveModal";
 import MoreOptions from "@/components/shared/MoreOptions";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n/i18n";
 
 interface IProps {
   initialValues?: Partial<Task>;
@@ -56,14 +58,19 @@ function formatDateValue(value: Date | null | undefined): string {
 
 /** "Today", "Tomorrow" or "Tue, Nov 10", plus " · 2:30 PM" when a time is set */
 function formatDueChip(date: Date | undefined, time: string | null): string {
-  if (!date) return "Due date";
-  const day = isToday(date) ? "Today" : isTomorrow(date) ? "Tomorrow" : format(date, "EEE, MMM d");
+  if (!date) return i18n.t("tasks.form.dueDate");
+  const day = isToday(date)
+    ? i18n.t("tasks.due.today")
+    : isTomorrow(date)
+      ? i18n.t("tasks.due.tomorrow")
+      : format(date, "EEE, MMM d");
   return time ? `${day} · ${formatDueTime(time)}` : day;
 }
 
 const chipClass = "h-7 gap-1.5 px-3 text-xs font-normal";
 
 function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPending, onCancel }: IProps) {
+  const { t } = useTranslation();
   const lists = useTasksStore((s) => s.lists);
   const { data: allTags } = useTaskTags();
   // the task's own tags render right away, before GET /tasks/tags answers
@@ -182,9 +189,9 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
 
   // what the folded part holds, so it isn't a black box
   const extras = [
-    repeatValue.repeat !== "none" && "Repeat",
-    tagIds.length > 0 && `${tagIds.length} ${tagIds.length === 1 ? "tag" : "tags"}`,
-    !!description && "Description",
+    repeatValue.repeat !== "none" && t("tasks.repeat.label"),
+    tagIds.length > 0 && t("tasks.form.tagCount", { count: tagIds.length }),
+    !!description && t("tasks.form.description"),
   ].filter(Boolean) as string[];
 
   return (
@@ -203,7 +210,7 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
         {/* ── Title ── */}
         <div>
           <Label htmlFor="task-title" className="sr-only">
-            Title
+            {t("tasks.form.title")}
           </Label>
           <Input
             id="task-title"
@@ -211,7 +218,7 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
             autoFocus
             autoComplete="off"
             enterKeyHint="done"
-            placeholder="What needs to be done?"
+            placeholder={t("tasks.form.titlePlaceholder")}
             className="h-11 text-base md:text-base"
           />
           {errors.title && <p className="mt-1.5 text-xs font-medium text-destructive">{errors.title.message}</p>}
@@ -226,7 +233,7 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
                 type="button"
                 variant="outline"
                 className={cn(chipClass, date && "border-primary/40 bg-primary/5")}
-                aria-label="Due date"
+                aria-label={t("tasks.form.dueDate")}
               >
                 <CalendarIcon className="size-3.5" />
                 {formatDueChip(date, dueTime)}
@@ -235,8 +242,8 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
             <PopoverContent className="w-auto space-y-3 p-3" align="start" sideOffset={8}>
               <Input
                 value={dateInput}
-                placeholder="Tomorrow 8pm, next week…"
-                aria-label="Type a date"
+                placeholder={t("tasks.form.datePlaceholder")}
+                aria-label={t("tasks.form.typeDate")}
                 autoComplete="off"
                 onChange={(e) => {
                   const nextValue = e.target.value;
@@ -274,15 +281,15 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
               />
               <div>
                 <Label className="mb-1.5 block text-xs text-muted-foreground">
-                  {date ? "Time (optional)" : "Pick a date first"}
+                  {date ? t("tasks.form.timeOptional") : t("tasks.form.pickDateFirst")}
                 </Label>
                 <TimePicker
                   value={date ? dueTime : null}
                   onChange={setDueTime}
                   disabled={!date}
-                  hint="Due by"
-                  placeholder="All day"
-                  aria-label="Deadline time"
+                  hint={t("tasks.form.dueBy")}
+                  placeholder={t("tasks.form.allDay")}
+                  aria-label={t("tasks.form.deadlineTime")}
                 />
                 {errors.due_time && <p className="mt-1.5 text-xs font-medium text-destructive">{errors.due_time.message}</p>}
               </div>
@@ -298,10 +305,10 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
                     setDueTime(null);
                   }}
                 >
-                  Clear
+                  {t("common.clear")}
                 </Button>
                 <Button type="button" size="sm" onClick={() => setDateOpen(false)}>
-                  Done
+                  {t("common.done")}
                 </Button>
               </div>
             </PopoverContent>
@@ -314,7 +321,7 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
             render={({ field }) => (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button type="button" variant="outline" className={chipClass} aria-label="Priority">
+                  <Button type="button" variant="outline" className={chipClass} aria-label={t("tasks.priority.label")}>
                     <span className={cn("size-2 rounded-full", PRIORITY_STYLES[priority].dot)} />
                     {PRIORITY_STYLES[priority].label}
                   </Button>
@@ -344,14 +351,14 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
                     type="button"
                     variant="outline"
                     className={cn(chipClass, "max-w-48")}
-                    aria-label="List"
+                    aria-label={t("tasks.form.list")}
                   >
                     {currentList ? (
                       <span className={cn("size-2 shrink-0 rounded-full", getListColorClass(currentList.color))} />
                     ) : (
                       <Folder className="size-3.5" />
                     )}
-                    <span className="truncate">{currentList?.name ?? "No list"}</span>
+                    <span className="truncate">{currentList?.name ?? t("tasks.form.noList")}</span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="max-h-64 overflow-y-auto">
@@ -361,7 +368,7 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
                     onValueChange={(val) => field.onChange(val === "none" ? null : val)}
                   >
                     <DropdownMenuRadioItem value="none">
-                      <span className="text-muted-foreground">No list</span>
+                      <span className="text-muted-foreground">{t("tasks.form.noList")}</span>
                     </DropdownMenuRadioItem>
                     {lists.map((list) => (
                       <DropdownMenuRadioItem key={list.id} value={String(list.id)}>
@@ -390,7 +397,7 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
 
             {/* Tags */}
             <div>
-              <Label className="mb-2">Tags</Label>
+              <Label className="mb-2">{t("tasks.form.tags")}</Label>
               <Controller
                 name="tag_ids"
                 control={control}
@@ -417,7 +424,7 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
                             className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                           >
                             <Plus className="size-3" />
-                            {ids.length ? "Add" : "Add tags"}
+                            {ids.length ? t("common.add") : t("tasks.form.addTags")}
                           </button>
                         }
                       />
@@ -430,12 +437,12 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
             {/* Description */}
             <div>
               <Label htmlFor="task-description" className="mb-2">
-                Description
+                {t("tasks.form.description")}
               </Label>
               <Textarea
                 id="task-description"
                 {...register("description")}
-                placeholder="Add a description..."
+                placeholder={t("tasks.form.descriptionPlaceholder")}
                 className="max-h-40"
               />
               {errors.description && (

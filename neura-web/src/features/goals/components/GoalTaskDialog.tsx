@@ -11,11 +11,13 @@ import { useUpdateGoalTask } from "@/features/goals/hooks/useGoals";
 import { goalTaskFormSchema, type GoalTaskFormValues } from "@/features/goals/schemas/goal.schema";
 import type { GoalTask } from "@/features/goals/types/goal";
 import { toast } from "@/lib/toast";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n/i18n";
 
 const PRIORITIES = [
-  { value: "high", label: "High", dot: "bg-rose-500" },
-  { value: "medium", label: "Medium", dot: "bg-amber-500" },
-  { value: "low", label: "Low", dot: "bg-sky-500" },
+  { value: "high", get label() { return i18n.t("tasks.priority.high"); }, dot: "bg-rose-500" },
+  { value: "medium", get label() { return i18n.t("tasks.priority.medium"); }, dot: "bg-amber-500" },
+  { value: "low", get label() { return i18n.t("tasks.priority.low"); }, dot: "bg-sky-500" },
 ] as const;
 
 const toValues = (task: GoalTask | null): GoalTaskFormValues => ({
@@ -34,6 +36,7 @@ export function GoalTaskDialog({ goalId, task, open, onOpenChange }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const update = useUpdateGoalTask();
   const { register, control, handleSubmit, reset, formState: { errors, isDirty } } = useForm<GoalTaskFormValues>({
     resolver: zodResolver(goalTaskFormSchema),
@@ -62,7 +65,7 @@ export function GoalTaskDialog({ goalId, task, open, onOpenChange }: {
       },
       {
         onSuccess: () => {
-          toast.success("Task saved");
+          toast.success(t("goals.toast.taskSaved"));
           onOpenChange(false);
         },
       },
@@ -74,26 +77,26 @@ export function GoalTaskDialog({ goalId, task, open, onOpenChange }: {
       open={open}
       onOpenChange={onOpenChange}
       preventOutsideClose
-      title={<span className="text-lg font-semibold leading-none">Edit task</span>}
-      description="Changes show everywhere this task appears."
-      headerExtra={<p className="text-sm text-muted-foreground">Changes show everywhere this task appears.</p>}
+      title={<span className="text-lg font-semibold leading-none">{t("goals.taskDialog.title")}</span>}
+      description={t("goals.taskDialog.description")}
+      headerExtra={<p className="text-sm text-muted-foreground">{t("goals.taskDialog.description")}</p>}
     >
       <form onSubmit={handleSubmit(submit)} className="flex min-h-0 flex-1 flex-col">
         <ModalBody className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="goal-task-title">Title</Label>
+            <Label htmlFor="goal-task-title">{t("goals.taskDialog.name")}</Label>
             <Input id="goal-task-title" dir="auto" maxLength={100} {...register("title")} />
             {errors.title && <p className="text-xs text-destructive">{errors.title.message}</p>}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="goal-task-description">Notes</Label>
+            <Label htmlFor="goal-task-description">{t("goals.taskDialog.notes")}</Label>
             <Textarea
               id="goal-task-description"
               dir="auto"
               rows={3}
               maxLength={1000}
-              placeholder="Optional details"
+              placeholder={t("goals.taskDialog.notesPlaceholder")}
               {...register("description")}
             />
             {errors.description && <p className="text-xs text-destructive">{errors.description.message}</p>}
@@ -101,12 +104,12 @@ export function GoalTaskDialog({ goalId, task, open, onOpenChange }: {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="goal-task-due">Due date</Label>
+              <Label htmlFor="goal-task-due">{t("goals.taskDialog.dueDate")}</Label>
               <Input id="goal-task-due" type="date" {...register("dueDate")} />
               {errors.dueDate && <p className="text-xs text-destructive">{errors.dueDate.message}</p>}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="goal-task-priority">Priority</Label>
+              <Label htmlFor="goal-task-priority">{t("goals.taskDialog.priority")}</Label>
               <Controller
                 control={control}
                 name="priority"
@@ -135,15 +138,15 @@ export function GoalTaskDialog({ goalId, task, open, onOpenChange }: {
               <Label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border p-3 font-normal">
                 <Checkbox className="mt-0.5" checked={field.value} onCheckedChange={(c) => field.onChange(!!c)} />
                 <span className="space-y-0.5">
-                  <span className="block text-sm">Also show in my Tasks list</span>
-                  <span className="block text-xs text-muted-foreground">Off: the task only lives on this goal.</span>
+                  <span className="block text-sm">{t("goals.taskDialog.showInTasks")}</span>
+                  <span className="block text-xs text-muted-foreground">{t("goals.taskDialog.showInTasksHint")}</span>
                 </span>
               </Label>
             )}
           />
         </ModalBody>
 
-        <ModalActions submitLabel="Save" busy={update.isPending} onCancel={() => onOpenChange(false)} />
+        <ModalActions submitLabel={t("common.save")} busy={update.isPending} onCancel={() => onOpenChange(false)} />
       </form>
     </ResponsiveModal>
   );

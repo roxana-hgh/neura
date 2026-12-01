@@ -2,6 +2,7 @@ import { differenceInCalendarDays, format, isThisYear, startOfDay, subDays } fro
 import type { Task } from "@/features/tasks/types/task";
 import { isPastDue } from "@/features/tasks/utils/dueDate";
 import { formatDueTime } from "@/lib/time";
+import i18n from "@/i18n/i18n";
 
 export type DueTone = "overdue" | "today" | "soon" | "later" | "none";
 
@@ -12,7 +13,7 @@ export interface DueInfo {
 
 /** Human label for a task's due date: "Today", "Today · 2:30 PM", "Tomorrow", "Mon", "Oct 30"… */
 export function getDueInfo(task: Task, now = new Date()): DueInfo {
-  if (!task.due_date) return { label: "No date", tone: "none" };
+  if (!task.due_date) return { label: i18n.t("tasks.due.noDate"), tone: "none" };
   const info = getDueDayInfo(task, task.due_date, now);
   if (!task.due_time) return info;
   // a deadline earlier today is already overdue
@@ -25,9 +26,9 @@ function getDueDayInfo(task: Task, dueDate: string, now: Date): DueInfo {
   const days = differenceInCalendarDays(due, startOfDay(now));
   const date = format(due, isThisYear(due) ? "MMM d" : "MMM d, yyyy");
 
-  if (days === 0) return { label: "Today", tone: task.completed ? "later" : "today" };
-  if (days === 1) return { label: "Tomorrow", tone: "soon" };
-  if (days === -1) return { label: "Yesterday", tone: task.completed ? "later" : "overdue" };
+  if (days === 0) return { label: i18n.t("tasks.due.today"), tone: task.completed ? "later" : "today" };
+  if (days === 1) return { label: i18n.t("tasks.due.tomorrow"), tone: "soon" };
+  if (days === -1) return { label: i18n.t("tasks.due.yesterday"), tone: task.completed ? "later" : "overdue" };
   if (days < 0) return { label: date, tone: task.completed ? "later" : "overdue" };
   if (days < 7) return { label: format(due, "EEEE"), tone: "soon" };
   return { label: date, tone: "later" };

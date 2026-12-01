@@ -7,6 +7,7 @@ import { MarkdownMessage } from "@/features/assistant/components/MarkdownMessage
 import { ActionBadge } from "@/features/assistant/components/ActionBadge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface ChatMessageProps {
   message: ChatMessageType;
@@ -15,6 +16,7 @@ interface ChatMessageProps {
 }
 
 function CopyButton({ text }: { text: string }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -33,8 +35,8 @@ function CopyButton({ text }: { text: string }) {
       variant="ghost"
       size="icon"
       onClick={handleCopy}
-      aria-label={copied ? "Copied" : "Copy message"}
-      title={copied ? "Copied" : "Copy"}
+      aria-label={copied ? t("assistant.copied") : t("assistant.copyMessage")}
+      title={copied ? t("assistant.copied") : t("assistant.copy")}
       className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
     >
       {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
@@ -43,6 +45,7 @@ function CopyButton({ text }: { text: string }) {
 }
 
 export function ChatMessage({ message, onRetry, retryDisabled }: ChatMessageProps) {
+  const { t } = useTranslation();
   const isUser = message.role === "user";
   const time = message.createdAt ? format(message.createdAt, "HH:mm") : null;
 
@@ -91,8 +94,8 @@ export function ChatMessage({ message, onRetry, retryDisabled }: ChatMessageProp
               onClick={() => onRetry(message.id)}
               className="rounded-full"
             >
-              <RotateCcw className="mr-1 h-3 w-3" />
-              Try again
+              <RotateCcw className="me-1 h-3 w-3" />
+              {t("assistant.tryAgain")}
             </Button>
           )}
         </div>
@@ -114,7 +117,7 @@ export function ChatMessage({ message, onRetry, retryDisabled }: ChatMessageProp
         </div>
       )}
 
-      <div className="-ml-1.5 -mt-1">{metaRow}</div>
+      <div className="-ms-1.5 -mt-1">{metaRow}</div>
     </div>
   );
 }

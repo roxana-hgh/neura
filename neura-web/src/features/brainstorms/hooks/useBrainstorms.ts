@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tansta
 import { api } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import type { Brainstorm, BrainstormStatus } from "@/features/brainstorms/types/brainstorm";
+import i18n from "@/i18n/i18n";
 
 const KEY = ["brainstorms"] as const;
 
@@ -28,7 +29,7 @@ export function useCreateBrainstorm() {
   return useMutation({
     mutationFn: async (content: string) => (await api.post<Brainstorm>("/brainstorms", { content })).data,
     onSuccess: () => invalidate(qc),
-    onError: () => toast.error("Couldn't save it, try again"),
+    onError: () => toast.error(i18n.t("brainstorms.toast.saveFailed")),
   });
 }
 
@@ -38,7 +39,7 @@ export function useUpdateBrainstorm() {
     mutationFn: async ({ id, content }: { id: string; content: string }) =>
       (await api.patch<Brainstorm>(`/brainstorms/${id}`, { content })).data,
     onSuccess: () => invalidate(qc),
-    onError: () => toast.error("Couldn't save the change"),
+    onError: () => toast.error(i18n.t("brainstorms.toast.changeFailed")),
   });
 }
 
@@ -60,7 +61,7 @@ export function useProcessBrainstorm() {
     onMutate: ({ id }) => removeFromInbox(qc, id),
     onError: (_e, _v, rollback) => {
       rollback?.();
-      toast.error("Couldn't move it out of the inbox");
+      toast.error(i18n.t("brainstorms.toast.moveFailed"));
     },
     onSettled: () => invalidate(qc),
   });
@@ -71,7 +72,7 @@ export function useRestoreBrainstorm() {
   return useMutation({
     mutationFn: async (id: string) => (await api.post<Brainstorm>(`/brainstorms/${id}/restore`)).data,
     onSuccess: () => invalidate(qc),
-    onError: () => toast.error("Couldn't restore it"),
+    onError: () => toast.error(i18n.t("brainstorms.toast.restoreFailed")),
   });
 }
 
@@ -84,7 +85,7 @@ export function useDeleteBrainstorm() {
     onMutate: (id) => removeFromInbox(qc, id),
     onError: (_e, _v, rollback) => {
       rollback?.();
-      toast.error("Couldn't delete it");
+      toast.error(i18n.t("brainstorms.toast.deleteFailed"));
     },
     onSettled: () => invalidate(qc),
   });
@@ -95,6 +96,6 @@ export function useClearProcessed() {
   return useMutation({
     mutationFn: async () => (await api.delete<{ deleted: number }>("/brainstorms/processed")).data,
     onSuccess: () => invalidate(qc),
-    onError: () => toast.error("Couldn't clear the history"),
+    onError: () => toast.error(i18n.t("brainstorms.toast.clearFailed")),
   });
 }

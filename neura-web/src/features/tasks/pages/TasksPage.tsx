@@ -15,8 +15,10 @@ import TaskSectionsSkeleton from "@/features/tasks/components/task-list/TaskSect
 import TagFilter from "@/features/tasks/components/tags/TagFilter";
 import ActiveTagFilters from "@/features/tasks/components/tags/ActiveTagFilters";
 import { filterTasksByTags } from "@/features/tasks/utils/taskTags";
+import { useTranslation } from "react-i18next";
 
 function TasksPage() {
+  const { t } = useTranslation();
   const { data: allTasks, isPending, isPlaceholderData } = useTasks();
   const isSearching = useTasksStore((s) => s.search.length > 0);
   const hideGoalTasks = useTasksStore((s) => s.hideGoalTasks);
@@ -27,14 +29,14 @@ function TasksPage() {
   const goalTaskCount = allTasks?.filter((t) => t.goal).length ?? 0;
   const pageTasks = hideGoalTasks ? allTasks?.filter((t) => !t.goal) : allTasks;
   const tasks = filterTasksByTags(pageTasks, tagFilter, tagMatch);
-  const goalFilterLabel = hideGoalTasks ? "Show tasks from goals" : "Hide tasks from goals";
+  const goalFilterLabel = hideGoalTasks ? t("tasks.page.showGoalTasks") : t("tasks.page.hideGoalTasks");
 
   return (
     <div className="tasks-page container mx-auto space-y-5">
       <PageHeader
-        eyebrow="Tasks"
-        title="All tasks"
-        description="Everything on your plate, across all your lists."
+        eyebrow={t("tasks.page.eyebrow")}
+        title={t("tasks.page.title")}
+        description={t("tasks.page.description")}
         actions={
           <>
             <TasksSearch className="order-last w-full sm:order-first sm:w-60" />
@@ -51,7 +53,7 @@ function TasksPage() {
                   className={cn("cursor-pointer gap-1 px-2.5", hideGoalTasks && "text-muted-foreground")}
                 >
                   <Target className="size-3.5" />
-                  <span className={cn(hideGoalTasks && "line-through text-xs")}>Goals</span>
+                  <span className={cn(hideGoalTasks && "line-through text-xs")}>{t("tasks.page.goals")}</span>
                   {goalTaskCount > 0 && <span className="text-xs tabular-nums text-muted-foreground">{goalTaskCount}</span>}
                 </Toggle>
               </TooltipTrigger>
@@ -61,7 +63,7 @@ function TasksPage() {
             <AddNewTask
               trigger={
                 <Button type="button" size="sm">
-                  <Plus /> New task
+                  <Plus /> {t("tasks.page.newTask")}
                 </Button>
               }
             />
@@ -78,7 +80,7 @@ function TasksPage() {
         <TaskSectionsSkeleton />
       ) : (
         <div className={cn("transition-opacity", isPlaceholderData && "opacity-60")}>
-          <TaskSections tasks={tasks} mainLabel="Upcoming" />
+          <TaskSections tasks={tasks} mainLabel={t("tasks.sections.upcoming")} />
         </div>
       )}
     </div>

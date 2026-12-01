@@ -4,6 +4,7 @@ import type { Note, NoteLinkOptions, NoteLinksInput, NoteLinkTarget } from "@/fe
 import { stripHtml } from "@/features/notes/utils/textPreview";
 import { api } from "@/lib/api";
 import { toast } from "@/lib/toast";
+import i18n from "@/i18n/i18n";
 
 export const NOTES_LIST_KEY = ["notes", "list"] as const;
 
@@ -101,6 +102,6 @@ export const useSetNoteLinks = () => {
       void qc.invalidateQueries({ queryKey: ["notes"] });
       void qc.invalidateQueries({ queryKey: ["goals"] });
     },
-    onError: () => toast.error("Couldn't update the note's links"),
+    onError: () => toast.error(i18n.t("notes.toast.linksFailed")),
   });
 };

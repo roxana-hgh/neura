@@ -32,10 +32,10 @@ function TasksList({ label, tasks, defaultOpen = true, showCount = false, tone =
       <CollapsibleTrigger asChild>
         <button
           type="button"
-          className="flex w-full cursor-pointer items-center gap-1.5 rounded-md px-1 py-1.5 text-left"
+          className="flex w-full cursor-pointer items-center gap-1.5 rounded-md px-1 py-1.5 text-start"
         >
           <ChevronRight
-            className="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-90"
+            className="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-90 rtl:group-data-[state=open]:-rotate-90"
           />
           <h2
             className={cn(

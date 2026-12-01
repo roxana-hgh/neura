@@ -1,12 +1,13 @@
 import { differenceInMinutes, format, isToday } from "date-fns";
 import type { Reminder } from "@/features/reminders/types/reminder";
+import i18n from "@/i18n/i18n";
 
 /** Second line under a due reminder: what it's about, or how late it is. */
 export function reminderSubtitle(r: Reminder, now = new Date()): string {
   if (r.description?.trim()) return r.description.trim();
-  if (r.task) return `Task · ${r.task.title}`;
-  if (r.goal) return `Goal · ${r.goal.title}`;
-  if (r.note) return `Note · ${r.note.title}`;
+  if (r.task) return i18n.t("notifications.link.task", { title: r.task.title });
+  if (r.goal) return i18n.t("notifications.link.goal", { title: r.goal.title });
+  if (r.note) return i18n.t("notifications.link.note", { title: r.note.title });
   return dueLabel(r.nextAt, now);
 }
 
@@ -14,10 +15,10 @@ export function reminderSubtitle(r: Reminder, now = new Date()): string {
 export function dueLabel(iso: string, now = new Date()): string {
   const at = new Date(iso);
   const mins = differenceInMinutes(now, at);
-  if (mins < 1) return "Due now";
-  if (mins < 60) return `${mins} min late`;
-  if (mins < 6 * 60) return `${Math.floor(mins / 60)} h late`;
-  return isToday(at) ? `Since ${format(at, "h:mm a")}` : `Since ${format(at, "MMM d")}`;
+  if (mins < 1) return i18n.t("notifications.late.dueNow");
+  if (mins < 60) return i18n.t("notifications.late.minutes", { count: mins });
+  if (mins < 6 * 60) return i18n.t("notifications.late.hours", { count: Math.floor(mins / 60) });
+  return i18n.t("notifications.late.since", { when: isToday(at) ? format(at, "h:mm a") : format(at, "MMM d") });
 }
 
 // Reminders already announced in this browser, as "id@nextAt" (a snooze or the next

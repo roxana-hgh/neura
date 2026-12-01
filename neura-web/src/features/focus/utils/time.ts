@@ -1,11 +1,14 @@
+import { format } from "date-fns";
+import i18n from "@/i18n/i18n";
+
 export function formatDuration(totalSeconds: number): string {
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
 
-  if (hours > 0) return `${hours}h ${minutes}m`;
-  if (minutes > 0) return `${minutes}m ${seconds}s`;
-  return `${seconds}s`;
+  if (hours > 0) return i18n.t("focus.duration.hm", { h: hours, m: minutes });
+  if (minutes > 0) return i18n.t("focus.duration.ms", { m: minutes, s: seconds });
+  return i18n.t("focus.duration.s", { s: seconds });
 }
 
 export function formatClock(totalSeconds: number) {
@@ -18,12 +21,12 @@ export function formatClock(totalSeconds: number) {
 }
 
 export const TAG_LABELS: Record<string, string> = {
-  work: "Work",
-  personal: "Personal",
-  study: "Study",
-  break: "Break",
-  other: "Other",
-  untagged: "Untagged",
+  get work() { return i18n.t("focus.tags.work"); },
+  get personal() { return i18n.t("focus.tags.personal"); },
+  get study() { return i18n.t("focus.tags.study"); },
+  get break() { return i18n.t("focus.tags.break"); },
+  get other() { return i18n.t("focus.tags.other"); },
+  get untagged() { return i18n.t("focus.tags.untagged"); },
 };
 
 export const TAG_COLORS: Record<string, string> = {
@@ -52,5 +55,5 @@ export function formatDurationClock(totalSeconds: number): string {
 }
 
 export function defaultSessionName(startTime: Date): string {
-  return `Focus session - ${startTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+  return i18n.t("focus.defaultName", { time: format(startTime, "HH:mm") });
 }

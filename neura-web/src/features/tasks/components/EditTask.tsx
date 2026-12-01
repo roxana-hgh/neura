@@ -7,6 +7,7 @@ import type { TaskFormValues } from "@/features/tasks/schemas/task.schema";
 import type { Task } from "@/features/tasks/types/task";
 import { useUpdateTask } from "@/features/tasks/hooks/useTasks";
 import { toast } from "@/lib/toast";
+import { useTranslation } from "react-i18next";
 
 interface IProps {
   task: Task;
@@ -15,6 +16,7 @@ interface IProps {
 }
 
 function EditTask({ task, trigger }: IProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   const { mutate: updateTask, isPending } = useUpdateTask();
@@ -24,11 +26,11 @@ function EditTask({ task, trigger }: IProps) {
       { id: task.id, values: data },
       {
         onSuccess: () => {
-          toast.success("Task updated successfully!");
+          toast.success(t("tasks.toast.updated"));
           setOpen(false);
         },
         onError: (error) => {
-          toast.error(`Error updating task: ${error.message}`);
+          toast.error(t("tasks.toast.updateError", { message: error.message }));
         },
       },
     );
@@ -38,8 +40,8 @@ function EditTask({ task, trigger }: IProps) {
     <ResponsiveModal
       open={open}
       onOpenChange={setOpen}
-      title={<span className="text-lg font-semibold leading-none">Edit task</span>}
-      description="Update the details of this task"
+      title={<span className="text-lg font-semibold leading-none">{t("tasks.form.editTitle")}</span>}
+      description={t("tasks.form.editDescription")}
       preventOutsideClose
       trigger={
         trigger ?? (
@@ -47,7 +49,7 @@ function EditTask({ task, trigger }: IProps) {
             type="button"
             size="icon-xs"
             variant="ghost"
-            aria-label="Edit task"
+            aria-label={t("tasks.form.editTitle")}
           >
             <Pencil className="w-4 h-4 text-muted-foreground" />
           </Button>
@@ -69,7 +71,7 @@ function EditTask({ task, trigger }: IProps) {
           repeat_until: task.repeat_until,
         }}
         onSubmit={submitHandler}
-        submitLabel="Save changes"
+        submitLabel={t("common.saveChanges")}
         isPending={isPending}
         onCancel={() => setOpen(false)}
       />

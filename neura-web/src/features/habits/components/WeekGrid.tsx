@@ -5,6 +5,7 @@ import { fromDayKey, getCellState, habitEndLabel, toDayKey } from "@/features/ha
 import { HabitCell } from "@/features/habits/components/HabitCell";
 import { HabitMenu, type HabitActions } from "@/features/habits/components/HabitMenu";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface WeekGridProps extends HabitActions {
   habits: Habit[];
@@ -18,13 +19,14 @@ const ROW_GRID =
   "grid grid-cols-7 sm:grid-cols-[minmax(9rem,1fr)_repeat(7,2.75rem)_7.5rem] items-center gap-x-1.5 sm:gap-x-2";
 
 export function WeekGrid({ habits, rangeStart, today, onToggle, onEdit, onDelete }: WeekGridProps) {
+  const { t } = useTranslation();
   const days = Array.from({ length: 7 }, (_, i) => toDayKey(addDays(fromDayKey(rangeStart), i)));
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
       {/* day header */}
       <div className={cn(ROW_GRID, "border-b border-border bg-muted/30 px-3 py-2.5 sm:px-4")}>
-        <span className="hidden text-xs font-medium text-muted-foreground sm:block">Habit</span>
+        <span className="hidden text-xs font-medium text-muted-foreground sm:block">{t("habits.week.habit")}</span>
         {days.map((key) => {
           const isToday = key === today;
           return (
@@ -43,7 +45,7 @@ export function WeekGrid({ habits, rangeStart, today, onToggle, onEdit, onDelete
             </div>
           );
         })}
-        <span className="hidden text-right text-xs font-medium text-muted-foreground sm:block">This week</span>
+        <span className="hidden text-end text-xs font-medium text-muted-foreground sm:block">{t("habits.week.thisWeek")}</span>
       </div>
 
       <div className="divide-y divide-border">
@@ -58,11 +60,11 @@ export function WeekGrid({ habits, rangeStart, today, onToggle, onEdit, onDelete
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{habit.title}</p>
                   <p className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                    <span className="inline-flex items-center gap-0.5 tabular-nums" title="Current streak">
+                    <span className="inline-flex items-center gap-0.5 tabular-nums" title={t("habits.currentStreak")}>
                       <Flame className={cn("size-3", habit.streak.current > 0 ? "text-orange-500" : "text-muted-foreground/60")} />
-                      {habit.streak.current}d streak
+                      {t("habits.week.streak", { count: habit.streak.current })}
                     </span>
-                    {habit.isArchived ? <span>· Archived</span> : endLabel && <span className="truncate">· {endLabel}</span>}
+                    {habit.isArchived ? <span>· {t("habits.archived")}</span> : endLabel && <span className="truncate">· {endLabel}</span>}
                   </p>
                 </div>
                 {/* mobile progress */}

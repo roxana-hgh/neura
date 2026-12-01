@@ -44,6 +44,9 @@ import { toast } from "@/lib/toast";
 import { ReminderFormDialog } from "@/features/reminders/components/ReminderFormDialog";
 import LinkedNotesSection from "@/features/notes/components/links/LinkedNotesSection";
 import AlertDialog from "@/components/shared/AlertDialog";
+import { useTranslation } from "react-i18next";
+import { PRIORITY_STYLES } from "@/features/tasks/utils/calendar";
+import { format } from "date-fns";
 
 interface IProps {
   task: Task;
@@ -54,6 +57,7 @@ interface IProps {
 }
 
 function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
+  const { t } = useTranslation();
   const [openState, setOpenState] = useState(false);
   const controlled = openProp !== undefined;
   const open = controlled ? openProp : openState;
@@ -140,11 +144,7 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
 
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return null;
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    return format(new Date(dateStr), "MMM d, yyyy");
   };
 
   const getPriorityColor = (priority: string) => {
@@ -183,14 +183,14 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
         variant="drawer"
         mobileHeight="tall"
         preventOutsideClose={editing}
-        description="Task details"
+        description={t("tasks.detail.description")}
         trigger={
           controlled
             ? undefined
             : (trigger ?? (
                 <button
                   type="button"
-                  aria-label="View task details"
+                  aria-label={t("tasks.detail.view")}
                   className={cn(
                     "text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 transition-all duration-200 hover:scale-110",
                     isOutdated && "opacity-60 text-muted-foreground",
@@ -202,7 +202,7 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
         }
         title={
           editing ? (
-            <span className="text-lg font-semibold leading-none">Edit task</span>
+            <span className="text-lg font-semibold leading-none">{t("tasks.form.editTitle")}</span>
           ) : (
             <div className="text-base font-normal tracking-tight">
               <div className="flex items-center gap-2.5 group">
@@ -259,7 +259,7 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
               repeat_weekdays: task.repeat_weekdays,
               repeat_until: task.repeat_until,
             }}
-            submitLabel="Save changes"
+            submitLabel={t("common.saveChanges")}
             isPending={isUpdating}
             onCancel={() => setEditing(false)}
             onSubmit={(values) =>
@@ -267,10 +267,10 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
                 { id: task.id, values },
                 {
                   onSuccess: () => {
-                    toast.success("Task updated successfully!");
+                    toast.success(t("tasks.toast.updated"));
                     setEditing(false);
                   },
-                  onError: (error) => toast.error(`Error updating task: ${error.message}`),
+                  onError: (error) => toast.error(t("tasks.toast.updateError", { message: error.message })),
                 },
               )
             }
@@ -289,7 +289,7 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
                         className="text-neutral-400 dark:text-neutral-500"
                       />
                       <span className="text-[9px] uppercase tracking-wide text-neutral-500 dark:text-neutral-500 font-medium">
-                        Due
+                        {t("tasks.due.label")}
                       </span>
                     </div>
                     <p
@@ -308,7 +308,7 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
                     {repeatLabel && (
                       <p
                         className="mt-0.5 flex items-center gap-1 text-[10px] text-neutral-500 dark:text-neutral-500"
-                        title={`Repeats: ${repeatLabel}`}
+                        title={t("tasks.repeat.repeats", { rule: repeatLabel })}
                       >
                         <Repeat size={10} className="shrink-0" />
                         <span className="truncate">{repeatLabel}</span>
@@ -325,13 +325,13 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
                       className="text-neutral-400 dark:text-neutral-500"
                     />
                     <span className="text-[9px] uppercase tracking-wide text-neutral-500 dark:text-neutral-500 font-medium">
-                      Priority
+                      {t("tasks.priority.label")}
                     </span>
                   </div>
                   <p
                     className={`text-xs font-medium capitalize ${getPriorityColor(task.priority)}`}
                   >
-                    {task.priority}
+                    {PRIORITY_STYLES[task.priority].label}
                   </p>
                 </div>
 
@@ -344,7 +344,7 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
                         className="text-neutral-400 dark:text-neutral-500"
                       />
                       <span className="text-[9px] uppercase tracking-wide text-neutral-500 dark:text-neutral-500 font-medium">
-                        List
+                        {t("tasks.form.list")}
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -362,7 +362,7 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
               {/* Tags */}
               <div className="space-y-1.5">
                 <h3 className="text-[10px] uppercase tracking-wide text-neutral-600 dark:text-neutral-400 font-medium">
-                  Tags
+                  {t("tasks.form.tags")}
                 </h3>
                 <TaskTagsEditor task={task} />
               </div>
@@ -371,7 +371,7 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
               {task.description && (
                 <div className="space-y-1.5">
                   <h3 className="text-[10px] uppercase tracking-wide text-neutral-600 dark:text-neutral-400 font-medium">
-                    Description
+                    {t("tasks.form.description")}
                   </h3>
                   <div className="relative rounded-md border border-neutral-300/50 dark:border-neutral-800/50 bg-neutral-50/40 dark:bg-neutral-800/20 p-3">
                     <p className="whitespace-pre-line text-xs text-neutral-700 dark:text-neutral-400 leading-relaxed">
@@ -389,7 +389,7 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <h3 className="text-[10px] uppercase tracking-wide text-neutral-600 dark:text-neutral-400 font-medium">
-                      Subtasks
+                      {t("tasks.detail.subtasks")}
                     </h3>
                     {totalSubtasks > 0 && (
                       <div className="flex items-center gap-2">
@@ -413,7 +413,7 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
                       className="flex cursor-pointer items-center gap-1 text-[11px] font-medium text-neutral-700 hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-400 transition-colors"
                     >
                       <Plus size={12} />
-                      Add
+                      {t("common.add")}
                     </button>
                   )}
                 </div>
@@ -424,7 +424,7 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
                     <Input
                       value={subtaskTitle}
                       onChange={(e) => setSubtaskTitle(e.target.value)}
-                      placeholder="Subtask..."
+                      placeholder={t("tasks.detail.subtaskPlaceholder")}
                       autoFocus
                       onKeyDown={(e) => {
                         if (e.key === "Enter") handleAddSubtask();
@@ -581,7 +581,7 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
                   ) : (
                     <div className="text-center py-6">
                       <p className="text-[12px] text-neutral-600 dark:text-neutral-600">
-                        No subtasks yet
+                        {t("tasks.detail.noSubtasks")}
                       </p>
                     </div>
                   )}
@@ -596,15 +596,15 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
 
             <ModalFooter className="flex items-center justify-between gap-2">
               <p className="truncate text-xs text-muted-foreground">
-                Created {formatDate(task.created_at)}
+                {t("tasks.detail.created", { date: formatDate(task.created_at) })}
               </p>
               <div className="task-action flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
                 {!task.completed && (
                   <Button
                     size="icon-sm"
                     variant="ghost"
-                    aria-label="Remind me about this task"
-                    title="Remind me"
+                    aria-label={t("tasks.detail.remindMeAbout")}
+                    title={t("tasks.detail.remindMe")}
                     className="text-muted-foreground hover:text-foreground"
                     onClick={() => setRemindOpen(true)}
                   >
@@ -614,15 +614,15 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
                 <Button
                   size="icon-sm"
                   variant="ghost"
-                  aria-label="Delete task"
-                  title="Delete"
+                  aria-label={t("tasks.item.delete")}
+                  title={t("common.delete")}
                   className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => setAlertOpen(true)}
                 >
                   <Trash />
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
-                  <Pencil /> Edit
+                  <Pencil /> {t("common.edit")}
                 </Button>
               </div>
             </ModalFooter>
@@ -641,9 +641,9 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
       />
       {alertOpen && (
         <AlertDialog
-          title="Remove Task"
-          description={`Are you Sure you want to Remove '${task.title}' ? `}
-          acceptButtonText="Remove"
+          title={t("tasks.detail.removeTitle")}
+          description={t("tasks.detail.removeBody", { title: task.title })}
+          acceptButtonText={t("common.remove")}
           AcceptButtonVariant="danger"
           open={alertOpen}
           setOpen={setAlertOpen}

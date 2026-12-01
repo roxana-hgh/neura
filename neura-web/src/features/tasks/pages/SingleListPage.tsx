@@ -20,8 +20,10 @@ import EmptyState from "@/components/shared/EmptyState";
 import PageHeader from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 function SingleList() {
+  const { t } = useTranslation();
   const params = useParams();
   const listId = params.id ?? "";
   const navigate = useNavigate();
@@ -64,11 +66,11 @@ function SingleList() {
       <div className="container mx-auto">
         <EmptyState
           icon={FolderX}
-          title="List not found"
-          description="It may have been deleted, or the link is wrong."
+          title={t("tasks.lists.notFound")}
+          description={t("tasks.lists.notFoundHint")}
           action={
             <Button asChild variant="outline" size="sm">
-              <Link to="/lists">Back to lists</Link>
+              <Link to="/lists">{t("tasks.lists.back")}</Link>
             </Button>
           }
         />
@@ -87,7 +89,7 @@ function SingleList() {
         <PageHeader
           eyebrow={
             <Link to="/lists" className="transition-colors hover:text-foreground">
-              Lists
+              {t("tasks.lists.title")}
             </Link>
           }
           title={
@@ -107,7 +109,7 @@ function SingleList() {
                 type="button"
                 variant="outline"
                 size="icon-sm"
-                aria-label="Delete list"
+                aria-label={t("tasks.lists.delete")}
                 className="text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
                 onClick={() => setAlertOpen(true)}
               >
@@ -118,7 +120,7 @@ function SingleList() {
                 trigger={
                  
                   <Button type="button" size="sm">
-                  <Plus /> New task
+                  <Plus /> {t("tasks.page.newTask")}
                 </Button>
                 }
               />
@@ -136,7 +138,7 @@ function SingleList() {
               />
             </div>
             <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-              {done}/{total} done · {percent}%
+              {t("tasks.lists.progress", { done, total, percent })}
             </span>
           </div>
         )}
@@ -147,7 +149,7 @@ function SingleList() {
           <TaskSectionsSkeleton />
         ) : (
           <div className={cn("transition-opacity", isPlaceholderData && "opacity-60")}>
-            <TaskSections tasks={tasks} mainLabel="To do" defaultListId={list.id} />
+            <TaskSections tasks={tasks} mainLabel={t("tasks.sections.toDo")} defaultListId={list.id} />
           </div>
         )}
 
@@ -156,10 +158,9 @@ function SingleList() {
       </div>
 
       <AlertDialog
-        title="Delete list?"
-        description={`"${list.name}" will be deleted. Its tasks are kept and moved out of the list.`}
-        acceptButtonText="Delete"
-        cancelButtonText="Cancel"
+        title={t("tasks.lists.deleteTitle")}
+        description={t("tasks.lists.deleteBody", { name: list.name })}
+        acceptButtonText={t("common.delete")}
         AcceptButtonVariant="danger"
         open={alertOpen}
         setOpen={setAlertOpen}

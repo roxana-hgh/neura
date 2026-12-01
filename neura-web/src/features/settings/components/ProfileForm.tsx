@@ -1,5 +1,6 @@
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslation } from "react-i18next";
 import type { User } from "@/features/settings/types/user";
 import {
   MAX_ASSISTANT_INSTRUCTIONS,
@@ -21,6 +22,7 @@ interface ProfileFormProps {
 }
 
 function ProfileForm({ profile, onSubmit, isSubmitting }: ProfileFormProps) {
+  const { t } = useTranslation();
   const {
     register,
     handleSubmit,
@@ -45,20 +47,20 @@ function ProfileForm({ profile, onSubmit, isSubmitting }: ProfileFormProps) {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div className="space-y-2">
-        <Label htmlFor="name">Name</Label>
+        <Label htmlFor="name">{t("settings.form.name")}</Label>
         <Input id="name" {...register("name")} />
         {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
       </div>
 
       
         <div className="space-y-2">
-          <Label htmlFor="age">Age</Label>
-          <Input id="age" type="number" min={13} max={120} placeholder="e.g. 27" {...register("age")} />
+          <Label htmlFor="age">{t("settings.form.age")}</Label>
+          <Input id="age" type="number" min={13} max={120} placeholder={t("settings.form.agePlaceholder")} {...register("age")} />
           {errors.age && <p className="text-xs text-destructive">{errors.age.message}</p>}
         </div>
 
         <div className="space-y-2 w-full">
-          <Label htmlFor="gender">Gender</Label>
+          <Label htmlFor="gender">{t("settings.form.gender")}</Label>
           <Select
             value={gender}
             onValueChange={(value) =>
@@ -66,28 +68,28 @@ function ProfileForm({ profile, onSubmit, isSubmitting }: ProfileFormProps) {
             }
           >
             <SelectTrigger id="gender">
-              <SelectValue placeholder="Select" />
+              <SelectValue placeholder={t("settings.form.select")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="male">Male</SelectItem>
-              <SelectItem value="female">Female</SelectItem>
-              <SelectItem value="non_binary">Non-binary</SelectItem>
-              <SelectItem value="prefer_not_to_say">Prefer not to say</SelectItem>
+              <SelectItem value="male">{t("settings.form.male")}</SelectItem>
+              <SelectItem value="female">{t("settings.form.female")}</SelectItem>
+              <SelectItem value="non_binary">{t("settings.form.nonBinary")}</SelectItem>
+              <SelectItem value="prefer_not_to_say">{t("settings.form.preferNotToSay")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
      
 
       <div className="space-y-2">
-        <Label htmlFor="job">Job</Label>
-        <Input id="job" placeholder="e.g. Software Developer" {...register("job")} />
+        <Label htmlFor="job">{t("settings.form.job")}</Label>
+        <Input id="job" placeholder={t("settings.form.jobPlaceholder")} {...register("job")} />
         {errors.job && <p className="text-xs text-destructive">{errors.job.message}</p>}
       </div>
       </div>
 
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-3">
-          <Label htmlFor="assistantInstructions">Custom instructions for the assistant</Label>
+          <Label htmlFor="assistantInstructions">{t("settings.form.instructions")}</Label>
           <span
             className={cn(
               "shrink-0 text-xs tabular-nums text-muted-foreground",
@@ -101,11 +103,11 @@ function ProfileForm({ profile, onSubmit, isSubmitting }: ProfileFormProps) {
           id="assistantInstructions"
           dir="auto"
           rows={4}
-          placeholder="e.g. Always reply in Persian. Be blunt about my priorities. I work best in the morning, so suggest deep work before noon."
+          placeholder={t("settings.form.instructionsPlaceholder")}
           {...register("assistantInstructions")}
         />
         <p className="text-xs text-muted-foreground">
-          Optional. The assistant follows these in every chat: how it talks to you, what to focus on, how you like to work.
+          {t("settings.form.instructionsHelp")}
         </p>
         {errors.assistantInstructions && (
           <p className="text-xs text-destructive">{errors.assistantInstructions.message}</p>
@@ -114,7 +116,7 @@ function ProfileForm({ profile, onSubmit, isSubmitting }: ProfileFormProps) {
 
       <div className="flex justify-end">
         <Button type="submit" disabled={!isDirty || isSubmitting}>
-          {isSubmitting ? "Saving..." : "Save changes"}
+          {isSubmitting ? t("settings.form.saving") : t("settings.form.save")}
         </Button>
       </div>
     </form>

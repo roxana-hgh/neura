@@ -5,6 +5,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { CalendarView } from "@/features/tasks/stores/calendarStore";
 import { PRIORITY_STYLES, type CalendarStats } from "@/features/tasks/utils/calendar";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface Props {
   title: string;
@@ -17,14 +19,14 @@ interface Props {
   onToday: () => void;
 }
 
-const VIEWS: { value: CalendarView; label: string; key: string; Icon: typeof CalendarDays }[] = [
-  { value: "month", label: "Month", key: "M", Icon: CalendarDays },
-  { value: "week", label: "Week", key: "W", Icon: CalendarRange },
+const VIEWS: { value: CalendarView; label: "tasks.calendar.month" | "tasks.calendar.week"; key: string; Icon: typeof CalendarDays }[] = [
+  { value: "month", label: "tasks.calendar.month", key: "M", Icon: CalendarDays },
+  { value: "week", label: "tasks.calendar.week", key: "W", Icon: CalendarRange },
 ];
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="ml-1.5 rounded border border-background/30 px-1 font-mono text-[10px]">
+    <kbd className="ms-1.5 rounded border border-background/30 px-1 font-mono text-[10px]">
       {children}
     </kbd>
   );
@@ -40,7 +42,9 @@ export function CalendarHeader({
   onNext,
   onToday,
 }: Props) {
-  const unit = view === "week" ? "week" : "month";
+  const { t } = useTranslation();
+  const { isRtl } = useLanguage();
+  const isWeek = view === "week";
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between px-1">
@@ -56,18 +60,18 @@ export function CalendarHeader({
         </h1>
         <div className="mt-1! flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <span className="tabular-nums">
-            {stats.total} {stats.total === 1 ? "task" : "tasks"}
+            {t("tasks.count", { count: stats.total })}
           </span>
           <span className="tabular-nums text-emerald-600 dark:text-emerald-400">
-            {stats.completed} done
+            {t("tasks.calendar.done", { count: stats.completed })}
           </span>
           {stats.overdue > 0 && (
             <span className="tabular-nums text-red-600 dark:text-red-400">
-              {stats.overdue} overdue
+              {t("tasks.calendar.overdue", { count: stats.overdue })}
             </span>
           )}
           {/* Priority legend: own line on small screens, inline after the stats on lg */}
-          <span className="inline-flex basis-full lg:basis-auto items-center gap-2.5 lg:border-l lg:border-border lg:pl-3">
+          <span className="inline-flex basis-full lg:basis-auto items-center gap-2.5 lg:border-s lg:border-border lg:ps-3">
             {Object.values(PRIORITY_STYLES).map((p) => (
               <span key={p.label} className="inline-flex items-center gap-1">
                 <span className={cn("size-1.5 rounded-full", p.dot)} />
@@ -90,47 +94,47 @@ export function CalendarHeader({
           {VIEWS.map(({ value, label, key, Icon }) => (
             <Tooltip key={value}>
               <TooltipTrigger asChild>
-                <ToggleGroupItem value={value} aria-label={`${label} view`} className="cursor-pointer px-2.5">
+                <ToggleGroupItem value={value} aria-label={t("tasks.calendar.viewLabel", { view: t(label) })} className="cursor-pointer px-2.5">
                   <Icon />
-                  <span className="text-xs">{label}</span>
+                  <span className="text-xs">{t(label)}</span>
                 </ToggleGroupItem>
               </TooltipTrigger>
               <TooltipContent>
-                {label} view <Kbd>{key}</Kbd>
+                {t("tasks.calendar.viewLabel", { view: t(label) })} <Kbd>{key}</Kbd>
               </TooltipContent>
             </Tooltip>
           ))}
         </ToggleGroup>
 
-        <div className="ml-auto sm:ml-0 flex items-center gap-1">
+        <div className="ms-auto sm:ms-0 flex items-center gap-1">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button variant="outline" size="sm" onClick={onToday}>
-                Today
+                {t("tasks.calendar.today")}
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              Jump to today <Kbd>T</Kbd>
+              {t("tasks.calendar.jumpToday")} <Kbd>T</Kbd>
             </TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="outline" size="icon-sm" onClick={onPrev} aria-label={`Previous ${unit}`}>
+              <Button variant="outline" size="icon-sm" onClick={onPrev} aria-label={isWeek ? t("tasks.calendar.previousWeek") : t("tasks.calendar.previousMonth")}>
                 <ChevronLeft className="size-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              Previous {unit} <Kbd>←</Kbd>
+              {isWeek ? t("tasks.calendar.previousWeek") : t("tasks.calendar.previousMonth")} <Kbd>{isRtl ? "→" : "←"}</Kbd>
             </TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="outline" size="icon-sm" onClick={onNext} aria-label={`Next ${unit}`}>
+              <Button variant="outline" size="icon-sm" onClick={onNext} aria-label={isWeek ? t("tasks.calendar.nextWeek") : t("tasks.calendar.nextMonth")}>
                 <ChevronRight className="size-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              Next {unit} <Kbd>→</Kbd>
+              {isWeek ? t("tasks.calendar.nextWeek") : t("tasks.calendar.nextMonth")} <Kbd>{isRtl ? "←" : "→"}</Kbd>
             </TooltipContent>
           </Tooltip>
         </div>
