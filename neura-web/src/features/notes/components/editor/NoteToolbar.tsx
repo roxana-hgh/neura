@@ -5,6 +5,9 @@ import {
   AlignJustify,
   AlignLeft,
   AlignRight,
+  Pilcrow,
+  PilcrowLeft,
+  PilcrowRight,
   Bold,
   Check,
   ChevronDown,
@@ -31,6 +34,7 @@ import { HIGHLIGHT_COLORS, TEXT_COLORS } from "@/features/notes/lib/editorExtens
 import { kindLabel } from "@/features/notes/lib/linkProviders";
 import { firstImageFile, insertImageFile } from "@/features/notes/lib/noteImage";
 import { detectLink, parseUrl } from "@/features/notes/lib/linkProviders";
+import type { BlockDirection } from "@/features/notes/lib/textDirection";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n/i18n";
@@ -59,6 +63,13 @@ const ALIGNMENTS = [
   { value: "justify", get label() { return i18n.t("notes.toolbar.justify"); }, icon: AlignJustify },
 ] as const;
 
+// Physical arrows on purpose: LTR points right, RTL points left in either UI language
+const DIRECTIONS: { value: BlockDirection | null; readonly label: string; icon: typeof Pilcrow }[] = [
+  { value: null, get label() { return i18n.t("notes.toolbar.dirAuto"); }, icon: Pilcrow },
+  { value: "ltr", get label() { return i18n.t("notes.toolbar.dirLtr"); }, icon: PilcrowRight },
+  { value: "rtl", get label() { return i18n.t("notes.toolbar.dirRtl"); }, icon: PilcrowLeft },
+];
+
 export default function NoteToolbar({ editor, placement }: NoteToolbarProps) {
   const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -84,6 +95,7 @@ export default function NoteToolbar({ editor, placement }: NoteToolbarProps) {
       heading: ([1, 2, 3] as const).find((level) => e.isActive("heading", { level })) ?? 0,
       align:
         ALIGNMENTS.find((a) => e.isActive({ textAlign: a.value }))?.value ?? "left",
+      dir: e.isActive({ dir: "rtl" }) ? "rtl" : e.isActive({ dir: "ltr" }) ? "ltr" : null,
       color: (e.getAttributes("textStyle").color as string | undefined) ?? "",
       highlight: (e.getAttributes("highlight").color as string | undefined) ?? "",
     }),
@@ -241,6 +253,20 @@ export default function NoteToolbar({ editor, placement }: NoteToolbarProps) {
               <Icon />
             </ToolButton>
           ))}
+        </div>
+        <div className="border-t" role="group" aria-label={t("notes.toolbar.direction")}>
+          <div className="flex gap-0.5 p-1">
+            {DIRECTIONS.map(({ value, label, icon: Icon }) => (
+              <ToolButton
+                key={value ?? "auto"}
+                label={label}
+                active={s.dir === value}
+                onClick={() => chain().setBlockDirection(value).run()}
+              >
+                <Icon />
+              </ToolButton>
+            ))}
+          </div>
         </div>
       </ToolPopover>
 

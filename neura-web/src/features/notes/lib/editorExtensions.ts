@@ -7,9 +7,11 @@ import TextAlign from "@tiptap/extension-text-align";
 import { TextStyle } from "@tiptap/extension-text-style";
 import { Color } from "@tiptap/extension-color";
 import Highlight from "@tiptap/extension-highlight";
-import { Details, DetailsContent, DetailsSummary } from "@tiptap/extension-details";
+import { DetailsSummary } from "@tiptap/extension-details";
+import { NoteDetails, NoteDetailsContent } from "@/features/notes/lib/details";
 import { NoteCodeBlock } from "@/features/notes/lib/codeBlock";
 import { LinkEmbed } from "@/features/notes/lib/linkEmbed";
+import { NoteTextDirection } from "@/features/notes/lib/textDirection";
 import i18n from "@/i18n/i18n";
 
 // StarterKit v3 already ships Link, Underline, ListKeymap and TrailingNode
@@ -33,13 +35,14 @@ export const noteExtensions = [
   }),
   NoteCodeBlock,
   // Collapsible "toggle" blocks; the open / closed state is saved with the note
-  Details.configure({ persist: true, HTMLAttributes: { class: "note-details" } }),
+  NoteDetails.configure({ persist: true, HTMLAttributes: { class: "note-details" } }),
   DetailsSummary,
-  DetailsContent,
+  NoteDetailsContent,
   LinkEmbed,
   TaskList,
   TaskItem.configure({ nested: true }),
   TextAlign.configure({ types: ["heading", "paragraph"] }),
+  NoteTextDirection,
   TextStyle,
   Color,
   Highlight.configure({ multicolor: true }),

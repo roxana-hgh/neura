@@ -205,6 +205,8 @@ html:lang(fa) {
 
 /* Each paragraph picks its own direction, so Persian and English lines mix naturally */
 .note-prose :is(p, h1, h2, h3, li, blockquote) { unicode-bidi: plaintext; }
+/* …unless the block was set to LTR / RTL from the toolbar (dir attribute) */
+.note-prose :is(p, h1, h2, h3, li, blockquote, summary)[dir] { unicode-bidi: isolate; }
 
 .note-prose > * + * { @apply mt-2; }
 .note-prose p { @apply min-h-[1lh]; }
@@ -304,6 +306,8 @@ html:lang(fa) {
 .note-prose [data-type="details"] summary { @apply block font-semibold; list-style: none; unicode-bidi: plaintext; }
 .note-prose [data-type="details"] summary::-webkit-details-marker { display: none; }
 .note-prose [data-type="details"] [data-type="detailsContent"] { @apply mt-1; }
+/* closed toggles hide their own content only (not nested toggles further down) */
+.note-prose [data-type="details"]:not(.is-open) > div > [data-type="detailsContent"] { display: none; }
 .note-prose [data-type="details"] [data-type="detailsContent"] > * + * { @apply mt-2; }
 .note-prose summary.is-empty::before {
   content: attr(data-placeholder);
