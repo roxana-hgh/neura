@@ -206,6 +206,7 @@ export function ReminderFormDialog({ open, onOpenChange, reminder, defaults, loc
                 <DatePicker
                   aria-label={t("reminders.form.date")}
                   value={date}
+                  min={format(new Date(), "yyyy-MM-dd")}
                   onChange={(day) => setValue("date", day, { shouldValidate: true })}
                 />
                 <TimePicker

@@ -277,19 +277,18 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
                 <Label htmlFor="goal-start" className="text-xs text-muted-foreground">{t("goals.form.start")}</Label>
-                <Popover open={openDatePicker === "start"} onOpenChange={(open) => setOpenDatePicker(open ? "start" : null)}>
+                <Popover open={openDatePicker === "start"} onOpenChange={(open) => setOpenDatePicker(open ? "start" : null)} modal>
                   <PopoverTrigger asChild>
                     <Button id="goal-start" type="button" variant="outline" className="w-full justify-start text-start font-normal">
                       <CalendarIcon />
                       {startDate || <span>{t("goals.form.pickDate")}</span>}
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+                  <PopoverContent className="max-h-(--radix-popover-content-available-height) w-auto overflow-y-auto rounded-2xl p-0" align="start" collisionPadding={8}>
                     <Calendar
                       mode="single"
                       selected={startDateValue}
                       defaultMonth={startDateValue}
-                      captionLayout="dropdown"
                       onSelect={(date) => {
                         if (!date) return;
                         setValue("startDate", format(date, "yyyy-MM-dd"), { shouldValidate: true });
@@ -302,19 +301,18 @@ export function GoalFormDialog({ open, onOpenChange, goal, parent, initialTitle 
               </div>
               <div className="space-y-1">
                 <Label htmlFor="goal-end" className="text-xs text-muted-foreground">{isSub ? t("goals.form.due") : t("goals.form.end")}</Label>
-                <Popover open={openDatePicker === "end"} onOpenChange={(open) => setOpenDatePicker(open ? "end" : null)}>
+                <Popover open={openDatePicker === "end"} onOpenChange={(open) => setOpenDatePicker(open ? "end" : null)} modal>
                   <PopoverTrigger asChild>
                     <Button id="goal-end" type="button" variant="outline" className="w-full justify-start text-start font-normal">
                       <CalendarIcon />
                       {endDate || <span>{t("goals.form.pickDate")}</span>}
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+                  <PopoverContent className="max-h-(--radix-popover-content-available-height) w-auto overflow-y-auto rounded-2xl p-0" align="start" collisionPadding={8}>
                     <Calendar
                       mode="single"
                       selected={endDateValue}
                       defaultMonth={endDateValue}
-                      captionLayout="dropdown"
                       disabled={startDateValue ? { before: startDateValue } : undefined}
                       onSelect={(date) => {
                         if (!date) return;

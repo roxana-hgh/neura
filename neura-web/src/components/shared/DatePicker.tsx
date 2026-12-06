@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { Matcher } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import DatePresets from "@/components/shared/DatePresets";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useWeekStartsOn } from "@/hooks/useWeekStartsOn";
 import { cn } from "@/lib/utils";
@@ -23,7 +24,7 @@ interface DatePickerProps {
   "aria-label"?: string;
 }
 
-/** One day ("yyyy-MM-dd"): an outline button that opens the calendar in a popover and closes once a day is picked. */
+/** One day ("yyyy-MM-dd"): an outline button that opens the calendar (+ quick picks) in a popover and closes once a day is picked. */
 function DatePicker({
   id, value, onChange, min, max, placeholder, className, "aria-label": ariaLabel,
 }: DatePickerProps) {
@@ -38,8 +39,13 @@ function DatePicker({
   if (min) disabled.push({ before: parseISO(min) });
   if (max) disabled.push({ after: parseISO(max) });
 
+  const pick = (date: Date) => {
+    onChange(format(date, "yyyy-MM-dd"));
+    setOpen(false);
+  };
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={setOpen} modal>
       <PopoverTrigger asChild>
         <Button
           id={id}
@@ -52,18 +58,25 @@ function DatePicker({
           {value || (placeholder ?? t("common.pickDate"))}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+      <PopoverContent
+        className="max-h-(--radix-popover-content-available-height) w-[min(20rem,calc(100vw-1rem))] overflow-y-auto rounded-2xl p-0 [scrollbar-width:thin]"
+        align="start"
+        collisionPadding={8}
+      >
         <Calendar
           mode="single"
           selected={selected}
           defaultMonth={defaultMonth}
-          captionLayout="dropdown"
           weekStartsOn={weekStartsOn}
           disabled={disabled}
-          onSelect={(date) => {
-            if (!date) return;
-            onChange(format(date, "yyyy-MM-dd"));
-            setOpen(false);
+          onSelect={(date) => date && pick(date)}
+        />
+        <DatePresets
+          className="border-t border-border/70 p-3"
+          onPick={pick}
+          isDisabled={(date) => {
+            const key = format(date, "yyyy-MM-dd");
+            return (!!min && key < min) || (!!max && key > max);
           }}
         />
       </PopoverContent>

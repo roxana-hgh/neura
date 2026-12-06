@@ -12,8 +12,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CalendarIcon, Folder, Plus } from "lucide-react";
-import { format, isToday, isTomorrow } from "date-fns";
+import { format, isBefore, isToday, isTomorrow, startOfToday } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
+import DatePresets from "@/components/shared/DatePresets";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
@@ -227,7 +228,7 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
         {/* ── The three fields people actually set: date, priority, list ── */}
         <div className="flex flex-wrap gap-2">
           {/* Date + time */}
-          <Popover open={dateOpen} onOpenChange={setDateOpen}>
+          <Popover open={dateOpen} onOpenChange={setDateOpen} modal>
             <PopoverTrigger asChild>
               <Button
                 type="button"
@@ -239,7 +240,12 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
                 {formatDueChip(date, dueTime)}
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto space-y-3 p-3" align="start" sideOffset={8}>
+            <PopoverContent
+              className="max-h-(--radix-popover-content-available-height) w-[min(20rem,calc(100vw-1rem))] space-y-3 overflow-y-auto rounded-2xl p-3 [scrollbar-width:thin]"
+              align="start"
+              sideOffset={8}
+              collisionPadding={8}
+            >
               <Input
                 value={dateInput}
                 placeholder={t("tasks.form.datePlaceholder")}
@@ -256,7 +262,9 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
 
                   // "tomorrow 5pm" also fills the time; "tomorrow" alone leaves it as it was
                   const [result] = parseNaturalDate(nextValue);
-                  setDate(result?.date() ?? undefined);
+                  // no due dates in the past ("yesterday" picks nothing)
+                  const parsed = result?.date();
+                  setDate(parsed && !isBefore(parsed, startOfToday()) ? parsed : undefined);
                   if (result?.start.isCertain("hour")) {
                     setDueTime(format(result.date(), "HH:mm"));
                   }
@@ -271,13 +279,19 @@ function TaskForm({ initialValues, defaultListId, onSubmit, submitLabel, isPendi
               <Calendar
                 mode="single"
                 selected={date}
-                captionLayout="dropdown"
                 defaultMonth={date}
+                disabled={{ before: startOfToday() }}
                 onSelect={(selected) => {
                   setDate(selected);
                   setDateInput(formatDateValue(selected));
                 }}
                 className="p-0"
+              />
+              <DatePresets
+                onPick={(picked) => {
+                  setDate(picked);
+                  setDateInput(formatDateValue(picked));
+                }}
               />
               <div>
                 <Label className="mb-1.5 block text-xs text-muted-foreground">

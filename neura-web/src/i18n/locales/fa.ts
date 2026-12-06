@@ -24,6 +24,13 @@ const fa: Messages = {
     dialog: "پنجره",
     panel: "پنل",
     pickDate: "انتخاب تاریخ",
+    datePresets: {
+      today: "امروز",
+      tomorrow: "فردا",
+      threeDays: "۳ روز",
+      week: "یک هفته",
+      twoWeeks: "دو هفته",
+    },
     time: "ساعت",
     am: "ق.ظ",
     pm: "ب.ظ",

@@ -23,6 +23,13 @@ const en = {
     dialog: "Dialog",
     panel: "Panel",
     pickDate: "Pick a date",
+    datePresets: {
+      today: "Today",
+      tomorrow: "Tomorrow",
+      threeDays: "3 days",
+      week: "Week",
+      twoWeeks: "2 weeks",
+    },
     time: "Time",
     am: "AM",
     pm: "PM",
