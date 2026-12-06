@@ -70,7 +70,10 @@ export async function buildHabitContext(userId: string) {
 export async function buildUserProfile(userId: string) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { name: true, age: true, job: true, gender: true, assistantInstructions: true },
+    select: {
+      name: true, age: true, job: true, gender: true, assistantInstructions: true,
+      intentions: { select: { title: true }, orderBy: { createdAt: "asc" } },
+    },
   });
   return user;
 }

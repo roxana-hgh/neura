@@ -219,7 +219,10 @@ src/
 │   │   └── types/                 # user.ts: User
 │   └── dashboard/
 │       ├── components/            # WeeklyOverviewChart (focus minutes vs habit completion),
-│       │                          # GoalsAndRemindersRow ("Goals in progress" + "Up next")
+│       │                          # GoalsAndRemindersRow ("Goals in progress" + "Up next"),
+│       │                          # IntentionsCard ("These days": editable chips of what the user focuses on lately)
+│       ├── hooks/                 # useIntentions (list, create, update, delete)
+│       ├── types/                 # intention.ts
 │       └── pages/                 # DashboardPage (tasks, notes, lists, habits heatmap, charts, daily plan)
 ├── components/
 │   ├── ui/                        # shadcn/ui primitives: stock, except the restyled button / field / dialog files (see "UI")
@@ -553,6 +556,8 @@ neura-api/
         │   ├── notifications.public.routes.ts  # /action (signed token) + /dispatch (x-cron-secret), no session
         │   ├── notifications.dispatch.ts       # dispatchDue (reminders + task briefs), startNotificationScheduler
         │   └── notifications.utils.ts          # action tokens (HMAC), push payload type, notification copy
+        ├── intentions/
+        │   └── intentions.routes.ts / .controller.ts / .service.ts  # "These days" dashboard focuses (CRUD, max 8)
         ├── search/
         │   └── search.routes.ts / .controller.ts / .service.ts  # searchEverything (also used by assistant search_everything)
         ├── brainstorms/
@@ -673,6 +678,7 @@ neura-api/
 | `/reminders` | `GET /?view=upcoming\|snoozed\|done\|all&goal_id=&task_id=&note_id=`, `POST /`, `GET /counts`, `GET /link-options`, `PATCH /:id`, `DELETE /:id`, `POST /:id/complete` (`{ scope }`), `/skip`, `/reopen`, `/snooze` (`{ until }`), `/pause`, `/resume` |
 | `/brainstorms` | `GET /?status=inbox\|processed`, `POST /` (`{ content }`), `DELETE /processed`, `PATCH /:id`, `DELETE /:id`, `POST /:id/keep`, `POST /:id/process` (`{ task_id }` \| `{ reminder_id }` \| `{}` to dismiss), `POST /:id/restore` |
 | `/notifications` | `GET /public-key`, `POST /subscription` (`{ subscription, time_zone }`), `DELETE /subscription` (`{ endpoint }`), `GET /settings`, `PATCH /settings` (`reminders`, `task_digest`, `task_digest_hour`, `task_nudge`, `task_nudge_hour`, `time_zone`), `POST /test`, `GET /inbox?today=`. Public (no session): `POST /action` (`{ token }`), `POST /dispatch` (header `x-cron-secret`) |
+| `/intentions` | `GET /`, `POST /` (`{ title }`, max 80 chars, 8 per user), `PATCH /:id` (`{ title }`), `DELETE /:id` |
 | `/search` | `GET /?q=&types=tasks,goals,…&limit=` (q 1–100 chars, limit per type default 6, max 20). Returns `{ tasks, goals, notes, reminders, habits, brainstorms, lists }` with a `snippet` around the match |
 | `/assistant` | `POST /` with `{ mode, question, history, references?, clientDate?, timeZone?, language? }` (`language`: `en` \| `fa`, the UI language); mode `daily_plan` powers the dashboard card |
 
@@ -711,6 +717,8 @@ neura-api/
 - `NotificationSettings` (1:1 with User, `userId` is the id): timeZone, reminders, taskDigest / taskDigestHour, taskNudge / taskNudgeHour, digestSentOn / nudgeSentOn.
 - `Reminder.firedAt`: the `nextAt` a push was last sent for. Reset when the reminder is rescheduled.
 - `Brainstorm`: content, status (`inbox` / `processed`), reviewedAt (null = new), processedAt, convertedTo (`task` / `reminder` / null = dismissed), taskId / reminderId (set null when the target is deleted).
+
+- `Intention`: title, userId. "These days" focuses on the dashboard (not tasks); also sent to the assistant in the profile block.
 
 All IDs are `cuid()` strings. Child rows are cascade-deleted with their user.
 

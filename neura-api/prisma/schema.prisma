@@ -40,6 +40,7 @@ model User {
   goals                 Goal[]
   reminders             Reminder[]
   brainstorms           Brainstorm[]
+  intentions            Intention[]
 
   pushSubscriptions    PushSubscription[]
   notificationSettings NotificationSettings?
@@ -480,4 +481,16 @@ model NotificationSettings {
   digestSentOn   String? // "yyyy-MM-dd" in timeZone: once a day
   nudgeSentOn    String?
   updatedAt      DateTime @updatedAt
+}
+
+/// What the user is focusing on these days ("sleep earlier", "learn chess"); not tasks, shown on the dashboard
+model Intention {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, createdAt])
 }

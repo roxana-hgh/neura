@@ -69,6 +69,10 @@ async function buildUserPrompt(
     profileParts.length > 0
       ? `About the user — ${profileParts.join(", ")}`
       : "About the user: no profile info available.";
+  const intentions = profile?.intentions.map((i) => i.title.replace(/\s+/g, " ").slice(0, 120)) ?? [];
+  const intentionsLine = intentions.length
+    ? `These days the user is focusing on (personal intentions, not tasks): ${intentions.join("; ")}`
+    : "";
 
   const safeRefs = safeReferences(references).map(
     (r) =>
@@ -90,6 +94,7 @@ async function buildUserPrompt(
 ${todayLine}
 ${languageLine}
 ${profileBlock}
+${intentionsLine}
 
 Task snapshot (JSON, may be slightly stale — call list_tasks for exact ids/fresh data):
 ${JSON.stringify(taskSnapshot)}

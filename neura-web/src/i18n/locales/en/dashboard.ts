@@ -51,6 +51,16 @@ const dashboard = {
     emptyLater: "Nothing scheduled later",
     emptyLaterHint: "Tasks due after this week show up here.",
   },
+  intentions: {
+    title: "These days",
+    description: "What you're focusing on lately",
+    add: "Add focus",
+    placeholder: "e.g. Sleep earlier",
+    edit: "Click to edit",
+    remove: "Remove {{title}}",
+    emptyHint: "Not tasks, just what matters to you lately: work out more, learn chess, finish a series…",
+    saveFailed: "Couldn't save that. Try again.",
+  },
   lists: "Lists",
   latestNotes: "Latest notes",
   goals: {

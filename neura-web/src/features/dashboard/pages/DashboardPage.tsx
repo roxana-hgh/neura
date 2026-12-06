@@ -43,6 +43,7 @@ import { useDailyPlan } from "@/features/assistant/hooks/useDailyPlan";
 import { MarkdownMessage } from "@/features/assistant/components/MarkdownMessage";
 import WeeklyOverviewChart from "@/features/dashboard/components/WeeklyOverviewChart";
 import GoalsAndRemindersRow from "@/features/dashboard/components/GoalsAndRemindersRow";
+import IntentionsCard from "@/features/dashboard/components/IntentionsCard";
 import { useTranslation } from "react-i18next";
 
 type TaskTab = "today" | "week" | "later";
@@ -254,6 +255,8 @@ function Dashboard() {
       />
 
       <DailyPlanCard />
+      <IntentionsCard />
+
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile
