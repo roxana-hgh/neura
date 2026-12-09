@@ -71,6 +71,8 @@ function orderByTimeOfDay(actions: AskAction[]) {
 }
 
 const DRAG_THRESHOLD = 6;
+/** The empty page shows this many (most relevant first); the rest are in the chips row once chatting. */
+const GRID_LIMIT = 6;
 const CHIP_CLASS = "h-8 shrink-0 rounded-full bg-muted/60 px-3 text-xs font-normal text-muted-foreground hover:bg-accent hover:text-accent-foreground";
 
 export function QuickActions({ onAsk, onCompose, disabled, variant = "grid" }: QuickActionsProps) {
@@ -148,15 +150,15 @@ useEffect(() => {
   // ---------------- grid variant ----------------
   if (!isChips) {
     return (
-      <div className="w-full max-w-2xl space-y-5">
-        <div className="grid grid-cols-2 gap-x-1 gap-y-0.5">
-          {asks.map(({ id, mode, message, label, hint, icon: Icon }) => (
+      <div className="w-full max-w-2xl space-y-4">
+        <div className="grid grid-cols-2 gap-1 md:grid-cols-3">
+          {asks.slice(0, GRID_LIMIT).map(({ id, mode, message, label, hint, icon: Icon }) => (
             <button
               key={id}
               type="button"
               disabled={disabled}
               onClick={() => onAsk(mode, message)}
-              className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-start transition-colors hover:bg-accent/60 disabled:pointer-events-none disabled:opacity-50"
+              className="group flex items-center gap-2.5 rounded-xl px-3 py-2 text-start transition-colors hover:bg-accent/60 disabled:pointer-events-none disabled:opacity-50"
             >
               <Icon className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
               <span className="min-w-0">
@@ -167,7 +169,7 @@ useEffect(() => {
           ))}
         </div>
 
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="flex flex-wrap justify-center gap-1.5">
           {COMPOSE_ACTIONS.map(({ draft, label, icon: Icon }) => (
             <Button
               key={label}

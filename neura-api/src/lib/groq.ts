@@ -113,7 +113,20 @@ function cleanReply(text: string): string {
 
 type ToolChoice = "auto" | "none";
 
-async function callGroqModel(model: string, messages: GroqMessage[], tools?: any[], toolChoice: ToolChoice = "auto") {
+/** Extra body fields for one-shot calls (JSON mode, a smaller token budget). */
+interface CallOptions {
+  maxTokens?: number;
+  temperature?: number;
+  json?: boolean;
+}
+
+async function callGroqModel(
+  model: string,
+  messages: GroqMessage[],
+  tools?: any[],
+  toolChoice: ToolChoice = "auto",
+  options: CallOptions = {},
+) {
   let res: Awaited<ReturnType<typeof fetch>>;
   try {
     res = await fetch(GROQ_URL, {
@@ -125,8 +138,9 @@ async function callGroqModel(model: string, messages: GroqMessage[], tools?: any
       body: JSON.stringify({
         model,
         messages,
-        temperature: 0.6,
-        max_completion_tokens: MAX_COMPLETION_TOKENS,
+        temperature: options.temperature ?? 0.6,
+        max_completion_tokens: options.maxTokens ?? MAX_COMPLETION_TOKENS,
+        ...(options.json ? { response_format: { type: "json_object" } } : {}),
         // gpt-oss models reason by default; "low" saves tokens/latency (don't send to Qwen)
         ...(model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
         ...(tools?.length ? { tools, tool_choice: toolChoice } : {}),
@@ -171,13 +185,19 @@ async function callGroqModel(model: string, messages: GroqMessage[], tools?: any
 
 // ---------- Fallback across models ----------
 
-async function callGroqWithFallback(order: string[], messages: GroqMessage[], tools?: any[], toolChoice?: ToolChoice) {
+async function callGroqWithFallback(
+  order: string[],
+  messages: GroqMessage[],
+  tools?: any[],
+  toolChoice?: ToolChoice,
+  options?: CallOptions,
+) {
   for (const model of order) {
     if (isCoolingDown(model)) continue;
 
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const data = await callGroqModel(model, messages, tools, toolChoice);
+        const data = await callGroqModel(model, messages, tools, toolChoice, options);
         return { data, modelUsed: model };
       } catch (err) {
         if (!(err instanceof RetryableModelError)) throw err; // config/bad-request errors: fail fast
@@ -199,6 +219,39 @@ async function callGroqWithFallback(order: string[], messages: GroqMessage[], to
 }
 
 // ---------- Public API ----------
+
+// The small model first: one-shot calls don't need the big one, and it has its own quota
+const JSON_MODEL_ORDER = ["openai/gpt-oss-20b", ...MODEL_POOL.filter((m) => m !== "openai/gpt-oss-20b")];
+
+/** One call, no tools, a JSON object back (quick capture). Throws AssistantBusyError like the chat. */
+export async function runJsonCompletion({
+  systemPrompt,
+  userPrompt,
+  maxTokens = 700,
+}: {
+  systemPrompt: string;
+  userPrompt: string;
+  maxTokens?: number;
+}): Promise<unknown> {
+  const messages: GroqMessage[] = [
+    { role: "system", content: systemPrompt },
+    { role: "user", content: userPrompt },
+  ];
+  const { data, modelUsed } = await callGroqWithFallback(JSON_MODEL_ORDER, messages, undefined, undefined, {
+    maxTokens,
+    temperature: 0.1,
+    json: true,
+  });
+  console.log(`[capture] ${modelUsed} tokens=${data.usage?.total_tokens ?? "?"}`);
+
+  const text = cleanReply(data.choices?.[0]?.message?.content ?? "")
+    .replace(/^```(?:json)?\s*|\s*```$/g, "");
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
 
 export async function runAssistantTurn({
   systemPrompt,

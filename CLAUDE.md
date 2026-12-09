@@ -93,11 +93,10 @@ src/
 │   │                              # right = search, bell, user menu
 │   ├── MobileDock.tsx             # Phones (< md): floating pill tab bar: Tasks · Habits · Ideas · Assistant · Menu (opens the sidebar);
 │   │                              # due-task count + new-ideas dot. Hidden on the note editor
-│   ├── bottomChrome.ts            # hidesDock(pathname), DOCK_SPACE_CLASS (`--dock-space`: room kept under <main>, toasts, assistant chat)
+│   ├── bottomChrome.ts            # hidesDock / showsCaptureBar(pathname), DOCK_SPACE_CLASS (`--dock-space`), CAPTURE_SPACE_CLASS
+│   ├── CaptureBar.tsx             # Prompt bar at the bottom of every page (not the note editor or /assistant): quick capture
+│   │                              # with AI review cards, questions go to the assistant (see "Quick capture")
 │   ├── NeuraLogo.tsx              # Brain mark tile, shared by SidebarNav and Header
-│   ├── QuickAccessFab.tsx         # Floating speed-dial on every page; on phones a round button in line with the dock
-│   │                              # (hidden on the note editor, and on /assistant on md+):
-│   │                              # quick capture → Brainstorms inbox, plus Assistant / Brainstorms / Reminders / Tasks
 │   ├── SidebarNav.tsx             # Main navigation menu (also lists task lists, "add list")
 │   └── UserProfileMenu.tsx        # Avatar dropdown, sign out
 ├── features/
@@ -135,8 +134,7 @@ src/
 │   │   │                          # (+ LinkPickerList), LinkedNotesSection (notes of a task or list)
 │   │   ├── hooks/                 # useNotes (list + search, useNoteList, useNote, useDeleteNote, useLinkedNotes,
 │   │   │                          # useNoteLinkOptions, useSetNoteLinks), useNoteFolders, useNoteLinkPickers
-│   │   │                          # (picker contents shared by the editor bar and the card menu), useNoteAutosave,
-│   │   │                          # useKeyboardInset (visualViewport keyboard height)
+│   │   │                          # (picker contents shared by the editor bar and the card menu), useNoteAutosave
 │   │   ├── lib/                   # editorExtensions (TipTap config + text/highlight colors), noteImage (compress + insert),
 │   │   │                          # codeBlock + codeLanguages (lowlight), linkEmbed (node + paste rule), linkProviders
 │   │   ├── pages/                 # AllNotesPage (folder chips, ?folder=all|unfiled|id), NoteEditorPage (/note/new and /note/:id)
@@ -163,11 +161,15 @@ src/
 │   │   ├── types/                 # focusSession.ts
 │   │   └── utils/                 # time (formatting helpers)
 │   ├── assistant/
-│   │   ├── components/            # ChatMessage, MarkdownMessage, ActionBadge, MentionPicker,
-│   │   │                          # QuickActions, TypingIndicator
-│   │   ├── hooks/                 # useAssistant (chat, modes, @mentions), useDailyPlan (dashboard card)
+│   │   ├── components/            # ChatMessage (+ AssistantAvatar, capture cards in the thread), MarkdownMessage, ActionBadge,
+│   │   │   │                      # MentionPicker, QuickActions, TypingIndicator
+│   │   │   └── capture/           # CaptureReview (editable list + Save / Cancel / Ask instead), CaptureItemCard (kind, title, fields)
+│   │   ├── hooks/                 # useAssistant (chat, modes incl. client-only "capture", @mentions, updateMessage),
+│   │   │                          # useCapture (requestParse, useParseCapture, useCommitCapture), useDailyPlan (dashboard card)
 │   │   ├── lib/                   # mentionItems (MentionItem, MENTION_STYLES, filterMentionItems),
-│   │   │                          # toolActions (TOOL_ACTIONS: badge verb, queries to refresh, link per tool)
+│   │   │                          # toolActions (TOOL_ACTIONS: badge verb, queries to refresh, link per tool),
+│   │   │                          # captureKinds (KIND_STYLES, KIND_FIELDS, looksLikeQuestion, switchKind, toCommitItem)
+│   │   ├── types/                 # capture.ts: CaptureKind, CaptureItem
 │   │   └── pages/                 # AssistantPage (uses tasks + habits hooks for @mentions)
 │   ├── goals/
 │   │   ├── components/            # GoalCard (+ GoalStatusBadge), GoalProgressBar, GoalFormDialog (create/edit goal or
@@ -255,6 +257,7 @@ src/
 │       ├── StatTile.tsx           # Small metric tile (label, value, hint)
 │       └── EmptyState.tsx         # Icon + title + description + action (dashed card or `compact`)
 ├── hooks/use-mobile.ts            # Shared hooks (shadcn alias "@/hooks")
+├── hooks/useKeyboardInset.ts      # visualViewport keyboard height (note toolbar, capture bar)
 ├── hooks/useLanguage.ts           # { language, dir, isRtl, dateLocale, setLanguage }
 ├── i18n/
 │   ├── i18n.ts                    # i18next init, LANGUAGES, setLanguage; sets <html lang dir>, persists `language` in localStorage
@@ -311,7 +314,7 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
 - Code used by a single feature belongs inside that feature. Move it to `components/shared`, `lib`, `hooks` or `types` only when two or more features need it.
 - Features should not import from each other. Allowed exceptions:
   - `dashboard` imports from all features
-  - `layouts/SidebarNav` imports from `tasks`; `layouts/QuickAccessFab` uses `tasks`, `reminders` and `brainstorms` hooks; `layouts/MobileDock` uses `tasks` and `brainstorms` hooks
+  - `layouts/SidebarNav` imports from `tasks`; `layouts/CaptureBar` uses `assistant` (capture hooks, `CaptureReview`, `useAssistant`); `layouts/MobileDock` uses `tasks` and `brainstorms` hooks
   - `assistant/pages/AssistantPage` uses the `tasks`, `habits`, `goals`, `notes`, `reminders` and `brainstorms` list hooks for @mentions
   - `goals` uses `reminders` (`ReminderList`, `ReminderFormDialog`, `formatWhen`)
   - `events` uses `reminders/lib/reminderTime` (repeat labels, `describeRepeat`, `combineDateTime`, `userTimeZone`); `tasks` calendar (`CalendarPage`, month / week / day views, `CalendarDaySheet`) uses `events` (chips, cards, `EventFormDialog`, `EventDetailsDialog`, `useCalendarEvents`)
@@ -450,6 +453,15 @@ Two layers; the second is optional per device.
   - Reminders: active, `nextAt` within the last 6 h, not yet fired.
   - Morning brief (`taskDigestHour`, default 9) = open tasks due today + overdue; evening nudge (`taskNudgeHour`, default 19) = today's still-open tasks. Hours are in `NotificationSettings.timeZone`; a missed brief is still sent within 3 h, and nothing is sent when nothing is due.
 
+### Quick capture (the "second brain" entry point)
+
+- One place for everything: `layouts/CaptureBar` (bottom of every page; sticky above the dock on phones, the dock hides while typing and the bar rides on the keyboard) and the **Capture** mode of the assistant composer (Ask | Capture toggle).
+- Flow: text → `POST /capture/parse` (**one** small AI call, no tools, JSON mode, `gpt-oss-20b` first) → editable cards (`CaptureReview`): change the kind (task / event / reminder / shopping / idea / note), title, date, time, place, products, list → **Save** → `POST /capture/commit`, which runs the assistant's create tools with **no AI call**. One failing item stays with its error; the rest are saved.
+- Kinds: appointment → event; things to buy → shopping (picks an existing list); "remind me" → reminder; ideas → brainstorm; info to keep → note; anything else → task. Read / watch later, meals and bills are tasks tagged "Read later" / "Meal" / "Bills" (tag created on first use).
+- Questions skip the parse call when `looksLikeQuestion` matches (client regex); otherwise the model can answer `{ ask: true }`. Both go to the chat (`/assistant`). "Ask instead" on the cards does the same.
+- In the chat, a capture is an assistant message with `capture: { status, items, saved }` (persisted with the conversation); later turns see it as a one-line summary of what was saved.
+- The chat assistant also files bare notes-to-self directly (prompt rule), without the review step.
+
 ### Brainstorms (`/brainstorms`)
 
 A quick-capture inbox: "your brain is for having ideas, not holding them".
@@ -558,7 +570,7 @@ neura-api/
     │   ├── auth.ts                 # Better Auth instance (prismaAdapter, email+password, trustedOrigins, cookie attrs)
     │   ├── web-push.ts             # VAPID setup, sendPush (→ "sent" | "gone" | "failed"), pushEnabled
     │   └── groq.ts                 # Groq client: model pool, rate-limit fallback/cooldown,
-    │                               # runAssistantTurn (tool loop), AssistantBusyError
+    │                               # runAssistantTurn (tool loop), runJsonCompletion (one-shot JSON), AssistantBusyError
     ├── middleware/
     │   ├── require-auth.ts         # Checks the Better Auth session, sets req.userId, else 401 { error: "Unauthorized" }
     │   ├── rate-limit.ts           # express-rate-limit limiters (see "Security"), 429 { error, message, retryAfterSec }
@@ -603,6 +615,9 @@ neura-api/
         │   └── shopping.routes.ts / .controller.ts / .service.ts  # lists, items (merge on add), clear bought, uncheck all, suggestions
         ├── search/
         │   └── search.routes.ts / .controller.ts / .service.ts  # searchEverything (also used by assistant search_everything)
+        ├── capture/
+        │   ├── capture.routes.ts / .controller.ts / .service.ts  # parse (AI → typed items, sanitized), commit (create tools, no AI)
+        │   └── capture.prompts.ts  # CAPTURE_PROMPT (short on purpose: it runs on every capture)
         ├── brainstorms/
         │   └── brainstorms.routes.ts / .controller.ts / .service.ts  # inbox, keep, process (→ task / reminder), restore
         ├── events/
@@ -662,7 +677,7 @@ neura-api/
 
 **Security**
 - `helmet()` sets the security headers (`Cross-Origin-Resource-Policy: cross-origin`, since the frontend is on another origin).
-- Rate limits (`middleware/rate-limit.ts`, in-memory, so per instance): every `/api` request 1500 / 15 min per IP; `/api/auth` 300 / 15 min per IP, sign-in / sign-up / password endpoints 10 **failed** attempts / 15 min, sign-ups 5 / hour; `/api/assistant` 8 / min and 150 / day per user; `/notes/unfurl` 30 / min per user; public `/notifications/action` 30 / min and `/dispatch` 6 / min per IP. Add a limiter to any new public or costly endpoint.
+- Rate limits (`middleware/rate-limit.ts`, in-memory, so per instance): every `/api` request 1500 / 15 min per IP; `/api/auth` 300 / 15 min per IP, sign-in / sign-up / password endpoints 10 **failed** attempts / 15 min, sign-ups 5 / hour; `/api/assistant` and `/api/capture/parse` 8 / min and 150 / day per user (shared); `/notes/unfurl` 30 / min per user; public `/notifications/action` 30 / min and `/dispatch` 6 / min per IP. Add a limiter to any new public or costly endpoint.
 
 **Config and env**
 - Read env vars only through `env` from `config/env.ts`. Add new variables there.
@@ -730,6 +745,7 @@ neura-api/
 | `/intentions` | `GET /`, `POST /` (`{ title }`, max 80 chars, 8 per user), `PATCH /:id` (`{ title }`), `DELETE /:id` |
 | `/shopping` | `GET /lists` (with `itemCount`, `checkedCount`, `total`, `remainingTotal`, `preview`), `POST /lists` (`{ name, color? }`, max 50), `PATCH /lists/reorder` (`{ ids }`), `GET /lists/:id` (with `items`), `PATCH /lists/:id`, `DELETE /lists/:id`, `POST /lists/:id/items` (one item or `{ items: [...] }`: `name`, `quantity`, `unit`, `category`, `price`, `note`), `PATCH /lists/:id/items/reorder`, `DELETE /lists/:id/items/checked`, `POST /lists/:id/uncheck-all`, `PATCH /items/:id` (partial + `checked`), `DELETE /items/:id`, `GET /suggestions` |
 | `/search` | `GET /?q=&types=tasks,goals,…&limit=` (q 1–100 chars, limit per type default 6, max 20). Returns `{ tasks, goals, notes, reminders, habits, brainstorms, lists, shopping }` with a `snippet` around the match |
+| `/capture` | `POST /parse` (`{ text, clientDate?, language? }` → `{ ask, items }`; shares the assistant's rate limits, 503 busy like it), `POST /commit` (`{ items (max 10), clientDate?, timeZone?, language? }` → `{ actions }` in the assistant's tool-action shape) |
 | `/assistant` | `POST /` with `{ mode, question, history, references?, clientDate?, timeZone?, language? }` (`language`: `en` \| `fa`, the UI language); mode `daily_plan` powers the dashboard card |
 
 `GET /health` (no `/api` prefix) returns `{ status: "ok" }`.
