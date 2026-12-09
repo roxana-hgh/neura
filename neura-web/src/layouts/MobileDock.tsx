@@ -55,7 +55,7 @@ function DockBadge({ count, tone }: { count?: number; tone: "rose" | "primary" |
 
 /**
  * Bottom tab bar on phones (< md): a floating pill with the main modules and a Menu slot
- * that opens the sidebar. The quick access button (`QuickAccessFab`) sits at its end, same height.
+ * that opens the sidebar. The `CaptureBar` sits right above it; the dock hides while the user types there.
  */
 function MobileDock() {
   const { t } = useTranslation();
@@ -77,7 +77,7 @@ function MobileDock() {
   return (
     <nav
       aria-label={t("dock.main")}
-      className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] start-3 end-[4.75rem] z-30 md:hidden fill-mode-backwards animate-in fade-in slide-in-from-bottom-4 duration-300"
+      className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] inset-x-3 z-30 md:hidden group-has-[[data-capture-bar]:focus-within]/app:hidden fill-mode-backwards animate-in fade-in slide-in-from-bottom-4 duration-300"
     >
       <div className="flex h-14 items-stretch gap-0.5 rounded-full border border-border/70 bg-card/80 p-1 shadow-lg shadow-black/[0.06] backdrop-blur-xl dark:bg-card/70 dark:shadow-black/40">
        <button

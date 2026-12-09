@@ -10,7 +10,7 @@ import { ReminderFormDialog } from "@/features/reminders/components/ReminderForm
 import AlertDialog from "@/components/shared/AlertDialog";
 import { useNoteAutosave, type NoteDraft } from "@/features/notes/hooks/useNoteAutosave";
 import { useDeleteNote, useSetNoteLinks } from "@/features/notes/hooks/useNotes";
-import { useKeyboardInset } from "@/features/notes/hooks/useKeyboardInset";
+import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { noteExtensions } from "@/features/notes/lib/editorExtensions";
 import { firstImageFile, insertImageFile } from "@/features/notes/lib/noteImage";
 import { pasteLinkAsEmbed } from "@/features/notes/lib/linkEmbed";

@@ -5,29 +5,38 @@ import Header from "@/layouts/Header";
 import { Toaster } from "@/components/ui/sonner";
 import NotificationWatcher from "@/features/notifications/components/NotificationWatcher";
 import GlobalSearch from "@/features/search/components/GlobalSearch";
-import QuickAccessFab from "@/layouts/QuickAccessFab";
 import MobileDock from "@/layouts/MobileDock";
-import { DOCK_SPACE_CLASS, hidesDock } from "@/layouts/bottomChrome";
+import CaptureBar from "@/layouts/CaptureBar";
+import { CAPTURE_SPACE_CLASS, DOCK_SPACE_CLASS, hidesDock, showsCaptureBar } from "@/layouts/bottomChrome";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/useLanguage";
 
-// toasts float above the phone dock (`--dock-space` is set on the wrapper below)
-const TOAST_OFFSET = { bottom: "max(24px, var(--dock-space, 1.25rem))" };
-const TOAST_MOBILE_OFFSET = { bottom: "max(16px, var(--dock-space, 1.25rem))" };
+// toasts float above the phone dock and the capture bar (both variables are set on the wrapper below)
+const TOAST_OFFSET = { bottom: "calc(max(24px, var(--dock-space, 1.25rem)) + var(--capture-space, 0px))" };
+const TOAST_MOBILE_OFFSET = { bottom: "calc(max(16px, var(--dock-space, 1.25rem)) + var(--capture-space, 0px))" };
 
 function AppLayout() {
   const { pathname } = useLocation();
   const { dir } = useLanguage();
+  const captureBar = showsCaptureBar(pathname);
 
   return (
     <SidebarProvider>
       <ScrollRestoration />
       <SidebarNav />
-      <div className={cn("w-full", !hidesDock(pathname) && DOCK_SPACE_CLASS)}>
+      <div
+        className={cn(
+          "group/app flex min-h-svh w-full min-w-0 flex-col",
+          !hidesDock(pathname) && DOCK_SPACE_CLASS,
+          captureBar && CAPTURE_SPACE_CLASS,
+        )}
+      >
         <Header />
-        <main className="container mx-auto w-full px-3 pt-5 pb-[var(--dock-space,1.25rem)] lg:px-6">
+        {/* with the capture bar, the bar itself keeps the space above the dock */}
+        <main className={cn("container mx-auto w-full flex-1 px-3 pt-5 lg:px-6", captureBar ? "pb-4" : "pb-[var(--dock-space,1.25rem)]")}>
           <Outlet />
         </main>
+        <CaptureBar />
         <Toaster
           dir={dir}
           position={dir === "rtl" ? "bottom-left" : "bottom-right"}
@@ -37,7 +46,6 @@ function AppLayout() {
         <NotificationWatcher />
         <GlobalSearch />
         <MobileDock />
-        <QuickAccessFab />
       </div>
     </SidebarProvider>
   );

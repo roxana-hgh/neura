@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
-import { ArrowDown, ArrowUp, SquarePen, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Inbox, MessageSquare, SquarePen, X } from "lucide-react";
 import { useAssistant, type MentionRef } from "@/features/assistant/hooks/useAssistant";
 import { QuickActions } from "@/features/assistant/components/QuickActions";
 import { ChatMessage } from "@/features/assistant/components/ChatMessage";
 import { TypingIndicator } from "@/features/assistant/components/TypingIndicator";
+import { KIND_STYLES } from "@/features/assistant/lib/captureKinds";
+import type { CaptureKind } from "@/features/assistant/types/capture";
 import { MentionPicker } from "@/features/assistant/components/MentionPicker";
 import {
   filterMentionItems,
@@ -34,9 +36,22 @@ const CONTEXT_OPTIONS: Partial<Record<MentionItem["type"], (title: string) => st
   brainstorm: (title) => [i18n.t("assistant.suggest.ideaThink", { title }), i18n.t("assistant.suggest.ideaSharpen", { title }), i18n.t("assistant.suggest.ideaTask", { title })],
 };
 
+type ComposerMode = "ask" | "capture";
+
+/** Things to capture, as examples on the empty page (each fills the composer in Capture mode). */
+const CAPTURE_EXAMPLES: { kind: CaptureKind; key: "ex1" | "ex2" | "ex3" | "ex4" }[] = [
+  { kind: "event", key: "ex1" },
+  { kind: "shopping", key: "ex2" },
+  { kind: "idea", key: "ex3" },
+  { kind: "task", key: "ex4" },
+];
+
 export default function AssistantPage() {
   const { t } = useTranslation();
-  const { messages, sendMessage, sendQuickAction, retry, clearChat, isPending } = useAssistant();
+  const { messages, sendMessage, sendQuickAction, retry, clearChat, updateMessage, isPending } = useAssistant();
+  const [mode, setMode] = useState<ComposerMode>("ask");
+  // what the running request is, for the typing indicator's words
+  const [pendingMode, setPendingMode] = useState<ComposerMode>("ask");
   const { data: session } = useSession();
 
   const [input, setInput] = useState("");
@@ -106,7 +121,7 @@ export default function AssistantPage() {
     () => (trigger ? filterMentionItems(mentionItems, trigger.query) : []),
     [trigger, mentionItems]
   );
-  const menuOpen = !!trigger && !menuDismissed && filtered.length > 0;
+  const menuOpen = mode === "ask" && !!trigger && !menuDismissed && filtered.length > 0;
   const safeIndex = Math.min(activeIndex, Math.max(filtered.length - 1, 0));
 
   // Mentions that are still present in the text
@@ -177,9 +192,29 @@ export default function AssistantPage() {
 
   const handleSend = () => {
     if (!input.trim() || isPending) return;
-    const references: MentionRef[] = activeMentions.map(({ id, title, type }) => ({ id, title, type }));
-    sendMessage(input, "custom", references.length ? references : undefined);
+    setPendingMode(mode);
+    if (mode === "capture") {
+      sendMessage(input, "capture");
+    } else {
+      const references: MentionRef[] = activeMentions.map(({ id, title, type }) => ({ id, title, type }));
+      sendMessage(input, "custom", references.length ? references : undefined);
+    }
     resetComposer();
+  };
+
+  /** A capture card's "Ask instead": the text that was captured goes to the chat */
+  const askInstead = (messageId: string) => {
+    const index = messages.findIndex((m) => m.id === messageId);
+    const source = messages.slice(0, index).reverse().find((m) => m.role === "user");
+    if (!source || isPending) return;
+    updateMessage(messageId, (m) => ({ capture: { ...m.capture!, status: "cancelled" } }));
+    setPendingMode("ask");
+    sendMessage(source.content, "custom");
+  };
+
+  const fillExample = (text: string) => {
+    setMode("capture");
+    handleCompose(text);
   };
 
   const insertMention = (item: MentionItem) => {
@@ -288,34 +323,61 @@ export default function AssistantPage() {
           ref={scrollRef}
           onScroll={handleScroll}
           className={cn(
-            "no-scrollbar h-full overflow-y-auto px-1 pb-8 pt-6 sm:px-4",
+            "no-scrollbar h-full overflow-y-auto px-1 sm:px-4",
+            hasMessages ? "pb-8 pt-6" : "py-4",
             // Messages dissolve into the edges instead of being cut off
             hasMessages && "[mask-image:linear-gradient(to_bottom,transparent,black_1.5rem,black_calc(100%-2rem),transparent)]"
           )}
         >
           {!hasMessages ? (
-            <div className="flex min-h-full flex-col items-center justify-center gap-8 text-center animate-in fade-in slide-in-from-bottom-2 duration-500">
+            <div className="flex min-h-full flex-col items-center justify-center gap-6 text-center animate-in fade-in slide-in-from-bottom-2 duration-500">
               <div className="space-y-2">
-                <h1 className="text-2xl md:text-3xl lg:text-4xl font-medium tracking-tight text-foreground ">
+                <h1 className="text-2xl font-medium tracking-tight text-foreground md:text-3xl">
                   {firstName ? t("dashboard.greeting.withName", { greeting, name: firstName }) : greeting}
                 </h1>
                 <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted-foreground">
                   {t("assistant.page.intro")}
                 </p>
               </div>
-              <QuickActions onAsk={sendQuickAction} onCompose={handleCompose} disabled={isPending} />
+              <div className="w-full max-w-2xl space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">{t("assistant.capture.examplesTitle")}</p>
+                <div className="flex flex-wrap justify-center gap-1.5">
+                  {CAPTURE_EXAMPLES.map(({ kind, key }) => {
+                    const { icon: Icon, tile } = KIND_STYLES[kind];
+                    const text = t(`assistant.capture.examples.${key}`);
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => fillExample(text)}
+                        className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-card py-0.5 ps-0.5 pe-2.5 text-[13px] shadow-xs transition-colors hover:border-foreground/20 hover:bg-accent/50"
+                      >
+                        <span className={cn("flex size-5.5 shrink-0 items-center justify-center rounded-full", tile)}>
+                          <Icon className="size-3" />
+                        </span>
+                        <span dir="auto" className="truncate">{text}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <QuickActions onAsk={(m, msg) => { setPendingMode("ask"); sendQuickAction(m, msg); }} onCompose={(d) => { setMode("ask"); handleCompose(d); }} disabled={isPending} />
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-6">
               {messages.map((message) => (
                 <ChatMessage
                   key={message.id}
                   message={message}
                   onRetry={retry}
                   retryDisabled={isPending}
+                  onUpdate={updateMessage}
+                  onAskInstead={askInstead}
                 />
               ))}
-              {isPending && <TypingIndicator />}
+              {isPending && (
+                <TypingIndicator label={pendingMode === "capture" ? t("assistant.capture.sorting") : undefined} />
+              )}
             </div>
           )}
         </div>
@@ -356,6 +418,7 @@ export default function AssistantPage() {
                         size="sm"
                         disabled={isPending}
                         onClick={() => {
+                          setPendingMode("ask");
                           sendMessage(text, "custom", [contextChips.ref]);
                           resetComposer();
                         }}
@@ -366,7 +429,12 @@ export default function AssistantPage() {
                     ))}
                   </div>
                 ) : (
-                  <QuickActions variant="chips" onAsk={sendQuickAction} onCompose={handleCompose} disabled={isPending} />
+                  <QuickActions
+                    variant="chips"
+                    onAsk={(m, msg) => { setPendingMode("ask"); sendQuickAction(m, msg); }}
+                    onCompose={(d) => { setMode("ask"); handleCompose(d); }}
+                    disabled={isPending}
+                  />
                 )}
               </div>
             </div>
@@ -383,8 +451,8 @@ export default function AssistantPage() {
             />
           )}
 
-          <div className="rounded-[1.625rem] border bg-card p-1.5 shadow-lg shadow-black/5 transition-[border-color,box-shadow] focus-within:border-foreground/20 focus-within:shadow-xl focus-within:shadow-black/10">
-            {activeMentions.length > 0 && (
+          <div className="rounded-3xl border bg-card p-2 shadow-lg shadow-black/5 transition-[border-color,box-shadow] focus-within:border-foreground/20 focus-within:shadow-xl focus-within:shadow-black/10">
+            {mode === "ask" && activeMentions.length > 0 && (
               <div className="flex flex-wrap gap-1.5 px-2.5 pt-1.5">
                 {activeMentions.map((m) => {
                   const { icon: Icon, className } = MENTION_STYLES[m.type];
@@ -409,46 +477,81 @@ export default function AssistantPage() {
               </div>
             )}
 
-            <div className="flex items-end gap-1">
+            <textarea
+              ref={textareaRef}
+              dir="auto"
+              value={input}
+              rows={1}
+              aria-label={t("assistant.page.messageLabel")}
+              placeholder={
+                mode === "capture"
+                  ? t("assistant.capture.placeholderChat")
+                  : hasMessages
+                    ? t("assistant.page.reply")
+                    : t("assistant.page.ask")
+              }
+              onChange={(e) => {
+                setInput(e.target.value);
+                setCaret(e.target.selectionStart);
+                setMenuDismissed(false);
+                setActiveIndex(0);
+              }}
+              onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
+              onKeyDown={handleKeyDown}
+              className="block max-h-40 min-h-11 w-full resize-none bg-transparent px-2.5 pt-2 pb-1 text-base leading-6 outline-none placeholder:text-muted-foreground sm:text-[15px]"
+            />
+
+            {/* Toolbar: mention, mode, send */}
+            <div className="flex items-center gap-1">
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 aria-label={t("assistant.mention")}
                 title={t("assistant.mention")}
+                disabled={mode === "capture"}
                 // mousedown + preventDefault keeps focus in the textarea, so the keyboard stays up
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={openPicker}
-                className="h-9 w-9 shrink-0 rounded-full font-mono text-base font-normal text-muted-foreground"
+                className="font-mono text-base font-normal text-muted-foreground"
               >
                 /
               </Button>
-              <textarea
-                ref={textareaRef}
-                dir="auto"
-                value={input}
-                rows={1}
-                aria-label={t("assistant.page.messageLabel")}
-                placeholder={hasMessages ? t("assistant.page.reply") : t("assistant.page.ask")}
-                onChange={(e) => {
-                  setInput(e.target.value);
-                  setCaret(e.target.selectionStart);
-                  setMenuDismissed(false);
-                  setActiveIndex(0);
-                }}
-                onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
-                onKeyDown={handleKeyDown}
-                className="max-h-32 min-h-9 flex-1 resize-none bg-transparent py-1.5 text-base leading-6 outline-none placeholder:text-muted-foreground sm:text-[15px]"
-              />
+
+              <div role="radiogroup" aria-label={t("assistant.capture.modeLabel")} className="flex rounded-full bg-muted p-0.5">
+                {(["ask", "capture"] as const).map((m) => {
+                  const Icon = m === "ask" ? MessageSquare : Inbox;
+                  const active = mode === m;
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      title={t(m === "ask" ? "assistant.capture.modeAskHint" : "assistant.capture.modeCaptureHint")}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => setMode(m)}
+                      className={cn(
+                        "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                        active ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      <Icon className="size-3.5" />
+                      {t(m === "ask" ? "assistant.capture.modeAsk" : "assistant.capture.modeCapture")}
+                    </button>
+                  );
+                })}
+              </div>
+
               <Button
                 type="button"
                 size="icon"
                 aria-label={t("assistant.page.send")}
-                className="h-9 w-9 shrink-0 rounded-full disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+                className="ms-auto disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
                 onClick={handleSend}
                 disabled={!canSend}
               >
-                <ArrowUp className="h-4 w-4" />
+                <ArrowUp />
               </Button>
             </div>
           </div>
