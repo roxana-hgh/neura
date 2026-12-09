@@ -89,6 +89,9 @@ const events = {
     saveFailed: "Couldn't save the event",
     deleteFailed: "Couldn't delete the event",
   },
+  detail: {
+    description: "Event details",
+  },
   calendar: {
     addEvent: "Event",
     events_one: "{{count}} event",

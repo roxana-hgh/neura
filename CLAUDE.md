@@ -107,9 +107,9 @@ src/
 │   │   └── pages/                 # LoginPage, SignUpPage
 │   ├── tasks/
 │   │   ├── components/            # AddTask, EditTask, TaskForm, TaskDetail, TaskSearch, NoTasks, TasksSummary,
-│   │   │   │                      # DayTasksModal, TasksCompletedChart, TaskSortMenu, Task.styles.css
-│   │   │   ├── calendar/          # CalendarHeader, CalendarMonthView, CalendarWeekView,
-│   │   │   │                      # CalendarWeekTaskCard, CalendarTaskChip (see "Calendar" below)
+│   │   │   │                      # TasksCompletedChart, TaskSortMenu, Task.styles.css
+│   │   │   ├── calendar/          # CalendarHeader, CalendarMonthView, CalendarWeekView, CalendarDayView, CalendarTimeGrid,
+│   │   │   │                      # CalendarDaySheet, DayOverview, CalendarWeekTaskCard, CalendarTaskChip (see "Calendar" below)
 │   │   │   ├── lists/             # AddNewList, EditList, ListForm, ListCardItem, NoList
 │   │   │   ├── tags/              # TagChip, TagColorPicker, TagPicker (search-or-create popover), TagManagerDialog,
 │   │   │   │                      # TagFilter (header button), ActiveTagFilters, TaskTagsEditor (in TaskDetail)
@@ -192,7 +192,8 @@ src/
 │   │   └── types/                 # reminder.ts
 │   ├── events/
 │   │   ├── components/            # EventFormDialog (create / edit the series, delete), EventItem (list row, ⋯ Edit / Delete),
-│   │   │                          # CalendarEventChip (month cell) + CalendarEventCard (week view, day dialog)
+│   │   │                          # CalendarEventChip (month cell, all-day lane) + CalendarEventCard (agenda, day overview),
+│   │   │                          # EventDetailsDialog (calendar click: details, Edit / Delete)
 │   │   ├── hooks/                 # useEvents (upcoming / past), useCalendarEvents (occurrences in a range), create/update/delete
 │   │   ├── lib/                   # eventTime (formatSpan, dayLabel, REMIND_OPTIONS, groupOccurrencesByDay, groupByNextDay),
 │   │   │                          # eventColors (EVENT_COLORS: solid / chip classes)
@@ -299,7 +300,7 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
   - `layouts/SidebarNav` imports from `tasks`; `layouts/QuickAccessFab` uses `tasks`, `reminders` and `brainstorms` hooks; `layouts/MobileDock` uses `tasks` and `brainstorms` hooks
   - `assistant/pages/AssistantPage` uses the `tasks`, `habits`, `goals`, `notes`, `reminders` and `brainstorms` list hooks for @mentions
   - `goals` uses `reminders` (`ReminderList`, `ReminderFormDialog`, `formatWhen`)
-  - `events` uses `reminders/lib/reminderTime` (repeat labels, `describeRepeat`, `combineDateTime`, `userTimeZone`); `tasks` calendar (`CalendarPage`, month / week views, `DayTasksModal`) uses `events` (chips, cards, `EventFormDialog`, `useCalendarEvents`)
+  - `events` uses `reminders/lib/reminderTime` (repeat labels, `describeRepeat`, `combineDateTime`, `userTimeZone`); `tasks` calendar (`CalendarPage`, month / week / day views, `CalendarDaySheet`) uses `events` (chips, cards, `EventFormDialog`, `EventDetailsDialog`, `useCalendarEvents`)
   - `tasks/TaskDetail` and `notes/NoteEditor` use `reminders/ReminderFormDialog` ("Remind me")
   - `tasks/TaskDetail` and `tasks/pages/SingleListPage` use `notes/components/links/LinkedNotesSection` (notes linked to the task / list)
   - `brainstorms` uses `tasks` (`TaskForm`, `useCreateTask`) and `reminders/ReminderFormDialog` (`onSaved`) to convert items
@@ -371,26 +372,20 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
 
 ### Calendar (`/calendar`)
 
-`pages/CalendarPage` shows tasks by due date in a **Month** or **Week** view. The chosen view is stored in `useCalendarStore` (persisted in localStorage as `neura-calendar-view`).
+`pages/CalendarPage` shows tasks (by due date) and events in a **Month**, **Week** or **Day** view. The chosen view is stored in `useCalendarStore` (persisted in localStorage as `neura-calendar-view`).
 
-- **Data:** `useCalendarTasks(range)` uses `useQueries` to fetch `GET /tasks/calendar?year=&month=` once for each month the visible range touches. A month grid with its padding days, or a week that crosses a month boundary, can touch up to 3 months. Results are mapped with `mapTask` and merged. The query keys are `["tasks", "calendar", year, month]`, so every task mutation (which invalidates `["tasks"]`) refreshes the calendar.
-- **Logic** (`utils/calendar.ts`, pure functions):
-  - `getVisibleRange` / `shiftCursor` / `formatRangeTitle`: range and navigation. Weeks start on the user's chosen day (`weekStartsOn` argument, see "Week start" below).
-  - `groupTasksByDay`: returns a `Map` keyed by `dayKey`. Within each day, open tasks come first, then high → low priority, then by title.
-  - `isTaskOverdue`, `getCalendarStats`.
-  - `PRIORITY_STYLES`: the single source of priority colors (high = rose, medium = amber, low = sky). It provides `dot`, `bar` and `badge` classes and a label. Reuse it for any priority color in the calendar.
-- **Month view** (`CalendarMonthView`):
-  - Clicking a day opens `DayTasksModal`, where tasks can be edited, toggled and added.
-  - **Mobile (< sm):** each cell is too narrow for titles. It shows a count badge and a priority bar so the day can be read at a glance:
-    - The **count badge** shows the number of *open* tasks. Its color is the highest open priority. It is solid red if any task is overdue, and a green ✓ when every task is done.
-    - The **priority bar** has one segment per task, up to 4, colored by priority. Completed tasks are grey.
-  - **sm+:** `CalendarTaskChip` rows (2 on sm/md, 3 on lg, then "+N more") and an open-count badge next to the day number.
-- **Week view** (`CalendarWeekView`):
-  - md+ shows 7 columns. Mobile shows a stacked schedule, one card per day.
-  - Each task is a `CalendarWeekTaskCard`. Its checkbox toggles completion, and the card body opens `TaskDetail`.
-  - Each day has an "Add task" button. It uses `AddNewTask` with `initialDueDate` and a custom `trigger`.
-- **Header** (`CalendarHeader`): stats for the period (the month itself in Month view, not the padding days), a priority legend, the view toggle and navigation.
-- **Keyboard shortcuts:** `←`/`→` move to the previous/next period, `T` jumps to today, `M`/`W` switch views. Shortcuts are ignored while typing in a field or while a dialog is open.
+- **Data:** `useCalendarTasks(range)` uses `useQueries` to fetch `GET /tasks/calendar?year=&month=` once for each month the visible range touches (up to 3). Results are mapped with `mapTask` and merged. The query keys are `["tasks", "calendar", year, month]`, so every task mutation (which invalidates `["tasks"]`) refreshes the calendar. Events come from `useCalendarEvents(range)`.
+- **Logic** (pure functions):
+  - `utils/calendar.ts`: `getVisibleRange` / `shiftCursor` / `formatRangeTitle` (month / week / day; weeks start on the user's day, see "Week start"), `groupTasksByDay` (open first, timed by time, then priority, then title), `isTaskOverdue`, `getCalendarStats`, `relativeDayLabel` ("Tomorrow", "In 3 days"), and `PRIORITY_STYLES`: the single source of priority colors (high = rose, medium = amber, low = sky; `dot`, `bar`, `badge`, label).
+  - `utils/timeGrid.ts`: `HOUR_HEIGHT`, `coversWholeDay` (all-day, or a timed event running through the whole day), `timedItemsForDay` (timed events clipped to the day + tasks with `due_time` as 30-minute blocks), `layoutItems` (overlapping blocks side by side).
+- **Clicks, the same in every view:** a task (chip, block, card) opens `TaskDetail` (controlled, read from the live data); an event opens `EventDetailsDialog` (time, repeat, place, reminder, notes; Edit → `EventFormDialog`, Delete); a day (cell, day header, "+N more") opens `CalendarDaySheet`.
+- **`CalendarDaySheet`** (drawer on desktop, bottom sheet on phones) renders `DayOverview`: summary tiles (events, open tasks, done or overdue) + progress bar, then **All day** events, **Schedule** (timed events and timed tasks in order, with a "Now" line today) and **Anytime** tasks (with checkboxes). Footer: Day view, + Task, + Event.
+- **Month view** (`CalendarMonthView`): cells are divs (the chips inside are buttons; the day number is the keyboard target). Phones (< sm): count badge (open tasks; red if overdue, green ✓ when all done), priority bar, event dots. sm+: `CalendarEventChip` / `CalendarTaskChip` rows (2 on sm/md, 3 on lg, then "+N more").
+- **Week view** (`CalendarWeekView`): md+ = `CalendarTimeGrid` with 7 columns (day headers, all-day lane with all-day events + untimed tasks, hourly grid, red now line, opens scrolled to the working day). Phones = stacked agenda, one card per day with add buttons.
+- **Day view** (`CalendarDayView`): `CalendarTimeGrid` for one day + `DayOverview` panel (beside it on lg+, above it below lg).
+- Clicking an empty slot in the time grid creates an event at that half hour (`EventFormDialog` `defaults.start`).
+- **Header** (`CalendarHeader`): event and task stats for the period (the month itself in Month view), priority legend, the view toggle and navigation.
+- **Keyboard shortcuts:** `←`/`→` move to the previous/next period, `T` jumps to today, `M`/`W`/`D` switch views. Shortcuts are ignored while typing in a field or while a dialog is open.
 
 ### Goals and reminders
 
@@ -423,7 +418,7 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
 - Fields: title, start / end (`startAt` / `endAt`, UTC + IANA `timeZone`), `allDay` (start = local midnight, end = the midnight after the last day, exclusive; can span days), location, notes, color, repeat (same rule as reminders: `repeat` / `interval` / `weekdays` / `repeatUntil`, steps counted from `startAt` by `nextOccurrence`), `remindMinutes` (push N minutes before each occurrence, max 1 day; null = none).
 - A repeating event is one row; occurrences are computed (`events.utils.ts`: `occurrenceStarts`, `currentOrNext`). Edit and delete always apply to the **whole series** (no per-occurrence exceptions yet).
 - `/events` page: Upcoming (each event once, at the occurrence that's on now or next, grouped by day; "Now" badge while it's on) and Past (over, latest first). Row click or ⋯ → edit; ⋯ → delete (confirm).
-- Calendar: events come from `GET /events/calendar?from=&to=` (key `["events", "calendar", from, to]`) and show before tasks: tinted chips in month cells (dots on phones), cards in the week view and the day dialog. Both have an "Event" add button. Clicking an event opens `EventFormDialog`.
+- Calendar: events come from `GET /events/calendar?from=&to=` (key `["events", "calendar", from, to]`) and show before tasks: tinted chips in month cells (dots on phones), blocks in the week / day time grid, cards in the day overview. Clicking an event opens `EventDetailsDialog` (Edit → `EventFormDialog`).
 - Editing sends the schedule fields only when they changed, so renaming an event doesn't re-arm a reminder that already went out.
 - Assistant: area `events` (`list_events`, `create_event`, `update_event`, `delete_event`; local `date` / `time`, no `time` = all day, default 1 hour and a 30-minute reminder). The prompt tells it that an appointment is an event, not a task or reminder; the workspace snapshot lists the next 7 days' events.
 - Push: `dispatchEvents` (in `notifications.dispatch.ts`) claims an event by moving `notifyAt` on to the next occurrence's push time (`updateMany` where `notifyAt` is unchanged), then sends ("In 15 min · 17:30 · place", `kind: "event"`, opens `/events`). It respects the `reminders` notification setting and drops a push more than 15 minutes after the start. With a Neura tab in front the SW forwards the text and `NotificationWatcher` toasts it.

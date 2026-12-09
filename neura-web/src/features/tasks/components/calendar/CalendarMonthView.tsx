@@ -20,10 +20,14 @@ interface Props {
   weekStartsOn: WeekStartsOn;
   tasksByDay: Map<string, Task[]>;
   eventsByDay: Map<string, EventOccurrence[]>;
+  /** Click on a cell (or "+N more"): the day overview */
   onSelectDay: (day: Date) => void;
+  /** Click on a chip: that item's details */
+  onOpenTask: (task: Task) => void;
+  onOpenEvent: (o: EventOccurrence) => void;
 }
 
-export function CalendarMonthView({ cursor, days, weekStartsOn, tasksByDay, eventsByDay, onSelectDay }: Props) {
+export function CalendarMonthView({ cursor, days, weekStartsOn, tasksByDay, eventsByDay, onSelectDay, onOpenTask, onOpenEvent }: Props) {
   const { t } = useTranslation();
   const weekdays = getWeekdayLabels(weekStartsOn);
 
@@ -49,8 +53,8 @@ export function CalendarMonthView({ cursor, days, weekStartsOn, tasksByDay, even
           const dayEvents = eventsByDay.get(dayKey(day)) ?? [];
           // sm+ chips: events (they have a time) first, then tasks
           const chips = [
-            ...dayEvents.map((o) => ({ key: `e-${o.id}-${o.occurrenceStart}`, node: <CalendarEventChip occurrence={o} day={day} /> })),
-            ...dayTasks.map((task) => ({ key: task.id, node: <CalendarTaskChip task={task} /> })),
+            ...dayEvents.map((o) => ({ key: `e-${o.id}-${o.occurrenceStart}`, node: <CalendarEventChip occurrence={o} day={day} onOpen={onOpenEvent} /> })),
+            ...dayTasks.map((task) => ({ key: task.id, node: <CalendarTaskChip task={task} onOpen={onOpenTask} /> })),
           ];
           const openCount = dayTasks.filter((t) => !t.completed).length;
           const hasOverdue = dayTasks.some(isTaskOverdue);
@@ -58,27 +62,32 @@ export function CalendarMonthView({ cursor, days, weekStartsOn, tasksByDay, even
           const today = isToday(day);
 
           return (
-            <button
+            // a div, not a button: the chips inside are buttons of their own; the day number is the keyboard target
+            <div
               key={day.toISOString()}
-              type="button"
               onClick={() => onSelectDay(day)}
-              aria-label={t("tasks.calendar.dayLabel", { date: format(day, "EEEE, MMMM d"), count: dayTasks.length })}
               className={cn(
                 "group relative flex flex-col gap-1 p-1 sm:p-1.5 text-start min-w-0",
                 "min-h-16 sm:min-h-20 lg:min-h-24",
                 "border-b border-e border-border/60 nth-[7n]:border-e-0",
                 "transition-colors hover:bg-accent/40 cursor-pointer",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                isWeekend(day) && "bg-muted/20",
+                                isWeekend(day) && "bg-muted/20",
                 !inMonth && "bg-muted/40",
                 today && "bg-primary/5",
               )}
             >
               {/* Day number + open-task count */}
               <div className="flex items-center justify-center sm:justify-between gap-1">
-                <span
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectDay(day);
+                  }}
+                  aria-label={t("tasks.calendar.dayLabel", { date: format(day, "EEEE, MMMM d"), count: dayTasks.length })}
                   className={cn(
-                    "inline-flex items-center justify-center rounded-full text-[11px] sm:text-xs font-medium size-5 sm:size-6 tabular-nums",
+                    "inline-flex cursor-pointer items-center justify-center rounded-full text-[11px] sm:text-xs font-medium size-5 sm:size-6 tabular-nums",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     today
                       ? "bg-primary text-primary-foreground font-semibold"
                       : inMonth
@@ -87,7 +96,7 @@ export function CalendarMonthView({ cursor, days, weekStartsOn, tasksByDay, even
                   )}
                 >
                   {format(day, "d")}
-                </span>
+                </button>
                 {dayTasks.length > 0 && (
                   <span
                     className={cn(
@@ -150,17 +159,17 @@ export function CalendarMonthView({ cursor, days, weekStartsOn, tasksByDay, even
                   </div>
                 ))}
                 {chips.length > 2 && (
-                  <span className="lg:hidden text-[10px] text-muted-foreground ps-1 group-hover:text-foreground">
+                  <span className="lg:hidden text-start text-[10px] font-medium text-muted-foreground ps-1 group-hover:text-foreground">
                     {t("tasks.calendar.more", { count: chips.length - 2 })}
                   </span>
                 )}
                 {chips.length > 3 && (
-                  <span className="hidden lg:inline text-[10px] text-muted-foreground ps-1 group-hover:text-foreground">
+                  <span className="hidden lg:inline text-start text-[10px] font-medium text-muted-foreground ps-1 group-hover:text-foreground">
                     {t("tasks.calendar.more", { count: chips.length - 3 })}
                   </span>
                 )}
               </div>
-            </button>
+            </div>
           );
         })}
       </div>

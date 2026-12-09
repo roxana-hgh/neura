@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export type CalendarView = "month" | "week";
+export type CalendarView = "month" | "week" | "day";
 
 interface CalendarStoreState {
   view: CalendarView;

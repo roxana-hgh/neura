@@ -1,12 +1,16 @@
 import {
+  addDays,
   addMonths,
+  differenceInCalendarDays,
   addWeeks,
   eachDayOfInterval,
+  endOfDay,
   endOfMonth,
   endOfWeek,
   format,
   isSameMonth,
   isSameYear,
+  startOfDay,
   startOfMonth,
   startOfWeek,
 } from "date-fns";
@@ -21,13 +25,14 @@ export interface CalendarRange {
   end: Date;
 }
 
-// Visible days for a view: full weeks around the month, or the single week.
+// Visible days for a view: full weeks around the month, the single week, or one day.
 // Weeks start on the user's chosen day (Settings → Calendar).
 export function getVisibleRange(
   view: CalendarView,
   cursor: Date,
   weekStartsOn: WeekStartsOn,
 ): CalendarRange {
+  if (view === "day") return { start: startOfDay(cursor), end: endOfDay(cursor) };
   if (view === "week") {
     return {
       start: startOfWeek(cursor, { weekStartsOn }),
@@ -45,11 +50,13 @@ export function getRangeDays(range: CalendarRange): Date[] {
 }
 
 export function shiftCursor(view: CalendarView, cursor: Date, step: 1 | -1): Date {
+  if (view === "day") return addDays(cursor, step);
   return view === "week" ? addWeeks(cursor, step) : addMonths(cursor, step);
 }
 
 export function formatRangeTitle(view: CalendarView, cursor: Date, range: CalendarRange): string {
   if (view === "month") return format(cursor, "MMMM yyyy");
+  if (view === "day") return format(cursor, "EEEE, MMMM d, yyyy");
 
   const { start, end } = range;
   if (!isSameYear(start, end)) {
@@ -132,3 +139,14 @@ export const PRIORITY_STYLES: Record<
     badge: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
   },
 };
+
+/** "Today", "Tomorrow", "In 3 days", "2 days ago" */
+export function relativeDayLabel(day: Date): string {
+  const diff = differenceInCalendarDays(day, new Date());
+  if (diff === 0) return i18n.t("tasks.calendar.today");
+  if (diff === 1) return i18n.t("tasks.calendar.tomorrow");
+  if (diff === -1) return i18n.t("tasks.calendar.yesterday");
+  return diff > 0
+    ? i18n.t("tasks.calendar.inDays", { count: diff })
+    : i18n.t("tasks.calendar.daysAgo", { count: -diff });
+}

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { AlertCircle, Clock, ListChecks } from "lucide-react";
 import type { Task } from "@/features/tasks/types/task";
 import { Checkbox } from "@/components/ui/checkbox";
-import TaskDetail from "@/features/tasks/components/TaskDetail";
 import { useToggleTask } from "@/features/tasks/hooks/useTasks";
 import { useTasksStore } from "@/features/tasks/stores/tasksStore";
 import { getListColorClass } from "@/features/tasks/utils/colorMapper";
@@ -11,8 +10,9 @@ import { formatDueTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
-// Full task card for the week view: checkbox, title, priority, subtasks, list
-export function CalendarWeekTaskCard({ task }: { task: Task }) {
+// Task card for the week agenda and the day overview: checkbox, title, priority, time, subtasks, list.
+// The checkbox toggles; the rest of the card opens the task's details.
+export function CalendarWeekTaskCard({ task, onOpen }: { task: Task; onOpen: (task: Task) => void }) {
   const { t } = useTranslation();
   const list = useTasksStore((s) => s.lists.find((l) => l.id === task.list_id));
   const { mutate: toggleTask } = useToggleTask();
@@ -48,11 +48,13 @@ export function CalendarWeekTaskCard({ task }: { task: Task }) {
         )}
       </div>
 
-      <TaskDetail
-        task={task}
-        trigger={
-          <div className="min-w-0 flex-1 cursor-pointer">
+      <button
+        type="button"
+        onClick={() => onOpen(task)}
+        className="min-w-0 flex-1 cursor-pointer rounded-sm text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
             <p
+              dir="auto"
               className={cn(
                 "text-[13px] leading-snug font-medium wrap-break-word line-clamp-2",
                 task.completed && "line-through text-muted-foreground font-normal",
@@ -92,9 +94,7 @@ export function CalendarWeekTaskCard({ task }: { task: Task }) {
                 </span>
               )}
             </div>
-          </div>
-        }
-      />
+      </button>
     </div>
   );
 }

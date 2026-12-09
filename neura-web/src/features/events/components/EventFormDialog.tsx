@@ -29,6 +29,8 @@ import { cn } from "@/lib/utils";
 export interface EventDefaults {
   /** Day to start on (from the calendar); the time is the next full hour today, else 9:00 */
   day?: Date;
+  /** Exact start (a slot clicked in the calendar's time grid); wins over `day` */
+  start?: Date;
   title?: string;
 }
 
@@ -72,9 +74,9 @@ function defaultValues(event: CalendarEvent | null | undefined, defaults: EventD
     };
   }
   const day = defaults?.day;
-  const start = !day || isToday(day)
+  const start = defaults?.start ?? (!day || isToday(day)
     ? startOfHour(addHours(new Date(), 1))
-    : set(day, { hours: 9, minutes: 0, seconds: 0, milliseconds: 0 });
+    : set(day, { hours: 9, minutes: 0, seconds: 0, milliseconds: 0 }));
   const end = addHours(start, 1);
   return {
     title: defaults?.title ?? "",

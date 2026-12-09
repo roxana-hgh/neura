@@ -91,6 +91,9 @@ const events: typeof en = {
     saveFailed: "رویداد ذخیره نشد",
     deleteFailed: "رویداد حذف نشد",
   },
+  detail: {
+    description: "جزئیات رویداد",
+  },
   calendar: {
     addEvent: "رویداد",
     events_one: "{{count}} رویداد",

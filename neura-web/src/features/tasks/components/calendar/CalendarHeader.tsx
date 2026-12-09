@@ -1,4 +1,4 @@
-import { CalendarDays, CalendarRange, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarClock, CalendarDays, CalendarRange, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -12,6 +12,8 @@ interface Props {
   title: string;
   view: CalendarView;
   stats: CalendarStats;
+  /** Event occurrences in the same period as the stats */
+  eventCount: number;
   isFetching: boolean;
   onViewChange: (view: CalendarView) => void;
   onPrev: () => void;
@@ -19,10 +21,17 @@ interface Props {
   onToday: () => void;
 }
 
-const VIEWS: { value: CalendarView; label: "tasks.calendar.month" | "tasks.calendar.week"; key: string; Icon: typeof CalendarDays }[] = [
+const VIEWS: { value: CalendarView; label: "tasks.calendar.month" | "tasks.calendar.week" | "tasks.calendar.day"; key: string; Icon: typeof CalendarDays }[] = [
   { value: "month", label: "tasks.calendar.month", key: "M", Icon: CalendarDays },
   { value: "week", label: "tasks.calendar.week", key: "W", Icon: CalendarRange },
+  { value: "day", label: "tasks.calendar.day", key: "D", Icon: CalendarClock },
 ];
+
+const NAV = {
+  month: { prev: "tasks.calendar.previousMonth", next: "tasks.calendar.nextMonth" },
+  week: { prev: "tasks.calendar.previousWeek", next: "tasks.calendar.nextWeek" },
+  day: { prev: "tasks.calendar.previousDay", next: "tasks.calendar.nextDay" },
+} as const;
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
@@ -36,6 +45,7 @@ export function CalendarHeader({
   title,
   view,
   stats,
+  eventCount,
   isFetching,
   onViewChange,
   onPrev,
@@ -44,7 +54,8 @@ export function CalendarHeader({
 }: Props) {
   const { t } = useTranslation();
   const { isRtl } = useLanguage();
-  const isWeek = view === "week";
+  const prevLabel = t(NAV[view].prev);
+  const nextLabel = t(NAV[view].next);
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between px-1">
@@ -59,6 +70,9 @@ export function CalendarHeader({
           {title}
         </h1>
         <div className="mt-1! flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          {eventCount > 0 && (
+            <span className="tabular-nums">{t("events.calendar.events", { count: eventCount })}</span>
+          )}
           <span className="tabular-nums">
             {t("tasks.count", { count: stats.total })}
           </span>
@@ -95,7 +109,7 @@ export function CalendarHeader({
             <Tooltip key={value}>
               <TooltipTrigger asChild>
                 <ToggleGroupItem value={value} aria-label={t("tasks.calendar.viewLabel", { view: t(label) })} className="cursor-pointer px-2.5">
-                  <Icon />
+                  <Icon className="max-sm:hidden" />
                   <span className="text-xs">{t(label)}</span>
                 </ToggleGroupItem>
               </TooltipTrigger>
@@ -119,22 +133,22 @@ export function CalendarHeader({
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="outline" size="icon-sm" onClick={onPrev} aria-label={isWeek ? t("tasks.calendar.previousWeek") : t("tasks.calendar.previousMonth")}>
+              <Button variant="outline" size="icon-sm" onClick={onPrev} aria-label={prevLabel}>
                 <ChevronLeft className="size-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              {isWeek ? t("tasks.calendar.previousWeek") : t("tasks.calendar.previousMonth")} <Kbd>{isRtl ? "→" : "←"}</Kbd>
+              {prevLabel} <Kbd>{isRtl ? "→" : "←"}</Kbd>
             </TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="outline" size="icon-sm" onClick={onNext} aria-label={isWeek ? t("tasks.calendar.nextWeek") : t("tasks.calendar.nextMonth")}>
+              <Button variant="outline" size="icon-sm" onClick={onNext} aria-label={nextLabel}>
                 <ChevronRight className="size-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              {isWeek ? t("tasks.calendar.nextWeek") : t("tasks.calendar.nextMonth")} <Kbd>{isRtl ? "←" : "→"}</Kbd>
+              {nextLabel} <Kbd>{isRtl ? "←" : "→"}</Kbd>
             </TooltipContent>
           </Tooltip>
         </div>
