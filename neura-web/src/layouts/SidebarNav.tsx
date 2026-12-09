@@ -1,17 +1,24 @@
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
-  Home,
-  Settings,
-  StickyNote,
-  CircleCheckBig,
-  Timer,
-  Stars,
+  Bell,
   Calendar,
   CalendarCheck2,
   CalendarClock,
-  Target,
-  Bell,
+  ChevronRight,
+  CircleCheckBig,
+  FolderKanban,
+  Home,
   Lightbulb,
+  Plus,
+  Settings,
   ShoppingBasket,
+  Stars,
+  StickyNote,
+  Target,
+  Timer,
+  type LucideIcon,
 } from "lucide-react";
 import {
   Sidebar,
@@ -26,122 +33,198 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
-  useSidebar
+  useSidebar,
 } from "@/components/ui/sidebar";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { cn } from "@/lib/utils";
+import { useLanguage } from "@/hooks/useLanguage";
+import NeuraLogo from "@/layouts/NeuraLogo";
 import { useTasksStore } from "@/features/tasks/stores/tasksStore";
 import { getListColorClass } from "@/features/tasks/utils/colorMapper";
 import AddNewList from "@/features/tasks/components/lists/AddNewList";
 import { useTaskLists } from "@/features/tasks/hooks/useTasks";
-import { useEffect } from "react";
-import NeuraLogo from "@/layouts/NeuraLogo";
-import { Link, useLocation } from "react-router-dom";
-import { useTranslation } from "react-i18next";
-import { useLanguage } from "@/hooks/useLanguage";
 
-// Menu items (labels are translation keys)
-const items = [
-  { labelKey: "nav.home", url: "/", icon: Home },
-  { labelKey: "nav.tasks", url: "/tasks", icon: CircleCheckBig },
-  { labelKey: "nav.calendar", url: "/calendar", icon: Calendar },
-  { labelKey: "nav.events", url: "/events", icon: CalendarClock },
-  { labelKey: "nav.goals", url: "/goals", icon: Target },
-  { labelKey: "nav.reminders", url: "/reminders", icon: Bell },
-  { labelKey: "nav.brainstorms", url: "/brainstorms", icon: Lightbulb },
-  { labelKey: "nav.shopping", url: "/shopping", icon: ShoppingBasket },
-  { labelKey: "nav.notes", url: "/notes", icon: StickyNote },
-  { labelKey: "nav.focus", url: "/focus", icon: Timer },
-  { labelKey: "nav.habits", url: "/habits", icon: CalendarCheck2 },
-  { labelKey: "nav.assistant", url: "/assistant", icon: Stars },
-] as const;
+interface NavItem {
+  labelKey: string;
+  url: string;
+  icon: LucideIcon;
+  /** Other routes that belong to this item (a goal page lights up "Goals") */
+  also?: string[];
+}
+
+// Menu groups (labels are translation keys). The first group has no heading.
+const groups: { labelKey?: string; items: NavItem[] }[] = [
+  {
+    items: [
+      { labelKey: "nav.home", url: "/", icon: Home },
+      { labelKey: "nav.assistant", url: "/assistant", icon: Stars },
+    ],
+  },
+  {
+    labelKey: "nav.groups.plan",
+    items: [
+      { labelKey: "nav.tasks", url: "/tasks", icon: CircleCheckBig },
+      { labelKey: "nav.calendar", url: "/calendar", icon: Calendar },
+      { labelKey: "nav.events", url: "/events", icon: CalendarClock },
+      { labelKey: "nav.reminders", url: "/reminders", icon: Bell },
+    ],
+  },
+  {
+    labelKey: "nav.groups.capture",
+    items: [
+      { labelKey: "nav.notes", url: "/notes", icon: StickyNote, also: ["/note/"] },
+      { labelKey: "nav.brainstorms", url: "/brainstorms", icon: Lightbulb },
+      { labelKey: "nav.shopping", url: "/shopping", icon: ShoppingBasket },
+    ],
+  },
+  {
+    labelKey: "nav.groups.grow",
+    items: [
+      { labelKey: "nav.goals", url: "/goals", icon: Target, also: ["/goal/"] },
+      { labelKey: "nav.habits", url: "/habits", icon: CalendarCheck2 },
+      { labelKey: "nav.focus", url: "/focus", icon: Timer },
+    ],
+  },
+];
+
+const PROJECTS_KEY = "neura-sidebar-projects-open";
+
+function readProjectsOpen() {
+  try {
+    return localStorage.getItem(PROJECTS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+const isActiveItem = (pathname: string, item: NavItem) =>
+  item.url === "/"
+    ? pathname === "/"
+    : pathname === item.url || pathname.startsWith(`${item.url}/`) || !!item.also?.some((p) => pathname.startsWith(p));
 
 export function SidebarNav() {
   const { t } = useTranslation();
   // the sidebar sits on the reading-start side: right in Persian
   const { isRtl } = useLanguage();
-  const { data: Taskslists } = useTaskLists();
+  const { data: taskLists } = useTaskLists();
   const setLists = useTasksStore((s) => s.setLists);
+  const { isMobile, setOpenMobile } = useSidebar();
+  const { pathname } = useLocation();
 
   useEffect(() => {
-    if (Taskslists) setLists(Taskslists);
-  }, [Taskslists, setLists]);
-
-  const { isMobile, setOpenMobile } = useSidebar();
-  const location = useLocation();
-
+    if (taskLists) setLists(taskLists);
+  }, [taskLists, setLists]);
 
   // Close mobile off-canvas sidebar whenever the route changes
   useEffect(() => {
     if (isMobile) setOpenMobile(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.pathname]);
+  }, [pathname]);
+
+  // projects start closed; the choice is remembered, and a list page opens them
+  const onList = pathname.startsWith("/list/") || pathname === "/lists";
+  const [projectsOpen, setProjectsOpen] = useState(() => readProjectsOpen() || onList);
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (pathname !== seenPath) {
+    setSeenPath(pathname);
+    if (onList) setProjectsOpen(true);
+  }
+  const toggleProjects = (open: boolean) => {
+    setProjectsOpen(open);
+    try {
+      localStorage.setItem(PROJECTS_KEY, open ? "1" : "0");
+    } catch {
+      // storage blocked: it just won't be remembered
+    }
+  };
 
   return (
     <Sidebar collapsible="icon" side={isRtl ? "right" : "left"}>
       <SidebarHeader>
-        <Link to={"/"} className="">
-          <div className="logo-sec flex items-center gap-2  ">
-            <NeuraLogo />
-            <span className="group-data-[collapsible=icon]:hidden">
-              <h2 className="text-2xl font-bold ">Neura</h2>
-            </span>
-          </div>
+        <Link to="/" aria-label={t("nav.homeLink")} className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring">
+          <NeuraLogo />
+          <span className="text-xl font-semibold tracking-tight group-data-[collapsible=icon]:hidden">Neura</span>
         </Link>
       </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>{t("nav.application")}</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {items.map((item) => (
-                <SidebarMenuItem key={item.url}>
-                  <SidebarMenuButton asChild>
-                    <Link to={item.url}>
-                      <item.icon />
-                      <span>{t(item.labelKey)}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-        <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-          <SidebarGroupLabel>
-            <div className="flex items-center justify-between w-full">
-              <Link to="/lists">{t("nav.projects")}</Link>
-            </div>
-          </SidebarGroupLabel>
-          <SidebarGroupAction className=" peer-data-[active=true]/menu-button:opacity-100">
-            <AddNewList iconOnlyTrigger />
-          </SidebarGroupAction>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {Taskslists && Taskslists?.length > 0 &&
-                Taskslists?.map((list) => (
-                  <SidebarMenuItem key={list.id}>
-                    <SidebarMenuButton asChild>
-                      <Link to={`/list/${list.id}`}>
-                        <div className=" flex items-center gap-2">
-                          <span
-                            className={`p-1 rounded-full ${getListColorClass(list.color)}`}
-                          ></span>
-                          <h6 className="text-sm font-medium ">{list.name}</h6>
-                        </div>
+
+      <SidebarContent className="gap-0">
+        {groups.map((group, i) => (
+          <SidebarGroup key={group.labelKey ?? i} className="py-1">
+            {group.labelKey && <SidebarGroupLabel className="h-7">{t(group.labelKey as "nav.groups.plan")}</SidebarGroupLabel>}
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => (
+                  <SidebarMenuItem key={item.url}>
+                    <SidebarMenuButton asChild isActive={isActiveItem(pathname, item)} tooltip={t(item.labelKey as "nav.home")}>
+                      <Link to={item.url}>
+                        <item.icon />
+                        <span>{t(item.labelKey as "nav.home")}</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
+
+        <Collapsible
+          open={projectsOpen}
+          onOpenChange={toggleProjects}
+          className="group/projects group-data-[collapsible=icon]:hidden"
+        >
+          <SidebarGroup className="py-1">
+            <SidebarGroupLabel asChild className="h-7">
+              <CollapsibleTrigger className="w-full gap-1 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                <ChevronRight className="transition-transform duration-200 group-data-[state=open]/projects:rotate-90 rtl:group-data-[state=open]/projects:-rotate-90 motion-reduce:transition-none" />
+                <span className="flex-1 text-start">{t("nav.projects")}</span>
+                {!!taskLists?.length && (
+                  <span className="me-6 text-[11px] tabular-nums text-sidebar-foreground/60">{taskLists.length}</span>
+                )}
+              </CollapsibleTrigger>
+            </SidebarGroupLabel>
+            <AddNewList
+              trigger={
+                <SidebarGroupAction title={t("nav.newList")} aria-label={t("nav.newList")} className="top-2">
+                  <Plus />
+                </SidebarGroupAction>
+              }
+            />
+
+            <CollapsibleContent>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {taskLists?.map((list) => (
+                    <SidebarMenuItem key={list.id}>
+                      <SidebarMenuButton asChild size="sm" isActive={pathname === `/list/${list.id}`}>
+                        <Link to={`/list/${list.id}`}>
+                          <span className={cn("ms-1 size-2 shrink-0 rounded-full", getListColorClass(list.color))} />
+                          <span dir="auto">{list.name}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild size="sm" isActive={pathname === "/lists"} className="text-sidebar-foreground/70">
+                      <Link to="/lists">
+                        <FolderKanban />
+                        <span>{t("nav.allLists")}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </CollapsibleContent>
+          </SidebarGroup>
+        </Collapsible>
       </SidebarContent>
 
       <SidebarFooter className="border-t">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild>
+            <SidebarMenuButton asChild isActive={pathname === "/settings"} tooltip={t("nav.settings")}>
               <Link to="/settings">
-                <Settings size={18} />
+                <Settings />
                 <span>{t("nav.settings")}</span>
               </Link>
             </SidebarMenuButton>

@@ -68,6 +68,13 @@ const en = {
   nav: {
     application: "Application",
     projects: "Projects",
+    groups: {
+      plan: "Plan",
+      capture: "Capture",
+      grow: "Grow",
+    },
+    allLists: "All lists",
+    newList: "New list",
     home: "Home",
     tasks: "Tasks",
     calendar: "Calendar",

@@ -69,6 +69,13 @@ const fa: Messages = {
   nav: {
     application: "برنامه",
     projects: "پروژه‌ها",
+    groups: {
+      plan: "برنامه‌ریزی",
+      capture: "ثبت و نگه‌داری",
+      grow: "رشد",
+    },
+    allLists: "همه‌ی لیست‌ها",
+    newList: "لیست جدید",
     home: "خانه",
     tasks: "کارها",
     calendar: "تقویم",

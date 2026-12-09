@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import { useTasksStore } from "@/features/tasks/stores/tasksStore";
 import {
@@ -19,9 +19,11 @@ import { useTranslation } from "react-i18next";
 interface Iprops {
   iconOnlyTrigger?: boolean;
   isSmall?: boolean;
+  /** Custom trigger element (replaces the default button) */
+  trigger?: ReactNode;
 }
 
-function AddNewList({ iconOnlyTrigger, isSmall = false }: Iprops) {
+function AddNewList({ iconOnlyTrigger, isSmall = false, trigger }: Iprops) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
@@ -46,7 +48,7 @@ function AddNewList({ iconOnlyTrigger, isSmall = false }: Iprops) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        {iconOnlyTrigger ? (
+        {trigger ?? (iconOnlyTrigger ? (
           <Button asChild type="button" size="icon-xs" variant="link">
             <Plus size={12} />
           </Button>
@@ -54,7 +56,7 @@ function AddNewList({ iconOnlyTrigger, isSmall = false }: Iprops) {
           <Button type="button" size={isSmall ? "xs" : "sm"}>
             <Plus /> {t("tasks.lists.newList")}
           </Button>
-        )}
+        ))}
       </DialogTrigger>
 
       <DialogContent>
