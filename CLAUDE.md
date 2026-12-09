@@ -242,12 +242,18 @@ src/
 │   │   ├── schemas/               # profile.schema
 │   │   └── types/                 # user.ts: User
 │   └── dashboard/
-│       ├── components/            # WeeklyOverviewChart (focus minutes vs habit completion),
-│       │                          # GoalsAndRemindersRow ("Goals in progress" + "Up next"),
-│       │                          # IntentionsCard ("These days": editable chips of what the user focuses on lately)
-│       ├── hooks/                 # useIntentions (list, create, update, delete)
+│       ├── components/            # AIBriefing (daily_plan on a button, kept for the day in sessionStorage), TodayTimeline
+│       │                          # (today by the clock: events, timed tasks, reminders, "now" line), PriorityTasks,
+│       │                          # UpcomingCard (next 6 days), LifeReminders (reminders + life-tagged tasks), ActiveLists
+│       │                          # (shopping + task lists), IntentionsCard ("These days"), GoalsCard, WeeklyOverviewChart
+│       ├── hooks/                 # useDashboardAgenda (tasks + events today..+6 + reminders → derived sections, ticking
+│       │                          # `now`), useIntentions
+│       ├── utils/                 # agenda (pure: buildTimeline, priorityTasks, upcomingDays, lifeItems, todaySummary;
+│       │                          # isLifeTask = tag like Bills / Meal / Call / Home / قبض), styles (FOCUS_RING, PRESSABLE)
 │       ├── types/                 # intention.ts
-│       └── pages/                 # DashboardPage (tasks, notes, lists, habits heatmap, charts, daily plan)
+│       └── pages/                 # DashboardPage: AI briefing bar → These days → StatTiles (due, overdue, events, habits)
+│                                  # → timeline (2/3) | priority (1/3) → upcoming | life reminders → lists → goals,
+│                                  # habits, weekly chart; one shared TaskDetail / event dialog
 ├── components/
 │   ├── ui/                        # shadcn/ui primitives: stock, except the restyled button / field / dialog files (see "UI")
 │   └── shared/

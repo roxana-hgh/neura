@@ -62,7 +62,8 @@ export const QUICK_INSTRUCTIONS: Record<string, string> = {
   overdue: "Tell me if anything's overdue.",
   suggestion:
     "Look at everything on my plate right now and give me one clear suggestion for what to prioritize or how to approach it.",
-  daily_plan: "Dashboard card: give me a short daily plan for today.",
+  daily_plan:
+    "Dashboard briefing card. No intro, no headings: 3 to 5 short bullets, each one line, with real names and times. Cover, skipping any that don't apply: the one thing to start with and why; a tight spot in today's schedule (back-to-back events, a deadline right after a meeting); overdue tasks worth moving or dropping; life admin not to forget (bills, shopping lists, calls, reminders); a habit streak at risk or a goal falling behind. End with one encouraging line.",
 
   plan_day:
     "Help me plan today, tasks and habits together. Suggest an order: what to start with, what can wait, and flag anything overloaded. Don't change anything.",
