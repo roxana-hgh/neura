@@ -18,6 +18,7 @@ import eventsRoutes from "@/modules/events/events.routes";
 import brainstormsRoutes from "@/modules/brainstorms/brainstorms.routes";
 import intentionsRoutes from "@/modules/intentions/intentions.routes";
 import searchRoutes from "@/modules/search/search.routes";
+import shoppingRoutes from "@/modules/shopping/shopping.routes";
 import notificationsRoutes from "@/modules/notifications/notifications.routes";
 import notificationsPublicRoutes from "@/modules/notifications/notifications.public.routes";
 
@@ -58,6 +59,7 @@ app.use("/api/brainstorms", requireAuth, brainstormsRoutes);
 app.use("/api/intentions", requireAuth, intentionsRoutes);
 app.use("/api/notifications", requireAuth, notificationsRoutes);
 app.use("/api/search", requireAuth, searchRoutes);
+app.use("/api/shopping", requireAuth, shoppingRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

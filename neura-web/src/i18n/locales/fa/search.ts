@@ -9,6 +9,7 @@ const search: typeof en = {
     habits: "عادت‌ها",
     brainstorms: "ایده‌ها",
     lists: "فهرست‌ها",
+    shopping: "خرید",
   },
   links: {
     dashboard: "داشبورد",
@@ -19,6 +20,7 @@ const search: typeof en = {
     habits: "عادت‌ها",
     reminders: "یادآورها",
     brainstorms: "ایده‌ها",
+    shopping: "خرید",
     focus: "تمرکز",
     assistant: "دستیار",
   },

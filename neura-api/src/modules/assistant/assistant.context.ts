@@ -85,7 +85,7 @@ export async function buildUserProfile(userId: string) {
  */
 export async function buildWorkspaceContext(userId: string, todayKey: string, timeZone: string) {
   const now = new Date();
-  const [overdueTasks, goals, reminders, overdueReminders, inboxCount, inbox, noteCount, focus, events] = await Promise.all([
+  const [overdueTasks, goals, reminders, overdueReminders, inboxCount, inbox, noteCount, focus, events, shoppingLists] = await Promise.all([
     prisma.task.count({
       where: { userId, completed: false, dueDate: { lt: keyToStoredDate(todayKey) } },
     }),
@@ -110,6 +110,12 @@ export async function buildWorkspaceContext(userId: string, todayKey: string, ti
       _sum: { duration: true },
     }),
     listOccurrences(userId, now, addDays(now, 7)),
+    prisma.shoppingList.findMany({
+      where: { userId },
+      orderBy: { position: "asc" },
+      take: 6,
+      select: { id: true, name: true, _count: { select: { items: { where: { checked: false } } } } },
+    }),
   ]);
 
   const openGoals = goals.filter((g) => g.status === "active" || g.status === "paused");
@@ -132,6 +138,9 @@ export async function buildWorkspaceContext(userId: string, todayKey: string, ti
         `${e.title} @ ${e.allDay ? localDateTime(e.occurrenceStart, e.timeZone).slice(0, 10) : localDateTime(e.occurrenceStart, e.timeZone)}${e.location ? ` (${e.location})` : ""}`),
     }),
     brainstormInbox: { count: inboxCount, latest: inbox.map((b) => clip(b.content.split("\n")[0], 60)) },
+    ...(shoppingLists.length > 0 && {
+      shoppingLists: shoppingLists.map((l) => ({ id: l.id, name: l.name, toBuy: l._count.items })),
+    }),
     notes: noteCount,
     focusMinutesLast7Days: Math.round((focus._sum.duration ?? 0) / 60),
   };

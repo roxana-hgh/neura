@@ -11,6 +11,7 @@ import assistant from "@/i18n/locales/en/assistant";
 import notifications from "@/i18n/locales/en/notifications";
 import search from "@/i18n/locales/en/search";
 import pwa from "@/i18n/locales/en/pwa";
+import shopping from "@/i18n/locales/en/shopping";
 // English messages: the source of truth for keys. fa.ts must match this shape exactly.
 // Group keys by feature; interpolate with {{name}}.
 const en = {
@@ -74,6 +75,7 @@ const en = {
     goals: "Goals",
     reminders: "Reminders",
     brainstorms: "Brainstorms",
+    shopping: "Shopping",
     notes: "Notes",
     focus: "Focus Mode",
     habits: "Habit Tracker",
@@ -270,6 +272,7 @@ const en = {
   notifications,
   search,
   pwa,
+  shopping,
 };
 
 export type Messages = typeof en;

@@ -1,6 +1,6 @@
 # Neura
 
-Neura is a full-stack productivity app. It has tasks (with lists and subtasks), rich-text notes, habit tracking, goals (with sub-goals), reminders, events (appointments), a brainstorm inbox, a focus timer, a calendar, an analytics dashboard, and an AI assistant that can manage tasks and habits in natural language.
+Neura is a full-stack productivity app. It has tasks (with lists and subtasks), rich-text notes, habit tracking, goals (with sub-goals), reminders, events (appointments), shopping lists, a brainstorm inbox, a focus timer, a calendar, an analytics dashboard, and an AI assistant that can manage tasks and habits in natural language.
 
 This file is self-contained. It describes the whole project, so it is useful even without access to the repository (for example inside a Claude Project).
 
@@ -208,11 +208,23 @@ src/
 │   │   └── types/                 # notification.ts
 │   ├── brainstorms/
 │   │   ├── components/            # BrainstormCapture (Enter to save), BrainstormItem (inline edit, actions),
-│   │   │                          # BrainstormEditor, BrainstormConvertDialogs (→ task / reminder), BrainstormReview (reset)
+│   │   │                          # BrainstormEditor, BrainstormConvertDialogs (→ task / reminder / shopping),
+│   │   │                          # BrainstormShoppingDialog, BrainstormReview (reset)
 │   │   ├── hooks/                 # useBrainstorms (list, create/update/delete, keep, process, restore, clear)
 │   │   ├── lib/                   # brainstormText (suggestFields, groupByCaptureDay, reviewQueue, timeAgo)
 │   │   ├── pages/                 # BrainstormsPage
 │   │   └── types/                 # brainstorm.ts
+│   ├── shopping/
+│   │   ├── components/            # ShoppingListCard, ShoppingListFormDialog (name + color), ShoppingQuickAdd (Enter / paste,
+│   │   │                          # "buy again" chips), ShoppingItemRow (round checkbox, qty badge, price), ShoppingItemDialog
+│   │   ├── hooks/                 # useShopping (lists, list, items CRUD with optimistic toggle / delete, clear bought,
+│   │   │                          # uncheck all, suggestions)
+│   │   ├── lib/                   # shoppingText (parseItemInput / parseItemsInput, formatQuantity, formatPrice,
+│   │   │                          # groupByCategory, normalizeDigits), shoppingColors
+│   │   ├── pages/                 # ShoppingListsPage (cards + stats), ShoppingListPage (/shopping/:id)
+│   │   ├── schemas/               # shopping.schema (list, item)
+│   │   ├── stores/                # shoppingViewStore (group by category, bought section collapsed; persisted)
+│   │   └── types/                 # shopping.ts
 │   ├── search/
 │   │   ├── components/            # GlobalSearch (palette dialog, mounted in AppLayout; Ctrl/⌘ K or "/"),
 │   │   │                          # SearchTrigger (header bar on md+, icon on phones), SearchResultRow, HighlightText
@@ -278,6 +290,8 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
 | `/reminders` | `RemindersPage` |
 | `/events` | `EventsPage` |
 | `/brainstorms` | `BrainstormsPage` |
+| `/shopping` | `ShoppingListsPage` |
+| `/shopping/:id` | `ShoppingListPage` |
 | `/assistant` | `AssistantPage` |
 | `/settings` | `SettingsPage` |
 
@@ -303,7 +317,7 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
   - `events` uses `reminders/lib/reminderTime` (repeat labels, `describeRepeat`, `combineDateTime`, `userTimeZone`); `tasks` calendar (`CalendarPage`, month / week / day views, `CalendarDaySheet`) uses `events` (chips, cards, `EventFormDialog`, `EventDetailsDialog`, `useCalendarEvents`)
   - `tasks/TaskDetail` and `notes/NoteEditor` use `reminders/ReminderFormDialog` ("Remind me")
   - `tasks/TaskDetail` and `tasks/pages/SingleListPage` use `notes/components/links/LinkedNotesSection` (notes linked to the task / list)
-  - `brainstorms` uses `tasks` (`TaskForm`, `useCreateTask`) and `reminders/ReminderFormDialog` (`onSaved`) to convert items
+  - `brainstorms` uses `tasks` (`TaskForm`, `useCreateTask`), `reminders/ReminderFormDialog` (`onSaved`) and `shopping` (`useShoppingLists`, `useCreateShoppingList`, `useAddItemsToList`, `parseItemsInput`) to convert items
   - `search` uses `tasks` (`TaskDetail` in controlled mode via `open`/`onOpenChange`, `useTask`) to open a task result in place
   - `notifications` uses `reminders` (complete / snooze hooks, `Reminder` type), `tasks` (`useToggleTask`, `PRIORITY_STYLES`) and `settings/SettingsSection`; `settings` renders `NotificationsSection`; `focus/notify` and the sign-out handlers use `notifications/lib/push`
 
@@ -440,10 +454,20 @@ Two layers; the second is optional per device.
 
 A quick-capture inbox: "your brain is for having ideas, not holding them".
 - **Capture:** type and press Enter (Shift+Enter = new line); focus stays for the next thought. `N` focuses the box.
-- **Inbox:** grouped Today / Yesterday / Earlier this week / Older. Click the text to edit inline. Row actions: Task, Remind, Done (let go, with Undo), Delete (confirm).
+- **Inbox:** grouped Today / Yesterday / Earlier this week / Older. Click the text to edit inline. Row actions: Task, Remind, Shop, Done (let go, with Undo), Delete (confirm).
 - **Convert:** `BrainstormConvertDialogs` prefills `TaskForm` / `ReminderFormDialog` with `suggestFields` (first line = title, rest = description, clipped to each form's limits). After the task / reminder is created, `POST /brainstorms/:id/process` records it and the item leaves the inbox.
+- **→ Shopping** (`BrainstormShoppingDialog`): pick a list (one that sounds like groceries is preselected) or name a new one; the text is split into items with `parseItemsInput` (lines / commas, quantities) and previewed as chips. Then `process` with `shopping_list_id` (`convertedTo: "shopping"`, the Sorted chip links to the list). The review (reset) still offers only task / reminder.
 - **Reset** (`BrainstormReview`, inline on the page): **daily** = items with `reviewedAt` null (new since the last reset), **weekly** = the whole inbox. One item at a time, oldest first, from a snapshot: T task, R reminder, K keep (sets `reviewedAt`), D done, E edit, ←/→ move, Delete.
 - **Sorted** tab: processed items with what they became; Back to inbox, Delete, Clear history.
+
+### Shopping lists (`/shopping`)
+
+- Separate from tasks on purpose: items are never due or overdue and don't touch the calendar, briefs or stats.
+- A user has lists ("Groceries", "Shoes"; name + color). An item has name, optional quantity + unit, category (aisle), estimated line price (no currency) and note; `checked` / `checkedAt`.
+- **Quick add** (`ShoppingQuickAdd`, `N` focuses it): Enter adds; commas or pasted lines add several. `parseItemInput` reads a quantity / unit at either end ("2 kg apples", "apples 2kg", "milk x2", "۳ عدد نان"); a bare trailing number stays in the name ("Air Max 90"). An item bought before keeps its last category. "Buy again" chips come from `GET /shopping/suggestions`.
+- `POST /lists/:id/items` merges: an open item with the same name (any case) grows its quantity instead of duplicating; a crossed-off one comes back.
+- List page: open items (grouped by category when any has one, toggle in ⋯), then "In the cart" (latest first, collapsible). ⋯: Shop again (uncheck all), Clear bought items, Delete list. Toggle / delete / clear are optimistic.
+- Assistant area `shopping` (`list_shopping`, `add_shopping_items` by `listId` or `listName`, creating the list if missing, `update_shopping_item`, `delete_shopping_item`); the snapshot lists the lists with what's left to buy. Global search has a `shopping` group (items, also matched by list name).
 
 ### Global search
 
@@ -575,6 +599,8 @@ neura-api/
         │   └── notifications.utils.ts          # action tokens (HMAC), push payload type, notification copy
         ├── intentions/
         │   └── intentions.routes.ts / .controller.ts / .service.ts  # "These days" dashboard focuses (CRUD, max 8)
+        ├── shopping/
+        │   └── shopping.routes.ts / .controller.ts / .service.ts  # lists, items (merge on add), clear bought, uncheck all, suggestions
         ├── search/
         │   └── search.routes.ts / .controller.ts / .service.ts  # searchEverything (also used by assistant search_everything)
         ├── brainstorms/
@@ -601,6 +627,7 @@ neura-api/
                 ├── reminder.tools.ts  # reminders: list/create/update/delete, reminder_action (local time ↔ UTC)
                 ├── event.tools.ts     # events: list_events (occurrences in a day range), create/update/delete_event
                 ├── brainstorm.tools.ts # brainstorms: list/add/update/delete, sort_brainstorm (to task / reminder, keep, dismiss)
+                ├── shopping.tools.ts  # shopping: list_shopping, add_shopping_items, update/delete_shopping_item
                 ├── note.tools.ts      # notes: list/get/create/update/delete (plain text ↔ TipTap HTML)
                 └── insight.tools.ts   # insights: get_insights, log_focus_session
 ```
@@ -698,10 +725,11 @@ neura-api/
 | `/goals` | `GET /?archived=&today=`, `POST /`, `GET /:id`, `PATCH /:id`, `DELETE /:id?reminders=keep\|delete`, `PATCH /:id/status`, `POST /:id/extend`, `POST /:id/archive`, `POST /:id/progress`, `POST /:id/notes`, `DELETE /:id/logs/:logId`, `GET /:id/reminders`, `POST /:id/tasks` (`show_in_tasks`, default false), `PATCH /:id/tasks/:taskId` (partial: `title`, `description`, `priority`, `due_date`, `show_in_tasks`), `DELETE /:id/tasks/:taskId`, `GET /:id/link-options` (tasks, notes, folders), `POST /:id/links` (`type`: task \| note \| folder), `DELETE /:id/links/:type/:targetId` |
 | `/reminders` | `GET /?view=upcoming\|snoozed\|done\|all&goal_id=&task_id=&note_id=`, `POST /`, `GET /counts`, `GET /link-options`, `PATCH /:id`, `DELETE /:id`, `POST /:id/complete` (`{ scope }`), `/skip`, `/reopen`, `/snooze` (`{ until }`), `/pause`, `/resume` |
 | `/events` | `GET /?view=upcoming\|past` (each with `nextStart` / `nextEnd`), `GET /calendar?from=&to=` (ISO, max 100 days; every occurrence with `occurrenceStart` / `occurrenceEnd`), `POST /` (`title`, `start_at`, `end_at`, `time_zone`, optional `all_day`, `description`, `location`, `color`, `repeat`, `interval`, `weekdays`, `repeat_until`, `remind_minutes` 0–1440 \| null), `PATCH /:id` (partial, whole series), `DELETE /:id` |
-| `/brainstorms` | `GET /?status=inbox\|processed`, `POST /` (`{ content }`), `DELETE /processed`, `PATCH /:id`, `DELETE /:id`, `POST /:id/keep`, `POST /:id/process` (`{ task_id }` \| `{ reminder_id }` \| `{}` to dismiss), `POST /:id/restore` |
+| `/brainstorms` | `GET /?status=inbox\|processed`, `POST /` (`{ content }`), `DELETE /processed`, `PATCH /:id`, `DELETE /:id`, `POST /:id/keep`, `POST /:id/process` (`{ task_id }` \| `{ reminder_id }` \| `{ shopping_list_id }` \| `{}` to dismiss), `POST /:id/restore` |
 | `/notifications` | `GET /public-key`, `POST /subscription` (`{ subscription, time_zone }`), `DELETE /subscription` (`{ endpoint }`), `GET /settings`, `PATCH /settings` (`reminders`, `task_digest`, `task_digest_hour`, `task_nudge`, `task_nudge_hour`, `time_zone`), `POST /test`, `GET /inbox?today=`. Public (no session): `POST /action` (`{ token }`), `POST /dispatch` (header `x-cron-secret`) |
 | `/intentions` | `GET /`, `POST /` (`{ title }`, max 80 chars, 8 per user), `PATCH /:id` (`{ title }`), `DELETE /:id` |
-| `/search` | `GET /?q=&types=tasks,goals,…&limit=` (q 1–100 chars, limit per type default 6, max 20). Returns `{ tasks, goals, notes, reminders, habits, brainstorms, lists }` with a `snippet` around the match |
+| `/shopping` | `GET /lists` (with `itemCount`, `checkedCount`, `total`, `remainingTotal`, `preview`), `POST /lists` (`{ name, color? }`, max 50), `PATCH /lists/reorder` (`{ ids }`), `GET /lists/:id` (with `items`), `PATCH /lists/:id`, `DELETE /lists/:id`, `POST /lists/:id/items` (one item or `{ items: [...] }`: `name`, `quantity`, `unit`, `category`, `price`, `note`), `PATCH /lists/:id/items/reorder`, `DELETE /lists/:id/items/checked`, `POST /lists/:id/uncheck-all`, `PATCH /items/:id` (partial + `checked`), `DELETE /items/:id`, `GET /suggestions` |
+| `/search` | `GET /?q=&types=tasks,goals,…&limit=` (q 1–100 chars, limit per type default 6, max 20). Returns `{ tasks, goals, notes, reminders, habits, brainstorms, lists, shopping }` with a `snippet` around the match |
 | `/assistant` | `POST /` with `{ mode, question, history, references?, clientDate?, timeZone?, language? }` (`language`: `en` \| `fa`, the UI language); mode `daily_plan` powers the dashboard card |
 
 `GET /health` (no `/api` prefix) returns `{ status: "ok" }`.
@@ -739,7 +767,10 @@ neura-api/
 - `PushSubscription`: endpoint (unique per browser), p256dh, auth, userAgent, userId. Deleted when the push service answers 404/410.
 - `NotificationSettings` (1:1 with User, `userId` is the id): timeZone, reminders, taskDigest / taskDigestHour, taskNudge / taskNudgeHour, digestSentOn / nudgeSentOn.
 - `Reminder.firedAt`: the `nextAt` a push was last sent for. Reset when the reminder is rescheduled.
-- `Brainstorm`: content, status (`inbox` / `processed`), reviewedAt (null = new), processedAt, convertedTo (`task` / `reminder` / null = dismissed), taskId / reminderId (set null when the target is deleted).
+- `Brainstorm`: content, status (`inbox` / `processed`), reviewedAt (null = new), processedAt, convertedTo (`task` / `reminder` / `shopping` / null = dismissed), taskId / reminderId / shoppingListId (set null when the target is deleted).
+
+- `ShoppingList`: name, color, position, userId. Has many items (cascade).
+- `ShoppingItem`: name, quantity / unit, category, price (estimated, whole line), note, checked / checkedAt, position, listId, userId.
 
 - `Intention`: title, userId. "These days" focuses on the dashboard (not tasks); also sent to the assistant in the profile block.
 

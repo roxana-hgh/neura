@@ -286,7 +286,8 @@ export function BrainstormReview({ mode, items, onExit }: BrainstormReviewProps)
       <BrainstormConvertDialogs
         target={convert}
         onClose={() => setConvert(null)}
-        onConverted={({ kind }) => decide(kind)}
+        // the review only offers task / reminder; a shopping move would count as sorted
+        onConverted={({ kind }) => decide(kind === "shopping" ? "done" : kind)}
       />
 
       <AlertDialog

@@ -11,7 +11,7 @@ export const SEARCH_TOOLS = [
       {
         name: "search_everything",
         description:
-          "Find anything by word across tasks, habits, goals, notes, reminders and brainstorms. Returns ids. Use it when you don't know where something lives.",
+          "Find anything by word across tasks, habits, goals, notes, reminders, brainstorms and shopping items. Returns ids. Use it when you don't know where something lives.",
         parameters: {
           type: "object",
           properties: { query: { type: "string" } },
@@ -28,7 +28,7 @@ export async function executeSearchTool(name: string, args: any, { userId }: Too
   const query = requiredText(args.query, "query", 100);
   const found = await searchEverything(userId, query, {
     perType: PER_TYPE,
-    types: ["tasks", "habits", "goals", "notes", "reminders", "brainstorms"],
+    types: ["tasks", "habits", "goals", "notes", "reminders", "brainstorms", "shopping"],
   });
 
   return {
@@ -40,5 +40,8 @@ export async function executeSearchTool(name: string, args: any, { userId }: Too
       id: r.id, title: r.title, status: r.status, at: localDateTime(r.nextAt, r.timeZone),
     })),
     brainstorms: found.brainstorms.map((b) => ({ id: b.id, status: b.status, content: clip(b.content, 120) })),
+    shopping: found.shopping.map((i) => ({
+      id: i.id, name: i.name, bought: i.checked, listId: i.list.id, list: i.list.name,
+    })),
   };
 }

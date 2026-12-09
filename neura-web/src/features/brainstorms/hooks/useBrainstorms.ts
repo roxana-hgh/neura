@@ -56,8 +56,17 @@ export function useKeepBrainstorm() {
 export function useProcessBrainstorm() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, taskId, reminderId }: { id: string; taskId?: string; reminderId?: string }) =>
-      (await api.post<Brainstorm>(`/brainstorms/${id}/process`, { task_id: taskId, reminder_id: reminderId })).data,
+    mutationFn: async ({ id, taskId, reminderId, shoppingListId }: {
+      id: string;
+      taskId?: string;
+      reminderId?: string;
+      shoppingListId?: string;
+    }) =>
+      (await api.post<Brainstorm>(`/brainstorms/${id}/process`, {
+        task_id: taskId,
+        reminder_id: reminderId,
+        shopping_list_id: shoppingListId,
+      })).data,
     onMutate: ({ id }) => removeFromInbox(qc, id),
     onError: (_e, _v, rollback) => {
       rollback?.();

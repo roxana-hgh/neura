@@ -7,6 +7,7 @@ const search = {
     habits: "Habits",
     brainstorms: "Brainstorms",
     lists: "Lists",
+    shopping: "Shopping",
   },
   links: {
     dashboard: "Dashboard",
@@ -17,6 +18,7 @@ const search = {
     habits: "Habits",
     reminders: "Reminders",
     brainstorms: "Brainstorms",
+    shopping: "Shopping",
     focus: "Focus",
     assistant: "Assistant",
   },

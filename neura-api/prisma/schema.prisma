@@ -42,6 +42,8 @@ model User {
   brainstorms           Brainstorm[]
   intentions            Intention[]
   events                Event[]
+  shoppingLists         ShoppingList[]
+  shoppingItems         ShoppingItem[]
 
   pushSubscriptions    PushSubscription[]
   notificationSettings NotificationSettings?
@@ -99,27 +101,27 @@ model TaskList {
 }
 
 model Task {
-  id          String       @id @default(cuid())
+  id          String    @id @default(cuid())
   title       String
   description String?
-  completed   Boolean      @default(false)
+  completed   Boolean   @default(false)
   completedAt DateTime?
-  priority    String       @default("medium")
+  priority    String    @default("medium")
   dueDate     DateTime?
   /// Optional deadline time on the due day, local wall-clock "HH:mm"; null = all day
   dueTime     String?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
   userId      String
-  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   listId      String?
-  list        TaskList?    @relation(fields: [listId], references: [id], onDelete: SetNull)
+  list        TaskList? @relation(fields: [listId], references: [id], onDelete: SetNull)
   goalId      String?
-  goal        Goal?        @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  goal        Goal?     @relation(fields: [goalId], references: [id], onDelete: SetNull)
   /// false = only on its goal's page (default for tasks added from a goal), hidden from Tasks / Calendar
-  showInTasks Boolean      @default(true)
+  showInTasks Boolean   @default(true)
   /// Manual order for the task list's "Custom" sort. 1-based; 0 = never placed by hand, sorts first by due date
-  position    Int          @default(0)
+  position    Int       @default(0)
 
   /// Repeat rule (needs a due date). Completing the task creates the next occurrence and hands the rule to it.
   repeat         ReminderRepeat @default(none)
@@ -439,14 +441,16 @@ model Brainstorm {
   user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   content String
 
-  status      BrainstormStatus @default(inbox)
-  reviewedAt  DateTime? // last time it was kept during a review
-  processedAt DateTime?
-  convertedTo String? // task | reminder; null = dismissed (kept even if the target is deleted)
-  taskId      String?
-  task        Task?            @relation(fields: [taskId], references: [id], onDelete: SetNull)
-  reminderId  String?
-  reminder    Reminder?        @relation(fields: [reminderId], references: [id], onDelete: SetNull)
+  status         BrainstormStatus @default(inbox)
+  reviewedAt     DateTime? // last time it was kept during a review
+  processedAt    DateTime?
+  convertedTo    String? // task | reminder | shopping; null = dismissed (kept even if the target is deleted)
+  taskId         String?
+  task           Task?            @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  reminderId     String?
+  reminder       Reminder?        @relation(fields: [reminderId], references: [id], onDelete: SetNull)
+  shoppingListId String?
+  shoppingList   ShoppingList?    @relation(fields: [shoppingListId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -524,4 +528,42 @@ model Event {
 
   @@index([userId, startAt])
   @@index([notifyAt])
+}
+
+// A shopping list ("Groceries", "Shoes"). Separate from tasks: items aren't due, never overdue.
+model ShoppingList {
+  id          String         @id @default(cuid())
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  color       String         @default("green")
+  position    Int            @default(0)
+  items       ShoppingItem[]
+  brainstorms Brainstorm[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([userId, position])
+}
+
+model ShoppingItem {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listId    String
+  list      ShoppingList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  name      String
+  quantity  Float? // 2, 0.5
+  unit      String? // kg, pcs, pack
+  category  String? // optional aisle / section: "Dairy", "Fruit"
+  price     Float? // estimated price for the whole line
+  note      String?
+  checked   Boolean      @default(false)
+  checkedAt DateTime?
+  position  Int          @default(0)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([listId, checked])
+  @@index([userId, name])
 }

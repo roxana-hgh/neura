@@ -8,11 +8,13 @@ export type BrainstormStatus = (typeof BRAINSTORM_STATUSES)[number];
 export interface ProcessInput {
   taskId?: string | null;
   reminderId?: string | null;
+  shoppingListId?: string | null;
 }
 
 const include = {
   task: { select: { id: true, title: true, completed: true } },
   reminder: { select: { id: true, title: true, nextAt: true, status: true } },
+  shoppingList: { select: { id: true, name: true, color: true } },
 } as const;
 
 // keeps the processed history bounded; the inbox is always returned whole
@@ -47,16 +49,24 @@ export async function keepBrainstorm(userId: string, id: string) {
   return prisma.brainstorm.update({ where: { id }, data: { reviewedAt: new Date() }, include });
 }
 
-/** Moves an item out of the inbox, recording the task / reminder it became (if any). */
-export async function processBrainstorm(userId: string, id: string, { taskId, reminderId }: ProcessInput) {
+/** Moves an item out of the inbox, recording the task / reminder / shopping list it became (if any). */
+export async function processBrainstorm(userId: string, id: string, { taskId, reminderId, shoppingListId }: ProcessInput) {
   await assertOwner(userId, id);
-  if (taskId && reminderId) throw new HttpError(400, "Link a task or a reminder, not both");
+  if ([taskId, reminderId, shoppingListId].filter(Boolean).length > 1) {
+    throw new HttpError(400, "Link one task, reminder or shopping list");
+  }
   // never trust a client id without checking it belongs to the user
   if (taskId && !(await prisma.task.findFirst({ where: { id: taskId, userId }, select: { id: true } }))) {
     throw notFound("Task not found");
   }
   if (reminderId && !(await prisma.reminder.findFirst({ where: { id: reminderId, userId }, select: { id: true } }))) {
     throw notFound("Reminder not found");
+  }
+  if (
+    shoppingListId &&
+    !(await prisma.shoppingList.findFirst({ where: { id: shoppingListId, userId }, select: { id: true } }))
+  ) {
+    throw notFound("Shopping list not found");
   }
   const now = new Date();
   return prisma.brainstorm.update({
@@ -65,9 +75,10 @@ export async function processBrainstorm(userId: string, id: string, { taskId, re
       status: "processed",
       processedAt: now,
       reviewedAt: now,
-      convertedTo: taskId ? "task" : reminderId ? "reminder" : null,
+      convertedTo: taskId ? "task" : reminderId ? "reminder" : shoppingListId ? "shopping" : null,
       taskId: taskId ?? null,
       reminderId: reminderId ?? null,
+      shoppingListId: shoppingListId ?? null,
     },
     include,
   });
@@ -78,7 +89,9 @@ export async function restoreBrainstorm(userId: string, id: string) {
   await assertOwner(userId, id);
   return prisma.brainstorm.update({
     where: { id },
-    data: { status: "inbox", processedAt: null, convertedTo: null, taskId: null, reminderId: null },
+    data: {
+      status: "inbox", processedAt: null, convertedTo: null, taskId: null, reminderId: null, shoppingListId: null,
+    },
     include,
   });
 }

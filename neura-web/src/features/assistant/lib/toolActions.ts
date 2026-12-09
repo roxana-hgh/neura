@@ -49,6 +49,10 @@ export const TOOL_ACTIONS: Record<string, ToolActionInfo> = {
   sort_brainstorm: { get verb() { return i18n.t("assistant.tools.sort_brainstorm"); }, queries: ["brainstorms", "tasks", ...REMINDERS], path: () => "/brainstorms" },
   delete_brainstorm: { get verb() { return i18n.t("assistant.tools.delete_brainstorm"); }, queries: ["brainstorms"] },
 
+  add_shopping_items: { get verb() { return i18n.t("assistant.tools.add_shopping_items"); }, queries: ["shopping"], path: (id) => `/shopping/${id}` },
+  update_shopping_item: { get verb() { return i18n.t("assistant.tools.update_shopping_item"); }, queries: ["shopping"], path: (id) => `/shopping/${id}` },
+  delete_shopping_item: { get verb() { return i18n.t("assistant.tools.delete_shopping_item"); }, queries: ["shopping"] },
+
   create_note: { get verb() { return i18n.t("assistant.tools.create_note"); }, queries: ["notes"], path: notePath },
   update_note: { get verb() { return i18n.t("assistant.tools.update_note"); }, queries: ["notes"], path: notePath },
   delete_note: { get verb() { return i18n.t("assistant.tools.delete_note"); }, queries: ["notes"] },

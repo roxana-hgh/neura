@@ -14,7 +14,11 @@ const listQuery = z.object({
 
 const contentBody = z.object({ content: requiredText(MAX_CONTENT) });
 
-const processBody = z.object({ task_id: optionalId.optional(), reminder_id: optionalId.optional() });
+const processBody = z.object({
+  task_id: optionalId.optional(),
+  reminder_id: optionalId.optional(),
+  shopping_list_id: optionalId.optional(),
+});
 
 // GET /api/brainstorms?status=inbox|processed
 export async function listBrainstorms(req: Request, res: Response) {
@@ -38,12 +42,13 @@ export async function keepBrainstorm(req: Request<IdParams>, res: Response) {
   res.json(await brainstormsService.keepBrainstorm(req.userId!, req.params.id));
 }
 
-// POST /api/brainstorms/:id/process — body { task_id } | { reminder_id } | {} (dismiss)
+// POST /api/brainstorms/:id/process — body { task_id } | { reminder_id } | { shopping_list_id } | {} (dismiss)
 export async function processBrainstorm(req: Request<IdParams>, res: Response) {
   const body = parse(processBody, req.body);
   const item = await brainstormsService.processBrainstorm(req.userId!, req.params.id, {
     taskId: body.task_id ?? null,
     reminderId: body.reminder_id ?? null,
+    shoppingListId: body.shopping_list_id ?? null,
   });
   res.json(item);
 }

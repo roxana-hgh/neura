@@ -12,6 +12,7 @@ import assistant from "@/i18n/locales/fa/assistant";
 import notifications from "@/i18n/locales/fa/notifications";
 import search from "@/i18n/locales/fa/search";
 import pwa from "@/i18n/locales/fa/pwa";
+import shopping from "@/i18n/locales/fa/shopping";
 
 // Persian messages. Typed as `Messages`, so a missing or extra key is a compile error.
 const fa: Messages = {
@@ -75,6 +76,7 @@ const fa: Messages = {
     goals: "اهداف",
     reminders: "یادآورها",
     brainstorms: "ایده‌ها",
+    shopping: "خرید",
     notes: "یادداشت‌ها",
     focus: "حالت تمرکز",
     habits: "عادت‌ها",
@@ -271,6 +273,7 @@ const fa: Messages = {
   notifications,
   search,
   pwa,
+  shopping,
 };
 
 export default fa;

@@ -11,6 +11,7 @@ import {
   Target,
   Bell,
   Lightbulb,
+  ShoppingBasket,
 } from "lucide-react";
 import {
   Sidebar,
@@ -46,6 +47,7 @@ const items = [
   { labelKey: "nav.goals", url: "/goals", icon: Target },
   { labelKey: "nav.reminders", url: "/reminders", icon: Bell },
   { labelKey: "nav.brainstorms", url: "/brainstorms", icon: Lightbulb },
+  { labelKey: "nav.shopping", url: "/shopping", icon: ShoppingBasket },
   { labelKey: "nav.notes", url: "/notes", icon: StickyNote },
   { labelKey: "nav.focus", url: "/focus", icon: Timer },
   { labelKey: "nav.habits", url: "/habits", icon: CalendarCheck2 },

@@ -1,4 +1,4 @@
-export type SearchType = "tasks" | "goals" | "notes" | "reminders" | "habits" | "brainstorms" | "lists";
+export type SearchType = "tasks" | "goals" | "notes" | "reminders" | "habits" | "brainstorms" | "lists" | "shopping";
 
 export interface SearchResponse {
   tasks: {
@@ -33,6 +33,14 @@ export interface SearchResponse {
   habits: { id: string; title: string; color: string; isArchived: boolean }[];
   brainstorms: { id: string; content: string; status: "inbox" | "processed"; createdAt: string }[];
   lists: { id: string; name: string; color: string; taskCount: number }[];
+  shopping: {
+    id: string;
+    name: string;
+    quantity: number | null;
+    unit: string | null;
+    checked: boolean;
+    list: { id: string; name: string; color: string };
+  }[];
 }
 
 /** One row in the palette, whatever its type. */

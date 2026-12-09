@@ -20,6 +20,8 @@ import { GoalDetailPage } from "@/features/goals/pages/GoalDetailPage";
 import { RemindersPage } from "@/features/reminders/pages/RemindersPage";
 import { EventsPage } from "@/features/events/pages/EventsPage";
 import { BrainstormsPage } from "@/features/brainstorms/pages/BrainstormsPage";
+import { ShoppingListsPage } from "@/features/shopping/pages/ShoppingListsPage";
+import { ShoppingListPage } from "@/features/shopping/pages/ShoppingListPage";
 import NotFoundPage from "@/layouts/NotFoundPage";
 
 
@@ -47,6 +49,8 @@ export const router = createBrowserRouter([
       { path: "reminders", element: <RemindersPage /> },
       { path: "events", element: <EventsPage /> },
       { path: "brainstorms", element: <BrainstormsPage /> },
+      { path: "shopping", element: <ShoppingListsPage /> },
+      { path: "shopping/:id", element: <ShoppingListPage /> },
       { path: "assistant", element: <AssistantPage /> },
       // Old URLs: notes are now written and edited on the same page
       { path: "notes/add", element: <Navigate to="/note/new" replace /> },

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Bell, Check, CircleCheckBig, CircleSlash, MoreHorizontal, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { Bell, Check, CircleCheckBig, CircleSlash, MoreHorizontal, Pencil, RotateCcw, ShoppingBasket, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -39,6 +39,21 @@ function OutcomeChip({ item }: { item: Brainstorm }) {
         <Bell className="size-3 shrink-0" />
         <span className="truncate">{item.reminder ? item.reminder.title : t("brainstorms.item.reminderDeleted")}</span>
       </Link>
+    );
+  }
+  if (item.convertedTo === "shopping") {
+    return item.shoppingList ? (
+      <Link
+        to={`/shopping/${item.shoppingList.id}`}
+        className={cn(base, "bg-teal-500/10 text-teal-700 hover:bg-teal-500/15 dark:text-teal-400")}
+      >
+        <ShoppingBasket className="size-3 shrink-0" />
+        <span className="truncate">{item.shoppingList.name}</span>
+      </Link>
+    ) : (
+      <span className={cn(base, "bg-teal-500/10 text-teal-700 dark:text-teal-400")}>
+        <ShoppingBasket className="size-3 shrink-0" /> {t("brainstorms.item.shoppingListDeleted")}
+      </span>
     );
   }
   return (
@@ -124,6 +139,15 @@ export function BrainstormItem({ item, onConvert, onDismiss, onRestore, onDelete
               </Button>
               <Button
                 variant="ghost"
+                size="xs"
+                onClick={() => onConvert(item, "shopping")}
+                className="text-muted-foreground hover:text-foreground"
+                title={t("brainstorms.item.toShopping")}
+              >
+                <ShoppingBasket /> <span className="hidden md:inline">{t("brainstorms.item.shopping")}</span>
+              </Button>
+              <Button
+                variant="ghost"
                 size="icon-xs"
                 onClick={() => onDismiss(item)}
                 className="text-muted-foreground hover:text-foreground"
@@ -148,6 +172,7 @@ export function BrainstormItem({ item, onConvert, onDismiss, onRestore, onDelete
                   <DropdownMenuItem onSelect={() => setEditing(true)}><Pencil /> {t("common.edit")}</DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => onConvert(item, "task")}><CircleCheckBig /> {t("brainstorms.item.toTask")}</DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => onConvert(item, "reminder")}><Bell /> {t("brainstorms.item.setReminder")}</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => onConvert(item, "shopping")}><ShoppingBasket /> {t("brainstorms.item.toShopping")}</DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => onDismiss(item)}><Check /> {t("brainstorms.item.done")}</DropdownMenuItem>
                 </>
               )}

@@ -1,7 +1,7 @@
 import { format, isThisYear } from "date-fns";
 import {
   Bell, Brain, CalendarDays, CheckSquare, Flag, FolderOpen, LayoutDashboard, Lightbulb,
-  ListTodo, NotebookPen, Repeat, Sparkles, Timer, type LucideIcon,
+  ListTodo, NotebookPen, Repeat, ShoppingBasket, Sparkles, Timer, type LucideIcon,
 } from "lucide-react";
 import type { SearchItem, SearchResponse, SearchType } from "@/features/search/types/search";
 import i18n from "@/i18n/i18n";
@@ -22,6 +22,7 @@ export const SEARCH_GROUPS: Record<SearchType, GroupConfig> = {
   habits: { get label() { return i18n.t("search.groups.habits"); }, icon: Repeat, tone: "bg-violet-500/10 text-violet-600 dark:text-violet-400" },
   brainstorms: { get label() { return i18n.t("search.groups.brainstorms"); }, icon: Lightbulb, tone: "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400" },
   lists: { get label() { return i18n.t("search.groups.lists"); }, icon: FolderOpen, tone: "bg-slate-500/10 text-slate-600 dark:text-slate-400" },
+  shopping: { get label() { return i18n.t("search.groups.shopping"); }, icon: ShoppingBasket, tone: "bg-teal-500/10 text-teal-600 dark:text-teal-400" },
 };
 
 export const SEARCH_TYPE_ORDER = Object.keys(SEARCH_GROUPS) as SearchType[];
@@ -36,6 +37,7 @@ export const QUICK_LINKS: { label: string; href: string; icon: LucideIcon }[] = 
   { get label() { return i18n.t("search.links.habits"); }, href: "/habits", icon: Repeat },
   { get label() { return i18n.t("search.links.reminders"); }, href: "/reminders", icon: Bell },
   { get label() { return i18n.t("search.links.brainstorms"); }, href: "/brainstorms", icon: Brain },
+  { get label() { return i18n.t("search.links.shopping"); }, href: "/shopping", icon: ShoppingBasket },
   { get label() { return i18n.t("search.links.focus"); }, href: "/focus", icon: Timer },
   { get label() { return i18n.t("search.links.assistant"); }, href: "/assistant", icon: Sparkles },
 ];
@@ -115,6 +117,15 @@ export function toSearchItems(data: SearchResponse): Record<SearchType, SearchIt
       title: l.name,
       meta: i18n.t("tasks.count", { count: l.taskCount }),
       href: `/list/${l.id}`,
+    })),
+    shopping: data.shopping.map((i) => ({
+      key: `shopping:${i.id}`,
+      type: "shopping",
+      id: i.id,
+      title: i.name,
+      meta: [i.list.name, i.checked ? i18n.t("search.done") : null].filter(Boolean).join(" · "),
+      href: `/shopping/${i.list.id}`,
+      done: i.checked,
     })),
   };
 }

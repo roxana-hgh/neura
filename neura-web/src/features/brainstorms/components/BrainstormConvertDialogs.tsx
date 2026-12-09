@@ -6,6 +6,7 @@ import { useCreateTask } from "@/features/tasks/hooks/useTasks";
 import type { TaskFormValues } from "@/features/tasks/schemas/task.schema";
 import { ReminderFormDialog } from "@/features/reminders/components/ReminderFormDialog";
 import { useProcessBrainstorm } from "@/features/brainstorms/hooks/useBrainstorms";
+import { BrainstormShoppingDialog } from "@/features/brainstorms/components/BrainstormShoppingDialog";
 import { suggestFields } from "@/features/brainstorms/lib/brainstormText";
 import type { Brainstorm, ConvertKind } from "@/features/brainstorms/types/brainstorm";
 import { toast } from "@/lib/toast";
@@ -19,7 +20,7 @@ export interface ConvertTarget {
 interface BrainstormConvertDialogsProps {
   target: ConvertTarget | null;
   onClose: () => void;
-  /** After the task / reminder exists and the item has left the inbox */
+  /** After the task / reminder / shopping items exist and the item has left the inbox */
   onConverted?: (target: ConvertTarget) => void;
 }
 
@@ -34,7 +35,7 @@ function Original({ content }: { content: string }) {
 }
 
 /**
- * Turn a brainstorm into a task or a reminder. The forms are prefilled from the text
+ * Turn a brainstorm into a task, a reminder or shopping items. The forms are prefilled from the text
  * (first line = title) and can be changed freely before saving.
  */
 export function BrainstormConvertDialogs({ target, onClose, onConverted }: BrainstormConvertDialogsProps) {
@@ -95,6 +96,12 @@ export function BrainstormConvertDialogs({ target, onClose, onConverted }: Brain
           process.mutate({ id: target.item.id, reminderId: reminder.id });
           onConverted?.(target);
         }}
+      />
+
+      <BrainstormShoppingDialog
+        item={target?.kind === "shopping" ? target.item : null}
+        onClose={onClose}
+        onConverted={() => target && onConverted?.(target)}
       />
     </>
   );

@@ -3,7 +3,7 @@ import { htmlToText } from "@/modules/assistant/tools/note.tools";
 
 /** One query across every resource. Used by the global search palette and the assistant's search_everything. */
 
-export const SEARCH_TYPES = ["tasks", "goals", "notes", "reminders", "habits", "brainstorms", "lists"] as const;
+export const SEARCH_TYPES = ["tasks", "goals", "notes", "reminders", "habits", "brainstorms", "lists", "shopping"] as const;
 export type SearchType = (typeof SEARCH_TYPES)[number];
 
 const SNIPPET_RADIUS = 60;
@@ -30,7 +30,7 @@ export async function searchEverything(
   const want = (type: SearchType) => types.includes(type);
   const none = Promise.resolve([] as never[]);
 
-  const [tasks, goals, notes, reminders, habits, brainstorms, lists] = await Promise.all([
+  const [tasks, goals, notes, reminders, habits, brainstorms, lists, shopping] = await Promise.all([
     want("tasks")
       ? prisma.task.findMany({
           ...shared,
@@ -89,6 +89,17 @@ export async function searchEverything(
           select: { id: true, name: true, color: true, _count: { select: { tasks: true } } },
         })
       : none,
+    // shopping items (and the list they're on); a list name match shows its items too
+    want("shopping")
+      ? prisma.shoppingItem.findMany({
+          ...shared,
+          where: { userId, OR: [{ name: contains }, { note: contains }, { list: { name: contains } }] },
+          select: {
+            id: true, name: true, quantity: true, unit: true, checked: true,
+            list: { select: { id: true, name: true, color: true } },
+          },
+        })
+      : none,
   ]);
 
   const needle = query.toLowerCase();
@@ -106,5 +117,6 @@ export async function searchEverything(
     habits,
     brainstorms: brainstorms.map(({ content, ...b }) => ({ ...b, content: snippet(content, query, 90) })),
     lists: lists.map(({ _count, ...l }) => ({ ...l, taskCount: _count.tasks })),
+    shopping,
   };
 }

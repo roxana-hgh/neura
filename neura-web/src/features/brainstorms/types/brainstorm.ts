@@ -1,7 +1,7 @@
 export type BrainstormStatus = "inbox" | "processed";
 
 /** What a processed item became; null = dismissed */
-export type BrainstormOutcome = "task" | "reminder" | null;
+export type BrainstormOutcome = "task" | "reminder" | "shopping" | null;
 
 export interface Brainstorm {
   id: string;
@@ -13,12 +13,13 @@ export interface Brainstorm {
   convertedTo: BrainstormOutcome;
   task: { id: string; title: string; completed: boolean } | null;
   reminder: { id: string; title: string; nextAt: string; status: string } | null;
+  shoppingList: { id: string; name: string; color: string } | null;
   createdAt: string;
   updatedAt: string;
 }
 
 /** How a brainstorm is turned into something else */
-export type ConvertKind = "task" | "reminder";
+export type ConvertKind = "task" | "reminder" | "shopping";
 
 /** Daily reset = only new items; weekly reset = the whole inbox */
 export type ReviewMode = "daily" | "weekly";
