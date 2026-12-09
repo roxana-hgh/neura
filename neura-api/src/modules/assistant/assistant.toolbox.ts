@@ -4,6 +4,7 @@ import { TASK_TOOLS, TASK_DETAIL_TOOLS, executeTaskTool } from "@/modules/assist
 import { HABIT_TOOLS, executeHabitTool } from "@/modules/assistant/tools/habit.tools";
 import { GOAL_TOOLS, executeGoalTool } from "@/modules/assistant/tools/goal.tools";
 import { REMINDER_TOOLS, executeReminderTool } from "@/modules/assistant/tools/reminder.tools";
+import { EVENT_TOOLS, executeEventTool } from "@/modules/assistant/tools/event.tools";
 import { BRAINSTORM_TOOLS, executeBrainstormTool } from "@/modules/assistant/tools/brainstorm.tools";
 import { NOTE_TOOLS, executeNoteTool } from "@/modules/assistant/tools/note.tools";
 import { INSIGHT_TOOLS, executeInsightTool } from "@/modules/assistant/tools/insight.tools";
@@ -32,6 +33,7 @@ const AREAS = {
   task_details: { tools: TASK_DETAIL_TOOLS, execute: (name, args, ctx) => executeTaskTool(name, args, ctx.userId, ctx.todayKey) },
   goals: { tools: GOAL_TOOLS, execute: executeGoalTool },
   reminders: { tools: REMINDER_TOOLS, execute: executeReminderTool },
+  events: { tools: EVENT_TOOLS, execute: executeEventTool },
   brainstorms: { tools: BRAINSTORM_TOOLS, execute: executeBrainstormTool },
   notes: { tools: NOTE_TOOLS, execute: executeNoteTool },
   insights: { tools: INSIGHT_TOOLS, execute: executeInsightTool },
@@ -48,7 +50,7 @@ const LOAD_TOOLS = [
       {
         name: "load_tools",
         description:
-          "Unlock more tools for this turn. task_details: subtasks, lists, bulk task changes. goals, reminders, brainstorms, notes: read and change them. insights: stats and focus sessions.",
+          "Unlock more tools for this turn. task_details: subtasks, lists, bulk task changes. goals, reminders, events (appointments, meetings, plans), brainstorms, notes: read and change them. insights: stats and focus sessions.",
         parameters: {
           type: "object",
           properties: { areas: { type: "array", items: { type: "string", enum: AREA_NAMES } } },
@@ -64,6 +66,7 @@ const AREA_KEYWORDS: Record<ToolArea, RegExp> = {
   task_details: /subtask|sub-task|checklist|break.*down|\bsteps?\b|\blists?\b|\bbulk\b|\ball\b|زیر ?تسک|زیرکار|چک ?لیست|خرد کن|مرحله|قدم|لیست|همه/i,
   goals: /\bgoals?\b|\btargets?\b|objective|milestone|\bokrs?\b|هدف|اهداف/i,
   reminders: /remind|\balarm\b|snooze|یادآور|یادم بنداز|یادم باشه|هشدار|آلارم/i,
+  events: /\bevents?\b|appointment|meeting|\bcalendar\b|interview|doctor|dentist|\bvisit\b|coffee|lunch|dinner|party|رویداد|قرار|جلسه|ملاقات|دکتر|دندان|مصاحبه|کافه|ناهار|شام|مهمونی|مهمانی|تقویم|وقت (?:دارم|گرفتم)/i,
   brainstorms: /brainstorm|\bideas?\b|\binbox\b|ایده|برینستورم|طوفان فکری|فکرام/i,
   notes: /\bnotes?\b|\bjournal\b|یادداشت|نوت/i,
   insights: /\bfocus\b|pomodoro|\bstats?\b|statistic|analytic|insight|productiv|\breview\b|\breport\b|تمرکز|پومودورو|آمار|تحلیل|گزارش|بهره ?وری|مرور|عملکرد/i,

@@ -5,22 +5,28 @@ import { Button } from "@/components/ui/button";
 import AddNewTask from "@/features/tasks/components/AddTask";
 import { CalendarWeekTaskCard } from "@/features/tasks/components/calendar/CalendarWeekTaskCard";
 import { dayKey } from "@/features/tasks/utils/calendar";
+import { CalendarEventCard } from "@/features/events/components/CalendarEventChip";
+import type { EventOccurrence } from "@/features/events/types/event";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
 interface Props {
   days: Date[];
   tasksByDay: Map<string, Task[]>;
+  eventsByDay: Map<string, EventOccurrence[]>;
   onSelectDay: (day: Date) => void;
+  onOpenEvent: (occurrence: EventOccurrence) => void;
+  onAddEvent: (day: Date) => void;
 }
 
 // Seven columns on md+, a stacked agenda (one card per day) on mobile
-export function CalendarWeekView({ days, tasksByDay, onSelectDay }: Props) {
+export function CalendarWeekView({ days, tasksByDay, eventsByDay, onSelectDay, onOpenEvent, onAddEvent }: Props) {
   const { t } = useTranslation();
   return (
     <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-7 gap-2 md:gap-0 md:rounded-xl md:border md:border-border md:overflow-hidden md:bg-card md:shadow-xs">
       {days.map((day) => {
         const dayTasks = tasksByDay.get(dayKey(day)) ?? [];
+        const dayEvents = eventsByDay.get(dayKey(day)) ?? [];
         const today = isToday(day);
         const past = isBefore(day, startOfToday());
         const done = dayTasks.filter((t) => t.completed).length;
@@ -70,29 +76,44 @@ export function CalendarWeekView({ days, tasksByDay, onSelectDay }: Props) {
               </span>
             </div>
 
-            {/* Tasks */}
+            {/* Events, then tasks */}
             <div className="flex-1 min-h-0 overflow-y-auto p-2 space-y-1.5">
+              {dayEvents.map((o) => (
+                <CalendarEventCard key={`${o.id}-${o.occurrenceStart}`} occurrence={o} onOpen={onOpenEvent} />
+              ))}
               {dayTasks.map((t) => (
                 <CalendarWeekTaskCard key={t.id} task={t} />
               ))}
 
-              <AddNewTask
-                initialDueDate={day}
-                trigger={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className={cn(
-                      "w-full gap-1 text-xs text-muted-foreground border border-dashed border-transparent",
-                      "hover:border-border hover:text-foreground focus-visible:opacity-100",
-                      dayTasks.length > 0 && "md:opacity-0 md:group-hover:opacity-100",
-                    )}
-                  >
-                    <Plus className="size-3.5" /> {t("tasks.calendar.addTask")}
-                  </Button>
-                }
-              />
+              <div
+                className={cn(
+                  "flex gap-1",
+                  (dayTasks.length > 0 || dayEvents.length > 0) && "md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100",
+                )}
+              >
+                <AddNewTask
+                  initialDueDate={day}
+                  trigger={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="flex-1 gap-1 text-xs text-muted-foreground border border-dashed border-transparent hover:border-border hover:text-foreground"
+                    >
+                      <Plus className="size-3.5" /> {t("tasks.calendar.addTask")}
+                    </Button>
+                  }
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onAddEvent(day)}
+                  className="flex-1 gap-1 text-xs text-muted-foreground border border-dashed border-transparent hover:border-border hover:text-foreground"
+                >
+                  <Plus className="size-3.5" /> {t("events.calendar.addEvent")}
+                </Button>
+              </div>
             </div>
           </section>
         );

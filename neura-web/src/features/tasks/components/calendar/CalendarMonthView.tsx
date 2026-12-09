@@ -2,6 +2,9 @@ import { format, isSameMonth, isToday, isWeekend } from "date-fns";
 import { Check } from "lucide-react";
 import type { Task } from "@/features/tasks/types/task";
 import { CalendarTaskChip } from "@/features/tasks/components/calendar/CalendarTaskChip";
+import { CalendarEventChip } from "@/features/events/components/CalendarEventChip";
+import { eventColor } from "@/features/events/lib/eventColors";
+import type { EventOccurrence } from "@/features/events/types/event";
 import {
   dayKey,
   isTaskOverdue,
@@ -16,10 +19,11 @@ interface Props {
   days: Date[];
   weekStartsOn: WeekStartsOn;
   tasksByDay: Map<string, Task[]>;
+  eventsByDay: Map<string, EventOccurrence[]>;
   onSelectDay: (day: Date) => void;
 }
 
-export function CalendarMonthView({ cursor, days, weekStartsOn, tasksByDay, onSelectDay }: Props) {
+export function CalendarMonthView({ cursor, days, weekStartsOn, tasksByDay, eventsByDay, onSelectDay }: Props) {
   const { t } = useTranslation();
   const weekdays = getWeekdayLabels(weekStartsOn);
 
@@ -42,6 +46,12 @@ export function CalendarMonthView({ cursor, days, weekStartsOn, tasksByDay, onSe
       <div className="flex-1 grid grid-cols-7 auto-rows-fr min-h-0">
         {days.map((day) => {
           const dayTasks = tasksByDay.get(dayKey(day)) ?? [];
+          const dayEvents = eventsByDay.get(dayKey(day)) ?? [];
+          // sm+ chips: events (they have a time) first, then tasks
+          const chips = [
+            ...dayEvents.map((o) => ({ key: `e-${o.id}-${o.occurrenceStart}`, node: <CalendarEventChip occurrence={o} day={day} /> })),
+            ...dayTasks.map((task) => ({ key: task.id, node: <CalendarTaskChip task={task} /> })),
+          ];
           const openCount = dayTasks.filter((t) => !t.completed).length;
           const hasOverdue = dayTasks.some(isTaskOverdue);
           const inMonth = isSameMonth(day, cursor);
@@ -94,9 +104,17 @@ export function CalendarMonthView({ cursor, days, weekStartsOn, tasksByDay, onSe
                 )}
               </div>
 
-              {/* Mobile: open-task count + per-task priority bar (details live in the day modal) */}
-              {dayTasks.length > 0 && (
+              {/* Mobile: event dots, open-task count + per-task priority bar (details live in the day modal) */}
+              {(dayTasks.length > 0 || dayEvents.length > 0) && (
                 <div className={cn("sm:hidden mt-auto flex flex-col items-center gap-1", !inMonth && "opacity-50")}>
+                  {dayEvents.length > 0 && (
+                    <div className="flex gap-0.5">
+                      {dayEvents.slice(0, 3).map((o) => (
+                        <span key={`${o.id}-${o.occurrenceStart}`} className={cn("size-1.5 rounded-full", eventColor(o.color).solid)} />
+                      ))}
+                    </div>
+                  )}
+                  {dayTasks.length > 0 && (<>
                   <span
                     className={cn(
                       "inline-flex h-4 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums",
@@ -120,24 +138,25 @@ export function CalendarMonthView({ cursor, days, weekStartsOn, tasksByDay, onSe
                       />
                     ))}
                   </div>
+                  </>)}
                 </div>
               )}
 
               {/* sm+: chips — 2 on sm/md, 3 on lg, then "+N more" */}
               <div className={cn("hidden sm:flex flex-col gap-0.5 min-w-0", !inMonth && "opacity-50")}>
-                {dayTasks.slice(0, 3).map((t, idx) => (
-                  <div key={t.id} className={cn("min-w-0", idx === 2 && "hidden lg:block")}>
-                    <CalendarTaskChip task={t} />
+                {chips.slice(0, 3).map((c, idx) => (
+                  <div key={c.key} className={cn("min-w-0", idx === 2 && "hidden lg:block")}>
+                    {c.node}
                   </div>
                 ))}
-                {dayTasks.length > 2 && (
+                {chips.length > 2 && (
                   <span className="lg:hidden text-[10px] text-muted-foreground ps-1 group-hover:text-foreground">
-                    {t("tasks.calendar.more", { count: dayTasks.length - 2 })}
+                    {t("tasks.calendar.more", { count: chips.length - 2 })}
                   </span>
                 )}
-                {dayTasks.length > 3 && (
+                {chips.length > 3 && (
                   <span className="hidden lg:inline text-[10px] text-muted-foreground ps-1 group-hover:text-foreground">
-                    {t("tasks.calendar.more", { count: dayTasks.length - 3 })}
+                    {t("tasks.calendar.more", { count: chips.length - 3 })}
                   </span>
                 )}
               </div>

@@ -20,6 +20,7 @@ const notifications = {
     enableFailed: "Couldn't turn on notifications",
     off: "Notifications are off on this device",
     done: "Done",
+    open: "Open",
     snooze: "Snooze 10m",
     more: "+{{count}} more reminders due",
     moreHint: "Open the bell to see them all.",

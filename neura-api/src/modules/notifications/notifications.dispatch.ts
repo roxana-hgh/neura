@@ -4,8 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { pushEnabled } from "@/lib/web-push";
 import { dueTasks, sendToUser, SNOOZE_MINUTES } from "@/modules/notifications/notifications.service";
 import {
-  digestCopy, nudgeCopy, reminderCopy, signAction, type PushPayload,
+  digestCopy, eventCopy, nudgeCopy, reminderCopy, signAction, type PushPayload,
 } from "@/modules/notifications/notifications.utils";
+import { notifyTimeAfter, startAfter } from "@/modules/events/events.utils";
 
 // Finds what is due and pushes it. Runs every 30 s in-process (startNotificationScheduler)
 // and can also be triggered by an external cron (POST /api/notifications/dispatch).
@@ -52,6 +53,57 @@ async function dispatchReminders(now: Date) {
       ],
     };
     await sendToUser(r.userId, payload, 6 * 3600);
+  }
+}
+
+/** An event push that is this late (after the occurrence started, e.g. after downtime) is dropped. */
+const EVENT_LATE_MINUTES = 15;
+
+/**
+ * Event reminders. Each due event is claimed by moving `notifyAt` on to the next occurrence
+ * (or null), so it's pushed once per occurrence even with several servers. Events of users
+ * without push still move on, so a missed one doesn't stay due forever.
+ */
+async function dispatchEvents(now: Date) {
+  const due = await prisma.event.findMany({
+    where: { notifyAt: { lte: now } },
+    include: {
+      user: {
+        select: {
+          notificationSettings: { select: { reminders: true } },
+          _count: { select: { pushSubscriptions: true } },
+        },
+      },
+    },
+    take: 200,
+  });
+
+  for (const e of due) {
+    const notifyAt = e.notifyAt!;
+    // the occurrence this push is for; a reminder is at most a day ahead, so it's the next start
+    const start = startAfter(e, notifyAt);
+    const next = start ? notifyTimeAfter(e, new Date(Math.max(start.getTime(), now.getTime())), now) : null;
+    const claimed = await prisma.event.updateMany({ where: { id: e.id, notifyAt }, data: { notifyAt: next } });
+    if (!claimed.count || !start) continue;
+
+    if (start.getTime() < now.getTime() - EVENT_LATE_MINUTES * 60_000) continue;
+    if (!e.user._count.pushSubscriptions || !e.user.notificationSettings?.reminders) continue;
+
+    const minutesLeft = Math.round((start.getTime() - now.getTime()) / 60_000);
+    let time: string;
+    try {
+      time = format(new TZDate(start, e.timeZone), "HH:mm");
+    } catch {
+      time = format(start, "HH:mm");
+    }
+    const payload: PushPayload = {
+      kind: "event",
+      ...eventCopy(e, minutesLeft, time),
+      tag: `event-${e.id}`,
+      url: "/events",
+      actions: [{ action: "open", title: "Open" }],
+    };
+    await sendToUser(e.userId, payload, Math.max(60, minutesLeft * 60 + EVENT_LATE_MINUTES * 60));
   }
 }
 
@@ -128,6 +180,7 @@ export async function dispatchDue() {
   try {
     const now = new Date();
     await dispatchReminders(now);
+    await dispatchEvents(now);
     await dispatchTaskBriefs(now);
   } catch (err) {
     console.error("Notification dispatch failed:", err);

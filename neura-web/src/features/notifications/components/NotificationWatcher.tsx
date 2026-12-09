@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { addMinutes, differenceInHours } from "date-fns";
-import { BellRing } from "lucide-react";
+import { BellRing, CalendarClock } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "@/lib/toast";
 import { useNotificationInbox } from "@/features/notifications/hooks/useNotifications";
 import { syncSubscription } from "@/features/notifications/lib/push";
@@ -22,6 +23,7 @@ const MAX_TOASTS = 3;
  */
 function NotificationWatcher() {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const { data } = useNotificationInbox();
   const { mutate: completeReminder } = useCompleteReminder();
   const { mutate: snoozeReminder } = useSnoozeReminder();
@@ -50,10 +52,20 @@ function NotificationWatcher() {
       void qc.invalidateQueries({ queryKey: ["notifications"] });
       void qc.invalidateQueries({ queryKey: ["reminders"] });
       if (event.data.type === "action") void qc.invalidateQueries({ queryKey: ["tasks"] });
+      // an event reminder while the app is in front: the service worker skipped the system notification
+      if (event.data.kind === "event" && event.data.inApp && event.data.title) {
+        const url = typeof event.data.url === "string" ? event.data.url : "/events";
+        toast.default(event.data.title, {
+          description: event.data.body,
+          icon: <CalendarClock className="size-4 text-primary" />,
+          duration: 30_000,
+          action: { label: i18n.t("notifications.toast.open"), onClick: () => navigate(url) },
+        });
+      }
     };
     navigator.serviceWorker.addEventListener("message", onMessage);
     return () => navigator.serviceWorker.removeEventListener("message", onMessage);
-  }, [qc]);
+  }, [qc, navigate]);
 
   useEffect(() => {
     if (!data) return;

@@ -34,7 +34,8 @@ self.addEventListener("push", (event) => {
     const clients = await windows();
     // The app is open and in front: it shows its own in-app toast instead.
     if (data.kind !== "test" && clients.some((c) => c.focused)) {
-      await broadcast({ type: "push", kind: data.kind });
+      // an event carries its text, since the in-app inbox doesn't list events
+      await broadcast({ type: "push", kind: data.kind, inApp: true, title: data.title, body: data.body, url: data.url });
       return;
     }
 

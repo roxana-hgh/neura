@@ -40,6 +40,10 @@ export const TOOL_ACTIONS: Record<string, ToolActionInfo> = {
   reminder_action: { get verb() { return i18n.t("assistant.tools.reminder_action"); }, queries: REMINDERS, path: () => "/reminders" },
   delete_reminder: { get verb() { return i18n.t("assistant.tools.delete_reminder"); }, queries: REMINDERS },
 
+  create_event: { get verb() { return i18n.t("assistant.tools.create_event"); }, queries: ["events"], path: () => "/events" },
+  update_event: { get verb() { return i18n.t("assistant.tools.update_event"); }, queries: ["events"], path: () => "/events" },
+  delete_event: { get verb() { return i18n.t("assistant.tools.delete_event"); }, queries: ["events"] },
+
   add_brainstorm: { get verb() { return i18n.t("assistant.tools.add_brainstorm"); }, queries: ["brainstorms"], path: () => "/brainstorms" },
   update_brainstorm: { get verb() { return i18n.t("assistant.tools.update_brainstorm"); }, queries: ["brainstorms"], path: () => "/brainstorms" },
   sort_brainstorm: { get verb() { return i18n.t("assistant.tools.sort_brainstorm"); }, queries: ["brainstorms", "tasks", ...REMINDERS], path: () => "/brainstorms" },

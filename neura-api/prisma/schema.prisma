@@ -41,6 +41,7 @@ model User {
   reminders             Reminder[]
   brainstorms           Brainstorm[]
   intentions            Intention[]
+  events                Event[]
 
   pushSubscriptions    PushSubscription[]
   notificationSettings NotificationSettings?
@@ -493,4 +494,34 @@ model Intention {
   updatedAt DateTime @updatedAt
 
   @@index([userId, createdAt])
+}
+
+// A calendar event / appointment: has a start and an end, isn't "done", just passes.
+model Event {
+  id          String  @id @default(cuid())
+  userId      String
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  location    String?
+  color       String  @default("blue")
+
+  allDay   Boolean  @default(false) // all-day: startAt = local midnight, endAt = local midnight after the last day
+  startAt  DateTime // first occurrence
+  endAt    DateTime // end of the first occurrence (exclusive); every occurrence lasts endAt - startAt
+  timeZone String // IANA zone the wall-clock times belong to
+
+  repeat      ReminderRepeat @default(none)
+  interval    Int            @default(1)
+  weekdays    Int[] // weekly only: 0 = Sunday … 6 = Saturday
+  repeatUntil DateTime?
+
+  remindMinutes Int? // push this many minutes before each occurrence; null = no reminder
+  notifyAt      DateTime? // when the next push is due; moved to the next occurrence once sent
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, startAt])
+  @@index([notifyAt])
 }

@@ -2,6 +2,7 @@ import dashboard from "@/i18n/locales/en/dashboard";
 import tasks from "@/i18n/locales/en/tasks";
 import habits from "@/i18n/locales/en/habits";
 import reminders from "@/i18n/locales/en/reminders";
+import events from "@/i18n/locales/en/events";
 import goals from "@/i18n/locales/en/goals";
 import notes from "@/i18n/locales/en/notes";
 import brainstorms from "@/i18n/locales/en/brainstorms";
@@ -69,6 +70,7 @@ const en = {
     home: "Home",
     tasks: "Tasks",
     calendar: "Calendar",
+    events: "Events",
     goals: "Goals",
     reminders: "Reminders",
     brainstorms: "Brainstorms",
@@ -259,6 +261,7 @@ const en = {
   tasks,
   habits,
   reminders,
+  events,
   goals,
   notes,
   brainstorms,

@@ -1,6 +1,6 @@
 # Neura
 
-Neura is a full-stack productivity app. It has tasks (with lists and subtasks), rich-text notes, habit tracking, goals (with sub-goals), reminders, a brainstorm inbox, a focus timer, a calendar, an analytics dashboard, and an AI assistant that can manage tasks and habits in natural language.
+Neura is a full-stack productivity app. It has tasks (with lists and subtasks), rich-text notes, habit tracking, goals (with sub-goals), reminders, events (appointments), a brainstorm inbox, a focus timer, a calendar, an analytics dashboard, and an AI assistant that can manage tasks and habits in natural language.
 
 This file is self-contained. It describes the whole project, so it is useful even without access to the repository (for example inside a Claude Project).
 
@@ -190,6 +190,15 @@ src/
 │   │   ├── pages/                 # RemindersPage
 │   │   ├── schemas/               # reminder.schema
 │   │   └── types/                 # reminder.ts
+│   ├── events/
+│   │   ├── components/            # EventFormDialog (create / edit the series, delete), EventItem (list row, ⋯ Edit / Delete),
+│   │   │                          # CalendarEventChip (month cell) + CalendarEventCard (week view, day dialog)
+│   │   ├── hooks/                 # useEvents (upcoming / past), useCalendarEvents (occurrences in a range), create/update/delete
+│   │   ├── lib/                   # eventTime (formatSpan, dayLabel, REMIND_OPTIONS, groupOccurrencesByDay, groupByNextDay),
+│   │   │                          # eventColors (EVENT_COLORS: solid / chip classes)
+│   │   ├── pages/                 # EventsPage (Upcoming grouped by day / Past)
+│   │   ├── schemas/               # event.schema
+│   │   └── types/                 # event.ts: CalendarEvent, EventOccurrence, EventInput
 │   ├── notifications/
 │   │   ├── components/            # NotificationCenter (header bell + popover), NotificationWatcher (in-app toasts,
 │   │   │                          # mounted in AppLayout), NotificationsSection (Settings → Notifications)
@@ -266,6 +275,7 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
 | `/goals` | `GoalsPage` |
 | `/goal/:id` | `GoalDetailPage` (also used for a sub-goal) |
 | `/reminders` | `RemindersPage` |
+| `/events` | `EventsPage` |
 | `/brainstorms` | `BrainstormsPage` |
 | `/assistant` | `AssistantPage` |
 | `/settings` | `SettingsPage` |
@@ -289,6 +299,7 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
   - `layouts/SidebarNav` imports from `tasks`; `layouts/QuickAccessFab` uses `tasks`, `reminders` and `brainstorms` hooks; `layouts/MobileDock` uses `tasks` and `brainstorms` hooks
   - `assistant/pages/AssistantPage` uses the `tasks`, `habits`, `goals`, `notes`, `reminders` and `brainstorms` list hooks for @mentions
   - `goals` uses `reminders` (`ReminderList`, `ReminderFormDialog`, `formatWhen`)
+  - `events` uses `reminders/lib/reminderTime` (repeat labels, `describeRepeat`, `combineDateTime`, `userTimeZone`); `tasks` calendar (`CalendarPage`, month / week views, `DayTasksModal`) uses `events` (chips, cards, `EventFormDialog`, `useCalendarEvents`)
   - `tasks/TaskDetail` and `notes/NoteEditor` use `reminders/ReminderFormDialog` ("Remind me")
   - `tasks/TaskDetail` and `tasks/pages/SingleListPage` use `notes/components/links/LinkedNotesSection` (notes linked to the task / list)
   - `brainstorms` uses `tasks` (`TaskForm`, `useCreateTask`) and `reminders/ReminderFormDialog` (`onSaved`) to convert items
@@ -405,6 +416,17 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
   - Deleting removes auto reminders and deletes or detaches the manual ones.
 - **Goal tasks on the Tasks page:** a task linked to a goal shows a `TaskGoalBadge` (a link to the goal). The "Goals" toggle (`tasksStore.hideGoalTasks`, persisted) hides those tasks. On the goal page, the "Goal only / In Tasks" toggle next to the add input and the row menu control `showInTasks`. Each task on the goal page can also be edited (`GoalTaskDialog`; click the title or use the menu) and deleted. These go through the goal endpoints above, which only accept tasks of that goal or its sub-goals, not through `PUT /tasks/:id`, which replaces every field.
   - Reminders not linked to the goal are never touched.
+
+### Events (`/events`)
+
+- An event is something with a time (and often a place) that isn't "done", it just passes: a doctor's visit, an interview, coffee with a friend. Tasks are things to do (a due time is a deadline and turns overdue); reminders are a single moment. Events are neither.
+- Fields: title, start / end (`startAt` / `endAt`, UTC + IANA `timeZone`), `allDay` (start = local midnight, end = the midnight after the last day, exclusive; can span days), location, notes, color, repeat (same rule as reminders: `repeat` / `interval` / `weekdays` / `repeatUntil`, steps counted from `startAt` by `nextOccurrence`), `remindMinutes` (push N minutes before each occurrence, max 1 day; null = none).
+- A repeating event is one row; occurrences are computed (`events.utils.ts`: `occurrenceStarts`, `currentOrNext`). Edit and delete always apply to the **whole series** (no per-occurrence exceptions yet).
+- `/events` page: Upcoming (each event once, at the occurrence that's on now or next, grouped by day; "Now" badge while it's on) and Past (over, latest first). Row click or ⋯ → edit; ⋯ → delete (confirm).
+- Calendar: events come from `GET /events/calendar?from=&to=` (key `["events", "calendar", from, to]`) and show before tasks: tinted chips in month cells (dots on phones), cards in the week view and the day dialog. Both have an "Event" add button. Clicking an event opens `EventFormDialog`.
+- Editing sends the schedule fields only when they changed, so renaming an event doesn't re-arm a reminder that already went out.
+- Assistant: area `events` (`list_events`, `create_event`, `update_event`, `delete_event`; local `date` / `time`, no `time` = all day, default 1 hour and a 30-minute reminder). The prompt tells it that an appointment is an event, not a task or reminder; the workspace snapshot lists the next 7 days' events.
+- Push: `dispatchEvents` (in `notifications.dispatch.ts`) claims an event by moving `notifyAt` on to the next occurrence's push time (`updateMany` where `notifyAt` is unchanged), then sends ("In 15 min · 17:30 · place", `kind: "event"`, opens `/events`). It respects the `reminders` notification setting and drops a push more than 15 minutes after the start. With a Neura tab in front the SW forwards the text and `NotificationWatcher` toasts it.
 
 ### Notifications
 
@@ -562,6 +584,9 @@ neura-api/
         │   └── search.routes.ts / .controller.ts / .service.ts  # searchEverything (also used by assistant search_everything)
         ├── brainstorms/
         │   └── brainstorms.routes.ts / .controller.ts / .service.ts  # inbox, keep, process (→ task / reminder), restore
+        ├── events/
+        │   ├── events.routes.ts / events.controller.ts / events.service.ts  # list (upcoming / past), calendar occurrences, CRUD
+        │   └── events.utils.ts     # occurrenceStarts, currentOrNext, startAfter, notifyTimeAfter (reuse nextOccurrence)
         ├── reminders/
         │   ├── reminders.routes.ts / reminders.controller.ts / reminders.service.ts
         │   └── reminders.utils.ts  # nextOccurrence (recurrence, @date-fns/tz), zonedTime
@@ -579,6 +604,7 @@ neura-api/
                 ├── search.tools.ts    # Core: search_everything
                 ├── goal.tools.ts      # goals: list/get/create/update/delete, progress, journal, status, tasks, links
                 ├── reminder.tools.ts  # reminders: list/create/update/delete, reminder_action (local time ↔ UTC)
+                ├── event.tools.ts     # events: list_events (occurrences in a day range), create/update/delete_event
                 ├── brainstorm.tools.ts # brainstorms: list/add/update/delete, sort_brainstorm (to task / reminder, keep, dismiss)
                 ├── note.tools.ts      # notes: list/get/create/update/delete (plain text ↔ TipTap HTML)
                 └── insight.tools.ts   # insights: get_insights, log_focus_session
@@ -676,6 +702,7 @@ neura-api/
 | `/users` | `GET /me`, `PATCH /me` |
 | `/goals` | `GET /?archived=&today=`, `POST /`, `GET /:id`, `PATCH /:id`, `DELETE /:id?reminders=keep\|delete`, `PATCH /:id/status`, `POST /:id/extend`, `POST /:id/archive`, `POST /:id/progress`, `POST /:id/notes`, `DELETE /:id/logs/:logId`, `GET /:id/reminders`, `POST /:id/tasks` (`show_in_tasks`, default false), `PATCH /:id/tasks/:taskId` (partial: `title`, `description`, `priority`, `due_date`, `show_in_tasks`), `DELETE /:id/tasks/:taskId`, `GET /:id/link-options` (tasks, notes, folders), `POST /:id/links` (`type`: task \| note \| folder), `DELETE /:id/links/:type/:targetId` |
 | `/reminders` | `GET /?view=upcoming\|snoozed\|done\|all&goal_id=&task_id=&note_id=`, `POST /`, `GET /counts`, `GET /link-options`, `PATCH /:id`, `DELETE /:id`, `POST /:id/complete` (`{ scope }`), `/skip`, `/reopen`, `/snooze` (`{ until }`), `/pause`, `/resume` |
+| `/events` | `GET /?view=upcoming\|past` (each with `nextStart` / `nextEnd`), `GET /calendar?from=&to=` (ISO, max 100 days; every occurrence with `occurrenceStart` / `occurrenceEnd`), `POST /` (`title`, `start_at`, `end_at`, `time_zone`, optional `all_day`, `description`, `location`, `color`, `repeat`, `interval`, `weekdays`, `repeat_until`, `remind_minutes` 0–1440 \| null), `PATCH /:id` (partial, whole series), `DELETE /:id` |
 | `/brainstorms` | `GET /?status=inbox\|processed`, `POST /` (`{ content }`), `DELETE /processed`, `PATCH /:id`, `DELETE /:id`, `POST /:id/keep`, `POST /:id/process` (`{ task_id }` \| `{ reminder_id }` \| `{}` to dismiss), `POST /:id/restore` |
 | `/notifications` | `GET /public-key`, `POST /subscription` (`{ subscription, time_zone }`), `DELETE /subscription` (`{ endpoint }`), `GET /settings`, `PATCH /settings` (`reminders`, `task_digest`, `task_digest_hour`, `task_nudge`, `task_nudge_hour`, `time_zone`), `POST /test`, `GET /inbox?today=`. Public (no session): `POST /action` (`{ token }`), `POST /dispatch` (header `x-cron-secret`) |
 | `/intentions` | `GET /`, `POST /` (`{ title }`, max 80 chars, 8 per user), `PATCH /:id` (`{ title }`), `DELETE /:id` |
@@ -712,6 +739,7 @@ neura-api/
 - `Reminder`
   - Fields: title, description, startAt, scheduledAt, snoozedUntil, nextAt, timeZone, repeat / interval / weekdays / repeatUntil, status, suspendedBy, origin (`manual` / `goal_auto`), autoKind
   - Relations: at most one of goalId (cascade) or taskId / noteId (set null)
+- `Event`: title, description, location, color, allDay, startAt / endAt (first occurrence), timeZone, repeat (`ReminderRepeat`) / interval / weekdays / repeatUntil, remindMinutes, notifyAt (next push time, moved on when sent). See "Events".
 - `ReminderLog`: one row per completed (`done`) or `skipped` occurrence.
 - `PushSubscription`: endpoint (unique per browser), p256dh, auth, userAgent, userId. Deleted when the push service answers 404/410.
 - `NotificationSettings` (1:1 with User, `userId` is the id): timeZone, reminders, taskDigest / taskDigestHour, taskNudge / taskNudgeHour, digestSentOn / nudgeSentOn.

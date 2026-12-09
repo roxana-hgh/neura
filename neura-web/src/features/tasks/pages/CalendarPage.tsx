@@ -18,6 +18,10 @@ import {
   shiftCursor,
 } from "@/features/tasks/utils/calendar";
 import { useLanguage } from "@/hooks/useLanguage";
+import { EventFormDialog } from "@/features/events/components/EventFormDialog";
+import { useCalendarEvents } from "@/features/events/hooks/useEvents";
+import { groupOccurrencesByDay } from "@/features/events/lib/eventTime";
+import type { CalendarEvent, EventOccurrence } from "@/features/events/types/event";
 
 // Ignore shortcuts while typing or while a dialog is open
 function shouldIgnoreShortcut(e: KeyboardEvent): boolean {
@@ -45,6 +49,22 @@ export function CalendarPage() {
   const { data: tasks, isLoading, isFetching } = useCalendarTasks(range);
 
   const tasksByDay = useMemo(() => groupTasksByDay(tasks), [tasks]);
+
+  const { data: occurrences } = useCalendarEvents(range);
+  const eventsByDay = useMemo(() => groupOccurrencesByDay(occurrences ?? [], days), [occurrences, days]);
+  // kept after closing, so the dialog doesn't change while it animates out
+  const [eventForm, setEventForm] = useState<{ event: CalendarEvent | null; day?: Date }>({ event: null });
+  const [eventFormOpen, setEventFormOpen] = useState(false);
+  const openEvent = (o: EventOccurrence) => {
+    setSelectedDate(null);
+    setEventForm({ event: o });
+    setEventFormOpen(true);
+  };
+  const addEvent = (day: Date) => {
+    setSelectedDate(null);
+    setEventForm({ event: null, day });
+    setEventFormOpen(true);
+  };
 
   // Stats cover the month in month view (not the padding days) and the week in week view
   const stats = useMemo(() => {
@@ -118,6 +138,7 @@ export function CalendarPage() {
           days={days}
           weekStartsOn={weekStartsOn}
           tasksByDay={tasksByDay}
+          eventsByDay={eventsByDay}
           onSelectDay={setSelectedDate}
         />
       ) : (
@@ -125,7 +146,10 @@ export function CalendarPage() {
           key={dayKey(range.start)}
           days={days}
           tasksByDay={tasksByDay}
+          eventsByDay={eventsByDay}
           onSelectDay={setSelectedDate}
+          onOpenEvent={openEvent}
+          onAddEvent={addEvent}
         />
       )}
 
@@ -133,7 +157,17 @@ export function CalendarPage() {
         open={!!selectedDate}
         date={selectedDate ?? new Date()}
         tasks={selectedDayTasks}
+        events={selectedDate ? (eventsByDay.get(dayKey(selectedDate)) ?? []) : []}
         onClose={() => setSelectedDate(null)}
+        onOpenEvent={openEvent}
+        onAddEvent={addEvent}
+      />
+
+      <EventFormDialog
+        open={eventFormOpen}
+        onOpenChange={setEventFormOpen}
+        event={eventForm.event}
+        defaults={{ day: eventForm.day }}
       />
     </div>
   );

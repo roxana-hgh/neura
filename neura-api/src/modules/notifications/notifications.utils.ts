@@ -54,7 +54,7 @@ export interface PushPayload {
   body: string;
   tag: string; // a newer push with the same tag replaces the old one
   url: string; // opened on tap
-  kind: "reminder" | "tasks" | "test";
+  kind: "reminder" | "tasks" | "event" | "test";
   actions?: PushAction[];
 }
 
@@ -106,4 +106,17 @@ export function nudgeCopy(open: string[]) {
     title: open.length === 1 ? "1 task left for today" : `${open.length} tasks left for today`,
     body: `Still time to wrap up: ${titleList(open)}`,
   };
+}
+
+/** "Coffee with Sara" / "In 15 min · 17:30 · Café Lamiz". `time` is the start's local "HH:mm". */
+export function eventCopy(e: { title: string; location: string | null; allDay: boolean }, minutesLeft: number, time: string) {
+  const when = minutesLeft <= 1
+    ? "Starting now"
+    : minutesLeft < 60
+      ? `In ${minutesLeft} min`
+      : minutesLeft < 24 * 60
+        ? `In ${plural(Math.round(minutesLeft / 60), "hour")}`
+        : "Tomorrow";
+  const parts = [when, ...(e.allDay ? [] : [time]), ...(e.location ? [clip(e.location, 60)] : [])];
+  return { title: clip(e.title, 80), body: parts.join(" · ") };
 }

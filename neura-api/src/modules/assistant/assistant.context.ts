@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { startOfDay, endOfDay, addDays, subDays } from "date-fns";
 import { currentStreak, groupEntriesByHabit, keyToStoredDate } from "@/modules/habits/habits.utils";
 import { listGoals } from "@/modules/goals/goals.service";
+import { listOccurrences } from "@/modules/events/events.service";
 import { clip, localDateTime } from "@/modules/assistant/tools/tool.utils";
 
 // Snapshots of the user's data that are embedded in the assistant prompt.
@@ -84,7 +85,7 @@ export async function buildUserProfile(userId: string) {
  */
 export async function buildWorkspaceContext(userId: string, todayKey: string, timeZone: string) {
   const now = new Date();
-  const [overdueTasks, goals, reminders, overdueReminders, inboxCount, inbox, noteCount, focus] = await Promise.all([
+  const [overdueTasks, goals, reminders, overdueReminders, inboxCount, inbox, noteCount, focus, events] = await Promise.all([
     prisma.task.count({
       where: { userId, completed: false, dueDate: { lt: keyToStoredDate(todayKey) } },
     }),
@@ -108,6 +109,7 @@ export async function buildWorkspaceContext(userId: string, todayKey: string, ti
       where: { userId, startTime: { gte: subDays(now, 7) } },
       _sum: { duration: true },
     }),
+    listOccurrences(userId, now, addDays(now, 7)),
   ]);
 
   const openGoals = goals.filter((g) => g.status === "active" || g.status === "paused");
@@ -125,6 +127,10 @@ export async function buildWorkspaceContext(userId: string, todayKey: string, ti
     })),
     moreGoals: Math.max(openGoals.length - 6, 0) || undefined,
     reminders: { overdue: overdueReminders, next: reminders.map((r) => `${r.title} @ ${localDateTime(r.nextAt, timeZone)}`) },
+    ...(events.length > 0 && {
+      eventsNext7Days: events.slice(0, 6).map((e) =>
+        `${e.title} @ ${e.allDay ? localDateTime(e.occurrenceStart, e.timeZone).slice(0, 10) : localDateTime(e.occurrenceStart, e.timeZone)}${e.location ? ` (${e.location})` : ""}`),
+    }),
     brainstormInbox: { count: inboxCount, latest: inbox.map((b) => clip(b.content.split("\n")[0], 60)) },
     notes: noteCount,
     focusMinutesLast7Days: Math.round((focus._sum.duration ?? 0) / 60),

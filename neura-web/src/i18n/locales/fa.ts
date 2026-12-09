@@ -3,6 +3,7 @@ import dashboard from "@/i18n/locales/fa/dashboard";
 import tasks from "@/i18n/locales/fa/tasks";
 import habits from "@/i18n/locales/fa/habits";
 import reminders from "@/i18n/locales/fa/reminders";
+import events from "@/i18n/locales/fa/events";
 import goals from "@/i18n/locales/fa/goals";
 import notes from "@/i18n/locales/fa/notes";
 import brainstorms from "@/i18n/locales/fa/brainstorms";
@@ -70,6 +71,7 @@ const fa: Messages = {
     home: "خانه",
     tasks: "کارها",
     calendar: "تقویم",
+    events: "رویدادها",
     goals: "اهداف",
     reminders: "یادآورها",
     brainstorms: "ایده‌ها",
@@ -260,6 +262,7 @@ const fa: Messages = {
   tasks,
   habits,
   reminders,
+  events,
   goals,
   notes,
   brainstorms,
