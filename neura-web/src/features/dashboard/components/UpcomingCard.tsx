@@ -30,7 +30,7 @@ export default function UpcomingCard({ days, isLoading, onOpenTask, onOpenEvent,
 
   return (
     <SectionCard
-      icon={<CalendarRange className="size-4 text-violet-500" />}
+      icon={<CalendarRange className="size-4 text-muted-foreground" />}
       title={t("dashboard.upcoming.title")}
       viewAllTo="/calendar"
       className={cn("h-full", className)}

@@ -25,6 +25,18 @@ const dashboard = {
     noEvents: "Nothing on the calendar",
     eventsLater: "All done for today",
   },
+  today: {
+    title: "Today",
+    nextUp: "Next up",
+    happeningNow: "Happening now",
+    until: "until {{time}}",
+    inMinutes_one: "in {{count}} min",
+    inMinutes_other: "in {{count}} min",
+    at: "at {{time}}",
+    nothingNext: "Nothing else on the clock today",
+    checkIn: "Check in",
+    midnight: "12 AM",
+  },
   timeline: {
     title: "Today's timeline",
     addEvent: "New event",

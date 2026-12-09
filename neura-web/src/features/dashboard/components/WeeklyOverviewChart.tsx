@@ -9,10 +9,11 @@ import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartToo
 import { useFocusSessions } from "@/features/focus/hooks/useFocusSessions";
 import { useHabits } from "@/features/habits/hooks/useHabits";
 import { useTranslation } from "react-i18next";
+import { cn } from "@/lib/utils";
 
 const dateKey = (d: Date) => format(d, "yyyy-MM-dd");
 
-function WeeklyOverviewChart() {
+function WeeklyOverviewChart({ className }: { className?: string }) {
   const { t } = useTranslation();
   const chartConfig = {
     focusMinutes: { label: t("dashboard.weekly.focusMinutes"), color: "var(--chart-3)" },
@@ -74,7 +75,7 @@ function WeeklyOverviewChart() {
       icon={<Activity className="size-4 text-muted-foreground" />}
       title={t("dashboard.weekly.title")}
       description={t("dashboard.weekly.minutesThisWeek", { count: totalFocus })}
-      className="h-full"
+      className={cn("h-full", className)}
     >
       {isPending ? (
         <div className="h-[220px] animate-pulse rounded-lg bg-muted/60" />

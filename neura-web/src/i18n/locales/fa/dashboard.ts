@@ -27,6 +27,18 @@ const dashboard: typeof en = {
     noEvents: "قراری در تقویم نیست",
     eventsLater: "قرارهای امروز تمام شد",
   },
+  today: {
+    title: "امروز",
+    nextUp: "بعدی",
+    happeningNow: "در جریان",
+    until: "تا {{time}}",
+    inMinutes_one: "{{count}} دقیقه دیگر",
+    inMinutes_other: "{{count}} دقیقه دیگر",
+    at: "ساعت {{time}}",
+    nothingNext: "امروز دیگر برنامه‌ی ساعت‌داری نیست",
+    checkIn: "ثبت امروز",
+    midnight: "۱۲ ق.ظ",
+  },
   timeline: {
     title: "خط زمانی امروز",
     addEvent: "قرار جدید",

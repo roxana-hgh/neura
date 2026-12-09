@@ -67,7 +67,7 @@ export default function ActiveLists({ tasks, className }: { tasks: Task[]; class
   }, [lists, tasks]);
 
   return (
-    <SectionCard icon={<LayoutList className="size-4 text-orange-500" />} title={t("dashboard.lists.title")} className={className} contentClassName="px-2 pb-3">
+    <SectionCard icon={<LayoutList className="size-4 text-muted-foreground" />} title={t("dashboard.lists.title")} className={className} contentClassName="px-2 pb-3">
       <div className="grid gap-4 sm:grid-cols-2">
         <Column icon={<ShoppingCart className="size-3.5" />} title={t("dashboard.lists.shopping")} to="/shopping">
           {isPending ? (

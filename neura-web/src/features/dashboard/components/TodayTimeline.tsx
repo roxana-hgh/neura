@@ -80,14 +80,13 @@ function EventRow({ item, now, onOpen }: { item: Extract<TimelineItem, { kind: "
             <span className="shrink-0 rounded-full bg-background/70 px-1.5 py-px text-[10px] font-semibold">{t("dashboard.timeline.now")}</span>
           )}
         </div>
-        <p className="mt-0.5 flex min-w-0 items-center gap-1 text-xs opacity-80">
+        <p className="mt-0.5 flex min-w-0 items-center gap-2.5 text-xs opacity-80">
           <span className="shrink-0 tabular-nums">{formatSpan(item.start, item.end, false)}</span>
           {o.location && (
-            <>
-              <span>·</span>
+            <span className="flex min-w-0 items-center gap-1">
               <MapPin className="size-3 shrink-0" />
               <span className="truncate" dir="auto">{o.location}</span>
-            </>
+            </span>
           )}
         </p>
       </button>
@@ -174,7 +173,7 @@ export default function TodayTimeline({ timeline, now, isLoading, onOpenTask, on
 
   return (
     <SectionCard
-      icon={<CalendarClock className="size-4 text-sky-500" />}
+      icon={<CalendarClock className="size-4 text-muted-foreground" />}
       title={t("dashboard.timeline.title")}
       viewAllTo="/calendar"
       action={

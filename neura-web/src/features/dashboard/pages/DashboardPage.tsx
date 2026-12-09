@@ -1,11 +1,10 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
-import { AlarmClock, CalendarCheck, CalendarClock, Flame, Plus, Timer } from "lucide-react";
+import { Plus, Timer } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import PageHeader from "@/components/shared/PageHeader";
-import StatTile from "@/components/shared/StatTile";
 import { useSession } from "@/lib/auth-client";
 import type { Task } from "@/features/tasks/types/task";
 import AddNewTask from "@/features/tasks/components/AddTask";
@@ -15,9 +14,9 @@ import HabitHeatmapCard from "@/features/habits/components/HabitHeatmapCard";
 import type { CalendarEvent, EventOccurrence } from "@/features/events/types/event";
 import { EventDetailsDialog } from "@/features/events/components/EventDetailsDialog";
 import { EventFormDialog } from "@/features/events/components/EventFormDialog";
-import { formatClock } from "@/features/events/lib/eventTime";
 import { useDashboardAgenda } from "@/features/dashboard/hooks/useDashboardAgenda";
 import AIBriefing from "@/features/dashboard/components/AIBriefing";
+import TodayPanel from "@/features/dashboard/components/TodayPanel";
 import TodayTimeline from "@/features/dashboard/components/TodayTimeline";
 import PriorityTasks from "@/features/dashboard/components/PriorityTasks";
 import UpcomingCard from "@/features/dashboard/components/UpcomingCard";
@@ -69,27 +68,17 @@ function Dashboard() {
     setEventFormOpen(true);
   };
 
-  const habitsToday = useMemo(() => {
-    if (!habitsData) return { done: 0, total: 0 };
-    const active = habitsData.habits.filter(
-      (h) => h.startKey <= habitsData.today && (h.lastKey === null || h.lastKey >= habitsData.today),
-    );
-    return { done: active.filter((h) => h.doneToday).length, total: active.length };
-  }, [habitsData]);
-
-  const tasksLeft = summary.tasksTotal - summary.tasksDone;
-  const nextEvent = timeline.items.find((i) => i.kind === "event" && i.start > now);
   const firstName = session?.user.name?.split(" ")[0];
 
   return (
-    <div className="flex flex-col gap-5 pb-20">
+    <div className="flex flex-col gap-4 pb-20 md:gap-5">
       <PageHeader
-        eyebrow={format(now, "EEEE, MMMM d")}
         title={
           firstName
             ? t("dashboard.greeting.withName", { greeting: t(getGreetingKey()), name: firstName })
             : t(getGreetingKey())
         }
+        description={format(now, "EEEE, MMMM d")}
         actions={
           <>
             <Button asChild size="sm" variant="outline">
@@ -110,62 +99,22 @@ function Dashboard() {
 
       {/* AI briefing: Neura's main entry point, always first */}
       <AIBriefing />
+
+      {/* The day in one look: now / next, the numbers, the hours, habit check-ins */}
+      <TodayPanel
+        timeline={timeline}
+        summary={summary}
+        now={now}
+        habits={habitsData}
+        loading={{ tasks: loading.tasks, agenda: loading.tasks || loading.events || loading.reminders, habits: habitsPending }}
+        onOpenTask={openTask}
+        onOpenEvent={openEvent}
+      />
+
       <IntentionsCard />
 
-      {/* Today at a glance */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile
-          isLoading={loading.tasks}
-          icon={<CalendarCheck className="size-3.5 text-primary" />}
-          label={t("dashboard.stats.dueToday")}
-          value={
-            <>
-              {tasksLeft}
-              {summary.tasksTotal > 0 && <span className="text-sm font-normal text-muted-foreground">/{summary.tasksTotal}</span>}
-            </>
-          }
-          hint={tasksLeft ? t("dashboard.stats.dueTodayHint") : t("dashboard.stats.nothingDue")}
-        />
-        <StatTile
-          isLoading={loading.tasks}
-          icon={<AlarmClock className="size-3.5 text-rose-500" />}
-          label={t("dashboard.stats.overdue")}
-          value={<span className={summary.overdue ? "text-rose-600 dark:text-rose-400" : undefined}>{summary.overdue}</span>}
-          hint={summary.overdue ? t("dashboard.stats.overdueHint") : t("dashboard.stats.onTrack")}
-        />
-        <StatTile
-          isLoading={loading.events}
-          icon={<CalendarClock className="size-3.5 text-sky-500" />}
-          label={t("dashboard.stats.eventsToday")}
-          value={summary.events}
-          hint={
-            nextEvent
-              ? t("dashboard.stats.nextEventAt", { time: formatClock(nextEvent.start) })
-              : summary.events
-                ? t("dashboard.stats.eventsLater")
-                : t("dashboard.stats.noEvents")
-          }
-        />
-        <StatTile
-          isLoading={habitsPending}
-          icon={<Flame className="size-3.5 text-orange-500" />}
-          label={t("dashboard.stats.habitsToday")}
-          value={
-            <>
-              {habitsToday.done}
-              <span className="text-sm font-normal text-muted-foreground">/{habitsToday.total}</span>
-            </>
-          }
-          hint={
-            habitsToday.total > 0 && habitsToday.done === habitsToday.total
-              ? t("dashboard.stats.allDone")
-              : t("dashboard.stats.checkedIn")
-          }
-        />
-      </div>
-
-      {/* Today: the clock, and what needs doing */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+      {/* Today in detail: the clock, and what needs doing */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-5 lg:grid-cols-12">
         <TodayTimeline
           timeline={timeline}
           now={now}
@@ -173,13 +122,13 @@ function Dashboard() {
           onOpenTask={openTask}
           onOpenEvent={openEvent}
           onAddEvent={addEvent}
-          className="md:col-span-2"
+          className="md:col-span-3 lg:col-span-7"
         />
-        <PriorityTasks items={agenda.priority} isLoading={loading.tasks} />
+        <PriorityTasks items={agenda.priority} isLoading={loading.tasks} className="md:col-span-2 lg:col-span-5" />
       </div>
 
       {/* The coming days, and life admin */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <UpcomingCard
           days={agenda.upcoming}
           isLoading={loading.tasks || loading.events}
@@ -191,10 +140,11 @@ function Dashboard() {
 
       <ActiveLists tasks={agenda.tasks} />
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+      {/* The longer view: goals, habits, focus */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         <GoalsCard />
         <HabitHeatmapCard />
-        <WeeklyOverviewChart />
+        <WeeklyOverviewChart className="md:col-span-2 lg:col-span-1" />
       </div>
 
       {selectedTask && <TaskDetail task={selectedTask} open={taskOpen} onOpenChange={setTaskOpen} />}

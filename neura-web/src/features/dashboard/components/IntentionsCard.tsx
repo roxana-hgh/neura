@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Compass, Plus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import SectionCard from "@/components/shared/SectionCard";
 import { cn } from "@/lib/utils";
 import {
   useCreateIntention,
@@ -86,7 +85,7 @@ function IntentionChip({ intention }: { intention: Intention }) {
         dir="auto"
         onClick={() => setEditing(true)}
         title={t("dashboard.intentions.edit")}
-        className="min-w-0 truncate text-start"
+        className="min-w-0 truncate rounded-full text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
       >
         {update.isPending ? update.variables.title : intention.title}
       </button>
@@ -95,7 +94,7 @@ function IntentionChip({ intention }: { intention: Intention }) {
         aria-label={t("dashboard.intentions.remove", { title: intention.title })}
         disabled={remove.isPending}
         onClick={() => remove.mutate(intention.id)}
-        className="ms-1 flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+        className="ms-1 flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-[background-color,color,opacity] focus-visible:ring-[3px] focus-visible:ring-ring/40 hover:bg-primary/10 hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
       >
         <X className="size-3.5" />
       </button>
@@ -113,20 +112,23 @@ function IntentionsCard({ className }: { className?: string }) {
   const canAdd = intentions.length < MAX_INTENTIONS;
 
   return (
-    <SectionCard
-      icon={<Compass className="size-4 text-primary" />}
-      title={t("dashboard.intentions.title")}
-      description={t("dashboard.intentions.description")}
-      className={className}
+    <section
+      aria-label={t("dashboard.intentions.title")}
+      className={cn("flex flex-col gap-2 px-1 sm:flex-row sm:items-start sm:gap-4", className)}
     >
+      <h2 className="flex shrink-0 items-center gap-1.5 pt-1.5 text-sm font-medium" title={t("dashboard.intentions.description")}>
+        <Compass className="size-4 text-muted-foreground" />
+        {t("dashboard.intentions.title")}
+      </h2>
+
       {isPending ? (
         <div className="flex flex-wrap gap-2">
           {[24, 32, 20].map((w) => (
-            <div key={w} className="h-8 animate-pulse rounded-full bg-muted" style={{ width: `${w * 4}px` }} />
+            <div key={w} className="h-8 animate-pulse rounded-full bg-muted motion-reduce:animate-none" style={{ width: `${w * 4}px` }} />
           ))}
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           {intentions.map((intention) => (
             <IntentionChip key={intention.id} intention={intention} />
           ))}
@@ -151,7 +153,7 @@ function IntentionsCard({ className }: { className?: string }) {
                 onClick={() => setAdding(true)}
                 className={cn(
                   CHIP,
-                  "gap-1 border-dashed border-border px-3 text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground",
+                  "gap-1 border-dashed border-border px-3 text-muted-foreground outline-none transition-[border-color,color] hover:border-foreground/30 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40",
                 )}
               >
                 <Plus className="size-3.5" />
@@ -161,11 +163,11 @@ function IntentionsCard({ className }: { className?: string }) {
           )}
 
           {intentions.length === 0 && !adding && !create.isPending && (
-            <p className="w-full text-xs text-muted-foreground">{t("dashboard.intentions.emptyHint")}</p>
+            <p className="min-w-0 basis-full text-xs text-muted-foreground sm:basis-auto sm:flex-1">{t("dashboard.intentions.emptyHint")}</p>
           )}
         </div>
       )}
-    </SectionCard>
+    </section>
   );
 }
 

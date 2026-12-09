@@ -17,7 +17,7 @@ const REASON_STYLES: Record<PriorityReason, string> = {
 };
 
 /** Overdue, due today and urgent high-priority tasks, grouped by why they're here. */
-export default function PriorityTasks({ items, isLoading }: { items: PriorityTask[]; isLoading: boolean }) {
+export default function PriorityTasks({ items, isLoading, className }: { items: PriorityTask[]; isLoading: boolean; className?: string }) {
   const { t } = useTranslation();
   const visible = items.slice(0, MAX_ROWS);
   const counts = items.reduce<Record<PriorityReason, number>>(
@@ -27,10 +27,10 @@ export default function PriorityTasks({ items, isLoading }: { items: PriorityTas
 
   return (
     <SectionCard
-      icon={<Flag className="size-4 text-destructive" />}
+      icon={<Flag className="size-4 text-muted-foreground" />}
       title={t("dashboard.priority.title")}
       viewAllTo="/tasks"
-      className="h-full"
+      className={cn("h-full", className)}
       contentClassName="flex flex-col px-2 pb-2"
     >
       {isLoading ? (

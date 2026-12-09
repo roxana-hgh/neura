@@ -83,7 +83,7 @@ export default function LifeReminders({ items, isLoading, onOpenTask }: { items:
 
   return (
     <SectionCard
-      icon={<HeartHandshake className="size-4 text-emerald-500" />}
+      icon={<HeartHandshake className="size-4 text-muted-foreground" />}
       title={t("dashboard.life.title")}
       description={t("dashboard.life.description")}
       viewAllTo="/reminders"
