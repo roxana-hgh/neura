@@ -12,5 +12,7 @@ export default defineConfig({
   engine: "classic",
   datasource: {
     url: env("DATABASE_URL"),
+    // migrate (Render build) must bypass Neon's pooler
+    directUrl: env("DIRECT_URL"),
   },
 });
