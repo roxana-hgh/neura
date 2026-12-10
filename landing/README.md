@@ -58,7 +58,16 @@ Captured from the running app (`neura-web` + `neura-api` locally) with a seeded 
 
 ## Deploy
 
-Any static host. On Render: **New → Static Site**, root directory `landing`, build command `npm ci && npm run build`, publish directory `dist`, env var `VITE_APP_URL`.
+Any static host. On Render: **New → Static Site**
+
+| Setting | Value |
+|---|---|
+| Root directory | `landing` |
+| Build command | `npm ci && npm run build` |
+| Publish directory | `dist` |
+| Environment | `VITE_APP_URL` = the deployed neura-web origin (no trailing slash) |
+
+Node 22 (`.node-version`, `engines`). Every package the build needs is in `dependencies`, so a production install (no devDependencies) still builds. `VITE_APP_URL` is read at build time: change it, then redeploy.
 
 ## Notes
 
