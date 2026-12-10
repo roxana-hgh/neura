@@ -27,7 +27,7 @@ export function Hero() {
           className="pointer-events-none absolute inset-x-0 -top-[10%] -z-10 h-[900px] bg-[radial-gradient(60%_50%_at_50%_0%,color-mix(in_oklab,var(--color-ink)_9%,transparent),transparent_70%),radial-gradient(30%_30%_at_78%_18%,color-mix(in_oklab,var(--color-ink)_5%,transparent),transparent_70%)]"
           aria-hidden="true"
         />
-        <div className={cn(CONTAINER, "grid grid-cols-[minmax(0,1fr)] items-start gap-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-end")}>
+        <div className={cn(CONTAINER, "grid grid-cols-[minmax(0,1fr)] items-start gap-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] ")}>
           <div>
             <h1
               className={cn(ENTER, "max-w-[9.5em] text-display font-[580] tracking-display fa:font-bold fa:leading-[1.2] fa:tracking-normal")}
