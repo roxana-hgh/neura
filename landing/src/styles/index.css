@@ -1,0 +1,149 @@
+/* Hallmark · shape: thought to thing (capture, pinned story, switcher, thread, keys, questions, close) · genre: modern-minimal · theme: custom · job: sign up · idea: "every thought lands somewhere: the page follows one from the capture bar into the real app" · vibe: "quiet black workspace, product lit like an object"
+ * paper: oklch(14.2% 0.002 95) · accent: oklch(98.5% 0.001 95) · display: Geist · body: Geist (Vazirmatn for Persian) · hero: head and actions left, the live capture bar right, the real dashboard tipped back below and settling flat on scroll · nav: edge-aligned translucent bar, wordmark, four links, language, two actions · footer: wordmark and tagline over two link columns · imagery: the product, 11 screenshots x 2 languages (capture via puppeteer, demo account) · signature: the capture bar sorting a typed thought into its card
+ * axes: dark/grotesk-medium/neutral · posture: restrained (monochrome; the app's kind colours only inside product UI) · contrast: pass · fold: pass · tailwind v4 · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, the features switcher and the pinned story both lean on screenshots; the switcher adds the tab text beside the shot so the two read differently */
+/* Hallmark · waive 29 · prefers-reduced-transparency swaps in a solid paper bar · the nav is translucent chrome over scrolling content, the Apple-style material the brief asked for */
+/* Hallmark · waive 23 · posture: restrained is declared, and no hue is painted at all · the light the gate counts is the headline ink and the white primary pills of a monochrome page, the look the brief asked for */
+/* Hallmark · waive 44c · the showcase section's dashboard rises into the first screen right under the hero (top at about 650px of 800) · the hero is head, sentence, actions and the capture bar; the product picture is its own section so it can tilt flat on scroll */
+/* Hallmark · waive 39b · the chips and the card's save button sit inside the replayed app UI at the app's own 32 to 36px · they are product UI, not page actions */
+/* Hallmark · waive 77 · the close is one statement with its two actions over the logo, centred on purpose · a closing band, not a body section */
+/* Hallmark · waive 26b · btn() in src/lib/ui.ts carries disabled: fill, ink, border and cursor · no control on this page is ever disabled */
+/* Hallmark · reworded hero sub "Bring your tasks, goals, notes and ideas together. Build better routines, stay focused, and turn what matters into meaningful progress." to "Bring tasks, goals, notes and ideas together, and turn them into progress." · 58 caps the hero at one sentence */
+/* Hallmark · dropped eyebrows "Why Neura", "Workflow", "Features", "AI assistant", "Built for flow", "FAQ", the "New · Your personal productivity system" pill and the module marquee · 54 names eyebrows, 18 the unpausable loop */
+@import "tailwindcss";
+
+/* ---------- Variants ---------- */
+/* `js:` applies once the inline script has added `js` to <html>, so nothing is hidden without scripts */
+@custom-variant js (&:where(.js *, .js));
+/* `fa:` follows the page language (Persian = RTL + Vazirmatn) */
+@custom-variant fa (&:where(html[lang="fa"] *, html[lang="fa"]));
+
+/* ---------- Tokens ---------- */
+@theme {
+  --color-*: initial;
+  /* the app's own warm-neutral dark (neura-web index.css), monochrome like the product chrome */
+  --color-paper: oklch(14.2% 0.002 95);
+  --color-paper-2: oklch(17.6% 0.003 95);
+  --color-paper-3: oklch(21.5% 0.004 95);
+  --color-ink: oklch(95.5% 0.003 95);
+  --color-ink-2: oklch(80% 0.005 95);
+  --color-muted: oklch(64% 0.006 95);
+  --color-rule: oklch(100% 0 0 / 0.09);
+  --color-rule-2: oklch(100% 0 0 / 0.16);
+  --color-accent: oklch(98.5% 0.001 95);
+  --color-accent-ink: oklch(14.2% 0.002 95);
+  --color-focus: oklch(82% 0.11 235);
+  --color-shadow: oklch(0% 0 0 / 0.55);
+  --color-glare: oklch(100% 0 0 / 0.07);
+  --color-scrim: oklch(14.2% 0.002 95 / 0.72);
+  --color-transparent: transparent;
+  /* capture kinds, the same hues the app's capture cards use (Tailwind 400s) */
+  --color-kind-task: oklch(74.6% 0.16 232.7);
+  --color-kind-event: oklch(76.5% 0.177 163.2);
+  --color-kind-reminder: oklch(82.8% 0.189 84.4);
+  --color-kind-shopping: oklch(75% 0.183 55.9);
+  --color-kind-idea: oklch(70.2% 0.183 293.5);
+  --color-kind-note: oklch(77.7% 0.152 181.9);
+
+  --font-sans: "Geist", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+  --font-latin: "Geist", ui-sans-serif, sans-serif;
+  --font-fa: "Vazirmatn", "Geist", ui-sans-serif, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  --text-display: clamp(2.25rem, 3.4vw + 0.75rem, 3.75rem);
+  --text-display--line-height: 0.98;
+  --text-section: clamp(1.75rem, 1.8vw + 1rem, 2.5rem);
+  --text-section--line-height: 1.04;
+  --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
+  --text-title--line-height: 1.2;
+  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --text-lead--line-height: 1.5;
+  --tracking-display: -0.038em;
+
+  --container-page: 1200px;
+  --radius-card: 16px;
+  --radius-frame: 14px;
+
+  --breakpoint-md: 60rem;
+  --breakpoint-lg: 68rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-enter: enter 0.95s var(--ease-out) both;
+  --animate-caret: caret 1s steps(1) infinite;
+  --animate-shimmer: shimmer 0.9s var(--ease-in-out) infinite;
+  --animate-dot: dot 1s var(--ease-in-out) infinite;
+  --animate-answer: answer 0.45s var(--ease-out) both;
+
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(16px); filter: blur(8px); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+  @keyframes caret { 50% { opacity: 0; } }
+  @keyframes shimmer { from { translate: -100% 0; } to { translate: 100% 0; } }
+  @keyframes dot { 50% { transform: translateY(-3px); opacity: 0.5; } }
+  @keyframes answer { from { opacity: 0; transform: translateY(-6px); } }
+}
+
+/* ---------- Faces ---------- */
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+/* ---------- Base (what the Floor decides for every page) ---------- */
+@layer base {
+  :root {
+    color-scheme: dark;
+    --gutter: 16px;
+    --section-gap-s: 56px;
+    --section-gap: 72px;
+    --section-gap-l: 96px;
+  }
+  @media (width >= 40rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
+  @media (width >= 60rem) { :root { --gutter: 40px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px; } }
+
+  html, body { overflow-x: clip; }
+  html { scroll-padding-top: 88px; scrollbar-color: var(--color-muted) var(--color-paper); }
+  body {
+    background: var(--color-paper); color: var(--color-ink); font-size: 1.0625rem; line-height: 1.55;
+    letter-spacing: -0.006em; font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent);
+  }
+  html[lang="fa"] body { font-family: var(--font-fa); letter-spacing: 0; }
+  ::selection { background: color-mix(in oklab, var(--color-accent) 22%, transparent); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  h1, h2, h3 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; font-synthesis: none; }
+  p { text-wrap: pretty; }
+  [data-slot] > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+}
+
+/* ---------- Preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .reveal, .enter { opacity: 1 !important; transform: none !important; filter: none !important; animation: none !important; }
+  .manifesto-word { opacity: 1 !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .nav-bar[data-scrolled="true"] { background: var(--color-paper); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --color-rule: oklch(100% 0 0 / 0.22); --color-rule-2: oklch(100% 0 0 / 0.34); --color-muted: oklch(76% 0.006 95); }
+}

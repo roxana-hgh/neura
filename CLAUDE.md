@@ -23,7 +23,7 @@ Each app is installed and deployed on its own (Render, scoped to its subdirector
 
 | Where | Command | What it does |
 |---|---|---|
-| root | `npm run dev` | Runs API (`ts-node-dev`) and WEB (`vite`) together |
+| root | `npm run dev` | Runs API (`ts-node-dev`), WEB (`vite`, 5173) and LANDING (`vite`, 5174) together |
 | neura-web | `npm run dev` / `build` / `lint` / `preview` | Vite dev server (port 5173), production build, ESLint |
 | neura-web | `npx tsc -p tsconfig.app.json --noEmit` | Type-check. `vite build` does **not** type-check |
 | neura-api | `npm run dev` | API with auto-reload (port 3000 by default); `ts-node-dev` with `tsconfig-paths` for the `@/` alias |
