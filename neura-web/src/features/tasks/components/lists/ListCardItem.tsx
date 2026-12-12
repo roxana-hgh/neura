@@ -51,7 +51,7 @@ function ListCardItem({ list, className }: ListCardProps) {
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-muted">
           <div
-            className={cn("h-full rounded-full transition-[width] duration-500", getListColorClass(list.color))}
+            className={cn("bar-fill h-full rounded-full transition-[width] duration-500", getListColorClass(list.color))}
             style={{ width: `${percentTasks}%` }}
           />
         </div>

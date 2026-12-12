@@ -3,6 +3,7 @@ import type { Task } from "@/features/tasks/types/task";
 import { compareDueTime, dueAt, dueDay, isPastDue } from "@/features/tasks/utils/dueDate";
 import type { EventOccurrence } from "@/features/events/types/event";
 import type { Reminder } from "@/features/reminders/types/reminder";
+import type { HabitsResponse } from "@/features/habits/types/habit";
 
 /** How many days the "Upcoming" card looks ahead (tomorrow counts as the first). */
 export const UPCOMING_DAYS = 6;
@@ -227,4 +228,13 @@ export function todaySummary(tasks: Task[], timeline: Timeline, now: Date): Toda
     events: timeline.allDay.length + timeline.items.filter((i) => i.kind === "event").length,
     reminders: timeline.items.filter((i) => i.kind === "reminder").length,
   };
+}
+
+/** Habits that count today (started, not ended, not archived) and how many are checked in. */
+export function habitsToday(habits: HabitsResponse | undefined): { done: number; total: number } {
+  if (!habits) return { done: 0, total: 0 };
+  const active = habits.habits.filter(
+    (h) => !h.isArchived && h.startKey <= habits.today && (h.lastKey === null || h.lastKey >= habits.today),
+  );
+  return { done: active.filter((h) => h.doneToday).length, total: active.length };
 }

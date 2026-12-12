@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { MoreHorizontal, Pencil, StickyNote, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,9 @@ import {
 import { formatPrice, formatQuantity } from "@/features/shopping/lib/shoppingText";
 import type { ShoppingItem } from "@/features/shopping/types/shopping";
 import { cn } from "@/lib/utils";
+
+/** How long a crossed-off item stays in place (tick + strike) before it moves to "In the cart". */
+const CHECK_HOLD_MS = 550;
 
 interface ShoppingItemRowProps {
   item: ShoppingItem;
@@ -22,15 +26,33 @@ interface ShoppingItemRowProps {
 export function ShoppingItemRow({ item, onToggle, onEdit, onDelete, showCategory }: ShoppingItemRowProps) {
   const { t } = useTranslation();
   const quantity = formatQuantity(item);
+  // crossing off: the tick and strike play here first, then the item is saved and moves to the cart.
+  // (Saving is optimistic, so the list never waits on the server: no loader needed.)
+  const [checking, setChecking] = useState(false);
+  const checked = checking || item.checked;
+
+  const onCheckedChange = (value: boolean) => {
+    if (checking) return;
+    if (value && !item.checked) {
+      setChecking(true);
+      setTimeout(() => {
+        onToggle(item);
+        // the row moves to the cart section (a new row); this one only resets if it stays
+        setTimeout(() => setChecking(false), 150);
+      }, CHECK_HOLD_MS);
+    } else {
+      onToggle(item);
+    }
+  };
 
   return (
-    <div className="group flex items-center gap-1 rounded-lg pe-1 transition-colors hover:bg-muted/40">
+    <div className={cn("group flex items-center gap-1 rounded-lg pe-1 transition-[background-color,opacity] hover:bg-muted/40", checking && "task-completing")}>
       {/* the whole start of the row toggles: easy to hit with a thumb in a store */}
       <label className="flex cursor-pointer items-center self-stretch ps-2.5 pe-2 sm:ps-3">
         <Checkbox
-          checked={item.checked}
-          onCheckedChange={() => onToggle(item)}
-          aria-label={item.checked ? t("shopping.item.uncheck", { name: item.name }) : t("shopping.item.check", { name: item.name })}
+          checked={checked}
+          onCheckedChange={(value) => onCheckedChange(value === true)}
+          aria-label={checked ? t("shopping.item.uncheck", { name: item.name }) : t("shopping.item.check", { name: item.name })}
           className="size-5 rounded-full sm:size-5 [&_svg]:size-3.5 sm:[&_svg]:size-3.5"
         />
       </label>
@@ -44,11 +66,12 @@ export function ShoppingItemRow({ item, onToggle, onEdit, onDelete, showCategory
           <p
             dir="auto"
             className={cn(
-              "truncate text-sm transition-colors",
-              item.checked && "text-muted-foreground line-through decoration-muted-foreground/60",
+              "truncate text-sm transition-colors duration-300",
+              checked && "text-muted-foreground",
+              item.checked && "line-through decoration-muted-foreground/60",
             )}
           >
-            {item.name}
+            <span className={cn(checking && "strike-draw")}>{item.name}</span>
           </p>
           {(item.note || (showCategory && item.category)) && (
             <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">

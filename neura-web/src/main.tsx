@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/geist/wght.css'
 import '@fontsource-variable/vazirmatn/wght.css'
 import '@/index.css'
 import '@/i18n/i18n'

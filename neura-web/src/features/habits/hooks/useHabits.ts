@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useMutationState, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useWeekStartsOn } from "@/hooks/useWeekStartsOn";
 import { toast } from "@/lib/toast";
@@ -48,9 +48,30 @@ export function useDeleteHabit() {
   });
 }
 
+export const HABIT_TOGGLE_KEY = ["habits", "toggle"] as const;
+export type HabitToggleVars = { habitId: string; date: string };
+
+/** Whether a toggle of this habit on this day is still being saved. */
+export function useHabitTogglePending(habitId: string, date: string) {
+  return (
+    useMutationState({
+      filters: {
+        mutationKey: HABIT_TOGGLE_KEY,
+        status: "pending",
+        predicate: (m) => {
+          const vars = m.state.variables as HabitToggleVars | undefined;
+          return vars?.habitId === habitId && vars.date === date;
+        },
+      },
+    }).length > 0
+  );
+}
+
 export function useToggleHabitEntry() {
   const queryClient = useQueryClient();
   return useMutation({
+    // HabitCell / the dashboard check-in read pending toggles by this key for their slow-save loader
+    mutationKey: HABIT_TOGGLE_KEY,
     mutationFn: async ({ habitId, date }: { habitId: string; date: string }) =>
       (await api.post(`/habits/${habitId}/toggle`, { date })).data,
     // optimistic flip so the square updates instantly, no spinner

@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { differenceInMinutes } from "date-fns";
 import { Bell, CalendarClock, Check, CircleCheck, MapPin } from "lucide-react";
@@ -6,14 +6,15 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { PRESSABLE } from "@/features/dashboard/utils/styles";
 import DayRuler from "@/features/dashboard/components/DayRuler";
-import type { Timeline, TimelineItem, TodaySummary } from "@/features/dashboard/utils/agenda";
+import { habitsToday, type Timeline, type TimelineItem, type TodaySummary } from "@/features/dashboard/utils/agenda";
 import { formatClock, isHappening } from "@/features/events/lib/eventTime";
 import { eventColor } from "@/features/events/lib/eventColors";
 import type { EventOccurrence } from "@/features/events/types/event";
 import type { Task } from "@/features/tasks/types/task";
 import { PRIORITY_STYLES } from "@/features/tasks/utils/calendar";
 import type { HabitsResponse } from "@/features/habits/types/habit";
-import { useToggleHabitEntry } from "@/features/habits/hooks/useHabits";
+import { useHabitTogglePending, useToggleHabitEntry } from "@/features/habits/hooks/useHabits";
+import { useSlowFlag } from "@/hooks/useSlowFlag";
 
 interface Props {
   timeline: Timeline;
@@ -144,7 +145,7 @@ function Figure({
       {ratio !== undefined && (
         <span className="mt-1 block h-1 overflow-hidden rounded-full bg-muted">
           <span
-            className="block h-full w-full rounded-full bg-emerald-500 transition-transform duration-500 motion-reduce:transition-none ltr:origin-left rtl:origin-right"
+            className="block h-full w-full rounded-full bg-primary transition-transform duration-500 motion-reduce:transition-none ltr:origin-left rtl:origin-right"
             style={{ transform: `scaleX(${ratio})` }}
           />
         </span>
@@ -155,6 +156,53 @@ function Figure({
 }
 
 // ── Habits check-in ────────────────────────────────────────────────────────
+
+type Habit = HabitsResponse["habits"][number];
+
+/** One habit as a pill: tap to check in. Pops when checked, a ring spins round it if the save is slow. */
+function CheckInChip({ habit, today, onToggle }: { habit: Habit; today: string; onToggle: () => void }) {
+  const [pop, setPop] = useState(false);
+  const slow = useSlowFlag(useHabitTogglePending(habit.id, today));
+  const done = habit.doneToday;
+
+  return (
+    <button
+      type="button"
+      aria-pressed={done}
+      aria-busy={slow || undefined}
+      onClick={() => {
+        setPop(!done);
+        onToggle();
+      }}
+      style={{ "--habit": habit.color } as CSSProperties}
+      className={cn(
+        "habit-tint inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border ps-2 pe-3 text-sm",
+        "outline-none transition-[background-color,border-color,transform] duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/40",
+        "active:scale-[0.96] motion-reduce:active:scale-100",
+        done
+          ? "border-transparent bg-foreground/[0.07] text-foreground"
+          : "border-border text-muted-foreground hover:border-foreground/25 hover:text-foreground",
+      )}
+    >
+      <span
+        className={cn(
+          "relative flex size-4 shrink-0 items-center justify-center rounded-full border-[1.5px] border-(--habit)",
+          done && "bg-(--habit-fill) text-(--habit-ink)",
+          done && pop && "done-pop",
+        )}
+      >
+        {done && <Check className="size-2.5" strokeWidth={3.5} />}
+        {slow && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-[4px] animate-spin rounded-full border-2 border-foreground/10 border-t-(--habit) motion-reduce:animate-none"
+          />
+        )}
+      </span>
+      <span className="truncate" dir="auto">{habit.title}</span>
+    </button>
+  );
+}
 
 function HabitCheckIn({ habits }: { habits: HabitsResponse }) {
   const { t } = useTranslation();
@@ -169,28 +217,7 @@ function HabitCheckIn({ habits }: { habits: HabitsResponse }) {
     <div className="flex flex-wrap items-center gap-1.5">
       <span className="me-1 text-xs text-muted-foreground">{t("dashboard.today.checkIn")}</span>
       {active.map((h) => (
-        <button
-          key={h.id}
-          type="button"
-          aria-pressed={h.doneToday}
-          onClick={() => toggle.mutate({ habitId: h.id, date: today })}
-          className={cn(
-            "inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border ps-2 pe-3 text-sm",
-            "outline-none transition-[background-color,border-color,transform] duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/40",
-            "active:scale-[0.96] motion-reduce:active:scale-100",
-            h.doneToday
-              ? "border-transparent bg-foreground/[0.07] text-foreground"
-              : "border-border text-muted-foreground hover:border-foreground/25 hover:text-foreground",
-          )}
-        >
-          <span
-            className="flex size-4 shrink-0 items-center justify-center rounded-full border-[1.5px]"
-            style={{ borderColor: h.color, backgroundColor: h.doneToday ? h.color : "transparent" }}
-          >
-            {h.doneToday && <Check className="size-2.5 text-white" strokeWidth={3.5} />}
-          </span>
-          <span className="truncate" dir="auto">{h.title}</span>
-        </button>
+        <CheckInChip key={h.id} habit={h} today={today} onToggle={() => toggle.mutate({ habitId: h.id, date: today })} />
       ))}
     </div>
   );
@@ -202,13 +229,7 @@ function HabitCheckIn({ habits }: { habits: HabitsResponse }) {
 export default function TodayPanel({ timeline, summary, now, habits, loading, onOpenTask, onOpenEvent }: Props) {
   const { t } = useTranslation();
 
-  const habitsToday = useMemo(() => {
-    if (!habits) return { done: 0, total: 0 };
-    const active = habits.habits.filter(
-      (h) => !h.isArchived && h.startKey <= habits.today && (h.lastKey === null || h.lastKey >= habits.today),
-    );
-    return { done: active.filter((h) => h.doneToday).length, total: active.length };
-  }, [habits]);
+  const habitsDone = useMemo(() => habitsToday(habits), [habits]);
 
   const tasksLeft = summary.tasksTotal - summary.tasksDone;
   const nextEvent = timeline.items.find((i) => i.kind === "event" && i.start > now);
@@ -263,11 +284,11 @@ export default function TodayPanel({ timeline, summary, now, habits, loading, on
             to="/habits"
             isLoading={loading.habits}
             label={t("dashboard.stats.habitsToday")}
-            value={habitsToday.done}
-            total={habitsToday.total}
-            ratio={habitsToday.total ? habitsToday.done / habitsToday.total : undefined}
+            value={habitsDone.done}
+            total={habitsDone.total}
+            ratio={habitsDone.total ? habitsDone.done / habitsDone.total : undefined}
             hint={
-              habitsToday.total > 0 && habitsToday.done === habitsToday.total
+              habitsDone.total > 0 && habitsDone.done === habitsDone.total
                 ? t("dashboard.stats.allDone")
                 : t("dashboard.stats.checkedIn")
             }

@@ -49,6 +49,7 @@ export function MonthCalendar({ habits, rangeStart, rangeEnd, today, onToggle, o
                   label={Number(key.slice(8))}
                   state={getCellState(habit, key, today, done.has(key))}
                   color={habit.color}
+                  habitId={habit.id}
                   isToday={key === today}
                   onToggle={(k) => onToggle(habit.id, k)}
                 />

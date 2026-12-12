@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { FOCUS_RING } from "@/features/dashboard/utils/styles";
 import type { Task } from "@/features/tasks/types/task";
 import { useToggleTask } from "@/features/tasks/hooks/useTasks";
+import { useSlowFlag } from "@/hooks/useSlowFlag";
 import { getDueInfo } from "@/features/tasks/utils/taskStats";
 import { useCompleteReminder } from "@/features/reminders/hooks/useReminders";
 import { ReminderFormDialog } from "@/features/reminders/components/ReminderFormDialog";
@@ -40,6 +41,15 @@ function LifeRow({ item, onOpenTask, onEditReminder }: { item: LifeItem; onOpenT
         ? getDueInfo(item.task).label
         : t("dashboard.life.noDate");
   const pending = toggle.isPending || complete.isPending;
+  // tapped: the button fills and pops, the title is struck through, then the row leaves (the hooks hold it a moment)
+  const [completing, setCompleting] = useState(false);
+  const slow = useSlowFlag(pending);
+  const markDone = () => {
+    setCompleting(true);
+    const options = { onError: () => setCompleting(false) };
+    if (item.kind === "reminder") complete.mutate({ id: item.reminder.id }, options);
+    else toggle.mutate({ id: item.task.id, completed: true }, options);
+  };
 
   return (
     <li className="flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted/40">
@@ -51,7 +61,9 @@ function LifeRow({ item, onOpenTask, onEditReminder }: { item: LifeItem; onOpenT
         onClick={() => (item.kind === "reminder" ? onEditReminder(item.reminder) : onOpenTask(item.task))}
         className={cn("min-w-0 flex-1 rounded-md text-start", FOCUS_RING)}
       >
-        <span className="block truncate text-sm" dir="auto">{title}</span>
+        <span className={cn("block truncate text-sm transition-colors duration-300", completing && "text-muted-foreground")} dir="auto">
+          <span className={cn(completing && "strike-draw")}>{title}</span>
+        </span>
         <span className={cn("block truncate text-xs", item.overdue ? "font-medium text-destructive" : "text-muted-foreground")}>
           {when}
         </span>
@@ -59,17 +71,23 @@ function LifeRow({ item, onOpenTask, onEditReminder }: { item: LifeItem; onOpenT
       <Button
         variant="outline"
         size="icon-xs"
-        disabled={pending}
-        onClick={() =>
-          item.kind === "reminder"
-            ? complete.mutate({ id: item.reminder.id })
-            : toggle.mutate({ id: item.task.id, completed: true })
-        }
+        disabled={pending || completing}
+        aria-busy={slow || undefined}
+        onClick={markDone}
         aria-label={t("dashboard.life.markDone")}
         title={t("dashboard.life.markDone")}
-        className="text-muted-foreground hover:border-emerald-500/50 hover:text-emerald-600"
+        className={cn(
+          "relative text-muted-foreground hover:border-primary/50 hover:text-primary-ink disabled:opacity-100",
+          completing && "done-pop border-primary bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
+        )}
       >
-        <Check />
+        <Check strokeWidth={completing ? 3 : 2} />
+        {slow && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-[4px] animate-spin rounded-full border-2 border-primary/20 border-t-primary motion-reduce:animate-none"
+          />
+        )}
       </Button>
     </li>
   );

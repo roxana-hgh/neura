@@ -4,7 +4,6 @@ import { format } from "date-fns";
 import { Plus, Timer } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import PageHeader from "@/components/shared/PageHeader";
 import { useSession } from "@/lib/auth-client";
 import type { Task } from "@/features/tasks/types/task";
 import AddNewTask from "@/features/tasks/components/AddTask";
@@ -16,6 +15,8 @@ import { EventDetailsDialog } from "@/features/events/components/EventDetailsDia
 import { EventFormDialog } from "@/features/events/components/EventFormDialog";
 import { useDashboardAgenda } from "@/features/dashboard/hooks/useDashboardAgenda";
 import AIBriefing from "@/features/dashboard/components/AIBriefing";
+import DashboardHero from "@/features/dashboard/components/DashboardHero";
+import { habitsToday } from "@/features/dashboard/utils/agenda";
 import TodayPanel from "@/features/dashboard/components/TodayPanel";
 import TodayTimeline from "@/features/dashboard/components/TodayTimeline";
 import PriorityTasks from "@/features/dashboard/components/PriorityTasks";
@@ -72,20 +73,18 @@ function Dashboard() {
 
   return (
     <div className="flex flex-col gap-4 pb-20 md:gap-5">
-      <PageHeader
+      <DashboardHero
         title={
           firstName
             ? t("dashboard.greeting.withName", { greeting: t(getGreetingKey()), name: firstName })
             : t(getGreetingKey())
         }
-        description={format(now, "EEEE, MMMM d")}
+        date={format(now, "EEEE, MMMM d")}
+        summary={summary}
+        habits={habitsToday(habitsData)}
+        loading={{ tasks: loading.tasks, habits: habitsPending }}
         actions={
           <>
-            <Button asChild size="sm" variant="outline">
-              <Link to="/focus">
-                <Timer /> {t("dashboard.focus")}
-              </Link>
-            </Button>
             <AddNewTask
               trigger={
                 <Button type="button" size="sm">
@@ -93,6 +92,11 @@ function Dashboard() {
                 </Button>
               }
             />
+            <Button asChild size="sm" variant="outline">
+              <Link to="/focus">
+                <Timer /> {t("dashboard.focus")}
+              </Link>
+            </Button>
           </>
         }
       />

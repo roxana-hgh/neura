@@ -4,74 +4,123 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Colour system
+   - Neutrals: warm off-white surfaces, white cards (light); near-black, lifted cards (dark).
+   - Primary = coral, the one accent, only for actions (main button, ticks, progress, active item, focus).
+     Text on it is dark ink: white on coral is below 4.5:1.
+   - --primary-ink: coral dark enough to read as text (text-primary uses it, see below).
+   - --primary-soft: coral tint behind an active item.
+   - Pastels (peach … rose): identity, never actions: tags, list / habit colours, events, feature tints.
+     Each has a fill and a readable foreground: bg-pastel-mint text-pastel-mint-foreground. */
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.91 0.006 80);
-  --foreground: oklch(0.24 0.01 80);
-  --card: oklch(0.935 0.005 80);
-  --card-foreground: oklch(0.24 0.01 80);
-  --popover: oklch(0.935 0.005 80);
-  --popover-foreground: oklch(0.24 0.01 80);
-  --primary: oklch(0.32 0.012 80);
-  --primary-foreground: oklch(0.97 0.003 80);
-  --secondary: oklch(0.87 0.007 80);
-  --secondary-foreground: oklch(0.32 0.012 80);
-  --muted: oklch(0.875 0.007 80);
-  --muted-foreground: oklch(0.48 0.01 80);
-  --accent: oklch(0.85 0.009 80);
-  --accent-foreground: oklch(0.28 0.011 80);
-  --destructive: oklch(0.58 0.19 25);
+  /* Light mode is tuned against glare and for matte screens: no pure white (cards are paper,
+     not a light source), a softer coral, and every layer (page → card → border → field)
+     at least ~0.03 L apart so panels stay separate when a matte panel flattens contrast. */
+  --background: oklch(0.955 0.006 85);
+  --foreground: oklch(0.27 0.006 80);
+  --card: oklch(0.985 0.004 85);
+  --card-foreground: oklch(0.27 0.006 80);
+  --popover: oklch(0.99 0.003 85);
+  --popover-foreground: oklch(0.27 0.006 80);
+  --primary: oklch(0.66 0.145 40);
+  --primary-foreground: oklch(0.22 0.02 40);
+  --primary-ink: oklch(0.5 0.13 38);
+  --primary-soft: oklch(0.925 0.035 45);
+  --secondary: oklch(0.925 0.006 80);
+  --secondary-foreground: oklch(0.28 0.006 80);
+  --muted: oklch(0.925 0.006 80);
+  --muted-foreground: oklch(0.48 0.008 80);
+  --accent: oklch(0.91 0.007 80);
+  --accent-foreground: oklch(0.27 0.006 80);
+  --destructive: oklch(0.56 0.18 25);
   --destructive-foreground: oklch(0.97 0.003 80);
-  --border: oklch(0.82 0.008 80);
-  --input: oklch(0.82 0.008 80);
-  --ring: oklch(0.55 0.011 80);
-  --chart-1: oklch(0.62 0.09 250);
-  --chart-2: oklch(0.68 0.08 165);
-  --chart-3: oklch(0.72 0.10 70);
-  --chart-4: oklch(0.60 0.10 320);
-  --chart-5: oklch(0.55 0.08 30);
-  --sidebar: oklch(0.895 0.006 80);
-  --sidebar-foreground: oklch(0.24 0.01 80);
-  --sidebar-primary: oklch(0.32 0.012 80);
-  --sidebar-primary-foreground: oklch(0.97 0.003 80);
-  --sidebar-accent: oklch(0.85 0.009 80);
-  --sidebar-accent-foreground: oklch(0.28 0.011 80);
-  --sidebar-border: oklch(0.82 0.008 80);
-  --sidebar-ring: oklch(0.55 0.011 80);
+  --border: oklch(0.875 0.008 80);
+  --input: oklch(0.84 0.009 80);
+  --ring: oklch(0.66 0.145 40);
+  --chart-1: oklch(0.66 0.145 40);
+  --chart-2: oklch(0.56 0.13 285);
+  --chart-3: oklch(0.72 0.11 165);
+  --chart-4: oklch(0.8 0.13 85);
+  --chart-5: oklch(0.62 0.1 240);
+  --sidebar: oklch(0.935 0.006 80);
+  --sidebar-foreground: oklch(0.27 0.006 80);
+  --sidebar-primary: oklch(0.66 0.145 40);
+  --sidebar-primary-foreground: oklch(0.22 0.02 40);
+  --sidebar-accent: oklch(0.905 0.007 80);
+  --sidebar-accent-foreground: oklch(0.27 0.006 80);
+  --sidebar-border: oklch(0.88 0.008 80);
+  --sidebar-ring: oklch(0.66 0.145 40);
+
+  --pastel-peach: oklch(0.9 0.06 55);
+  --pastel-peach-foreground: oklch(0.45 0.12 45);
+  --pastel-lavender: oklch(0.89 0.055 285);
+  --pastel-lavender-foreground: oklch(0.42 0.15 280);
+  --pastel-mint: oklch(0.91 0.06 165);
+  --pastel-mint-foreground: oklch(0.44 0.09 165);
+  --pastel-butter: oklch(0.92 0.08 95);
+  --pastel-butter-foreground: oklch(0.45 0.1 80);
+  --pastel-sky: oklch(0.9 0.05 240);
+  --pastel-sky-foreground: oklch(0.44 0.1 245);
+  --pastel-rose: oklch(0.89 0.06 350);
+  --pastel-rose-foreground: oklch(0.45 0.14 355);
+  --pastel-blush: oklch(0.89 0.07 20);
+  --pastel-blush-foreground: oklch(0.47 0.16 25);
+  --pastel-stone: oklch(0.9 0.008 80);
+  --pastel-stone-foreground: oklch(0.4 0.01 80);
 }
 .dark {
-  --background: oklch(0.19 0.006 80);
-  --foreground: oklch(0.93 0.004 80);
-  --card: oklch(0.22 0.006 80);
-  --card-foreground: oklch(0.93 0.004 80);
-  --popover: oklch(0.24 0.006 80);
-  --popover-foreground: oklch(0.93 0.004 80);
-  --primary: oklch(0.88 0.006 80);
-  --primary-foreground: oklch(0.2 0.006 80);
-  --secondary: oklch(0.27 0.007 80);
-  --secondary-foreground: oklch(0.93 0.004 80);
-  --muted: oklch(0.27 0.007 80);
-  --muted-foreground: oklch(0.65 0.008 80);
-  --accent: oklch(0.32 0.008 80);
-  --accent-foreground: oklch(0.93 0.004 80);
+  --background: oklch(0.17 0.003 80);
+  --foreground: oklch(0.94 0.004 80);
+  --card: oklch(0.215 0.003 80);
+  --card-foreground: oklch(0.94 0.004 80);
+  --popover: oklch(0.235 0.004 80);
+  --popover-foreground: oklch(0.94 0.004 80);
+  --primary: oklch(0.72 0.15 45);
+  --primary-foreground: oklch(0.2 0.02 40);
+  --primary-ink: oklch(0.78 0.13 45);
+  --primary-soft: oklch(0.27 0.04 45);
+  --secondary: oklch(0.26 0.004 80);
+  --secondary-foreground: oklch(0.94 0.004 80);
+  --muted: oklch(0.26 0.004 80);
+  --muted-foreground: oklch(0.68 0.008 80);
+  --accent: oklch(0.29 0.005 80);
+  --accent-foreground: oklch(0.94 0.004 80);
   --destructive: oklch(0.65 0.18 25);
   --destructive-foreground: oklch(0.97 0.004 80);
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 12%);
-  --ring: oklch(0.5 0.008 80);
-  --chart-1: oklch(0.72 0.10 250);
-  --chart-2: oklch(0.76 0.09 165);
-  --chart-3: oklch(0.80 0.11 70);
-  --chart-4: oklch(0.70 0.11 320);
-  --chart-5: oklch(0.66 0.09 30);
-  --sidebar: oklch(0.21 0.006 80);
-  --sidebar-foreground: oklch(0.93 0.004 80);
-  --sidebar-primary: oklch(0.88 0.006 80);
-  --sidebar-primary-foreground: oklch(0.2 0.006 80);
-  --sidebar-accent: oklch(0.32 0.008 80);
-  --sidebar-accent-foreground: oklch(0.93 0.004 80);
-  --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: oklch(0.5 0.008 80);
+  --border: oklch(1 0 0 / 7%);
+  --input: oklch(1 0 0 / 11%);
+  --ring: oklch(0.72 0.15 45);
+  --chart-1: oklch(0.72 0.15 45);
+  --chart-2: oklch(0.76 0.11 285);
+  --chart-3: oklch(0.8 0.1 165);
+  --chart-4: oklch(0.85 0.13 95);
+  --chart-5: oklch(0.79 0.08 240);
+  --sidebar: oklch(0.19 0.003 80);
+  --sidebar-foreground: oklch(0.94 0.004 80);
+  --sidebar-primary: oklch(0.72 0.15 45);
+  --sidebar-primary-foreground: oklch(0.2 0.02 40);
+  --sidebar-accent: oklch(0.26 0.004 80);
+  --sidebar-accent-foreground: oklch(0.94 0.004 80);
+  --sidebar-border: oklch(1 0 0 / 6%);
+  --sidebar-ring: oklch(0.72 0.15 45);
+
+  --pastel-peach: oklch(0.32 0.05 45);
+  --pastel-peach-foreground: oklch(0.87 0.07 50);
+  --pastel-lavender: oklch(0.31 0.07 285);
+  --pastel-lavender-foreground: oklch(0.84 0.07 285);
+  --pastel-mint: oklch(0.31 0.05 165);
+  --pastel-mint-foreground: oklch(0.89 0.08 165);
+  --pastel-butter: oklch(0.33 0.05 90);
+  --pastel-butter-foreground: oklch(0.91 0.1 95);
+  --pastel-sky: oklch(0.3 0.05 245);
+  --pastel-sky-foreground: oklch(0.86 0.06 240);
+  --pastel-rose: oklch(0.29 0.06 355);
+  --pastel-rose-foreground: oklch(0.84 0.08 355);
+  --pastel-blush: oklch(0.3 0.06 18);
+  --pastel-blush-foreground: oklch(0.85 0.08 20);
+  --pastel-stone: oklch(0.29 0.006 80);
+  --pastel-stone-foreground: oklch(0.86 0.008 80);
 }
 
 
@@ -91,6 +140,24 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-pastel-peach: var(--pastel-peach);
+  --color-pastel-peach-foreground: var(--pastel-peach-foreground);
+  --color-pastel-lavender: var(--pastel-lavender);
+  --color-pastel-lavender-foreground: var(--pastel-lavender-foreground);
+  --color-pastel-mint: var(--pastel-mint);
+  --color-pastel-mint-foreground: var(--pastel-mint-foreground);
+  --color-pastel-butter: var(--pastel-butter);
+  --color-pastel-butter-foreground: var(--pastel-butter-foreground);
+  --color-pastel-sky: var(--pastel-sky);
+  --color-pastel-sky-foreground: var(--pastel-sky-foreground);
+  --color-pastel-rose: var(--pastel-rose);
+  --color-pastel-rose-foreground: var(--pastel-rose-foreground);
+  --color-pastel-blush: var(--pastel-blush);
+  --color-pastel-blush-foreground: var(--pastel-blush-foreground);
+  --color-pastel-stone: var(--pastel-stone);
+  --color-pastel-stone-foreground: var(--pastel-stone-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -116,6 +183,11 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Latin UI font (@fontsource-variable/geist, imported in main.tsx); Persian switches to Vazirmatn below */
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -128,6 +200,108 @@
 
 body {
   overflow-x: hidden;
+}
+
+/* Coral is a fill colour: as text on a light surface it is below 4.5:1, so `text-primary`
+   (links, icons, labels across the app) reads the darker ink. Unlayered, so it wins over the utility. */
+.text-primary {
+  color: var(--primary-ink);
+}
+
+/* Habit cells: a done day is a pastel of the habit's own colour (--habit, set inline), with a readable mark.
+   Works for any stored hex, old habits included. */
+.habit-tint {
+  --habit-fill: color-mix(in oklch, var(--habit) 55%, white);
+  --habit-ink: color-mix(in oklch, var(--habit) 50%, black);
+}
+.dark .habit-tint {
+  --habit-fill: color-mix(in oklch, var(--habit) 60%, white);
+  --habit-ink: color-mix(in oklch, var(--habit) 30%, black);
+}
+
+/* ── Success moments ─────────────────────────────────────────────────────────
+   Small, quick feedback when something gets done. Only on the user's own action
+   (`data-celebrate` / `.done-pop` are set by the click, never on page load),
+   and none of it with "reduce motion". */
+.bar-fill { transform-origin: left; }
+[dir="rtl"] .bar-fill { transform-origin: right; }
+
+/* A title being ticked off: the line is drawn across it (a background, so it can grow), from the
+   reading start. Once saved, the element switches to a plain line-through. */
+.strike-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 100% 1px;
+  box-decoration-break: clone;
+}
+[dir="rtl"] .strike-draw, .strike-draw:dir(rtl) { background-position: 100% 58%; }
+
+/* The row of a task being ticked fades back after the strike, before the list moves it */
+.task-completing {
+  opacity: 0.6;
+  transition: opacity 0.3s ease 0.35s, background-color 0.15s;
+}
+
+@keyframes check-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+@keyframes check-draw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes done-ring {
+  from { box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 45%, transparent); }
+  to { box-shadow: 0 0 0 7px color-mix(in oklch, var(--primary) 0%, transparent); }
+}
+@keyframes strike {
+  from { background-size: 0% 1px; }
+}
+@keyframes done-ripple {
+  from { box-shadow: 0 0 0 0 color-mix(in oklch, var(--habit, var(--primary)) 50%, transparent); }
+  to { box-shadow: 0 0 0 8px color-mix(in oklch, var(--habit, var(--primary)) 0%, transparent); }
+}
+@keyframes cell-pop {
+  0% { transform: scale(0.82); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+}
+@keyframes ring-draw {
+  from { stroke-dashoffset: var(--ring-c); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="checkbox"][data-celebrate][data-state="checked"] {
+    animation: check-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), done-ring 0.6s ease-out;
+  }
+  [data-slot="checkbox"][data-celebrate] [data-slot="checkbox-indicator"] path {
+    stroke-dasharray: 24;
+    animation: check-draw 0.28s ease-out 0.05s both;
+  }
+  .done-pop {
+    animation: cell-pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), done-ripple 0.6s ease-out;
+  }
+  .strike-draw {
+    animation: strike 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  }
+  .bar-fill {
+    animation: bar-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .ring-fill {
+    animation: ring-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Active sidebar item: coral tint + ink (hover stays neutral via --sidebar-accent) */
+[data-sidebar="menu-button"][data-active="true"],
+[data-sidebar="menu-sub-button"][data-active="true"] {
+  background-color: var(--primary-soft);
+  color: var(--primary-ink);
 }
 
 /* Persian: Vazirmatn (self-hosted, @fontsource-variable/vazirmatn) also covers Latin text and digits.
@@ -461,7 +635,7 @@ html:lang(fa) {
 
 .rbc-date-cell.rbc-now {
   font-weight: 700;
-  color: var(--primary);
+  color: var(--primary-ink);
 }
 
 .rbc-toolbar {
@@ -498,7 +672,7 @@ html:lang(fa) {
 }
 
 .rbc-show-more {
-  color: var(--primary);
+  color: var(--primary-ink);
   font-size: 0.75rem;
 }
 

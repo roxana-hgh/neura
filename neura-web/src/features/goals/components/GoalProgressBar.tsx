@@ -21,7 +21,7 @@ export function GoalProgressBar({ progress, expected, color, className }: GoalPr
       aria-valuemax={100}
     >
       <div
-        className={cn("h-full rounded-full transition-[width] duration-500", goalColor(color).bar)}
+        className={cn("bar-fill h-full rounded-full transition-[width] duration-500", goalColor(color).bar)}
         style={{ width: `${Math.max(progress, progress > 0 ? 2 : 0)}%` }}
       />
       {expected !== undefined && expected > 0 && expected < 100 && (

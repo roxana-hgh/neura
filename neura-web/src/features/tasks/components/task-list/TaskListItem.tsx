@@ -14,7 +14,8 @@ import TaskDetail from "@/features/tasks/components/TaskDetail";
 import TaskGoalBadge from "@/features/tasks/components/TaskGoalBadge";
 import TagChip from "@/features/tasks/components/tags/TagChip";
 import AlertDialog from "@/components/shared/AlertDialog";
-import { useDeleteTask, useToggleTask } from "@/features/tasks/hooks/useTasks";
+import { useDeleteTask } from "@/features/tasks/hooks/useTasks";
+import { useTaskCheck } from "@/features/tasks/hooks/useTaskCheck";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
@@ -30,18 +31,8 @@ function TaskListItem({ task, compact = false, dragHandle }: Iprops) {
   const { t } = useTranslation();
   const list = useTasksStore((s) => s.lists.find((l) => l.id === task.list_id));
   const [alertOpen, setAlertOpen] = useState(false);
-  const [isTaskPending, setIsTaskPending] = useState(false);
-
-  const { mutate: toggleTask } = useToggleTask();
+  const { done, pending, completing, toggle } = useTaskCheck(task);
   const { mutate: deleteTask } = useDeleteTask();
-
-  const TaskCheckHandler = (checked: boolean) => {
-    setIsTaskPending(true);
-    toggleTask(
-      { id: task.id, completed: checked },
-      { onSettled: () => setIsTaskPending(false) },
-    );
-  };
 
   const due = getDueInfo(task);
   const repeatLabel = describeTaskRepeat(task);
@@ -56,7 +47,8 @@ function TaskListItem({ task, compact = false, dragHandle }: Iprops) {
     <>
       <div
         className={cn(
-          "task-item group flex w-full items-start gap-3 rounded-lg transition-colors hover:bg-muted/40",
+          "task-item group flex w-full items-start gap-3 rounded-lg transition-[background-color,opacity] hover:bg-muted/40",
+          completing && "task-completing",
           compact ? "px-2 py-2" : "px-2 py-2.5 sm:px-3",
           dragHandle && "gap-2 ps-1 sm:ps-1.5",
         )}
@@ -65,16 +57,13 @@ function TaskListItem({ task, compact = false, dragHandle }: Iprops) {
 
         {/* ── Checkbox (kept outside the TaskDetail trigger) ── */}
         <div className="flex h-5 items-center" onClick={(e) => e.stopPropagation()}>
-          {isTaskPending ? (
-            <div className="size-4 animate-spin rounded-full border-2 border-muted-foreground/50 border-t-transparent" />
-          ) : (
-            <Checkbox
-              checked={task.completed}
-              id={checkboxId}
-              aria-label={task.completed ? t("tasks.item.markNotDone", { title: task.title }) : t("tasks.item.markDone", { title: task.title })}
-              onCheckedChange={TaskCheckHandler}
-            />
-          )}
+          <Checkbox
+            checked={done}
+            id={checkboxId}
+            loading={pending}
+            aria-label={done ? t("tasks.item.markNotDone", { title: task.title }) : t("tasks.item.markDone", { title: task.title })}
+            onCheckedChange={(checked) => toggle(checked === true)}
+          />
         </div>
 
         {/* ── Main content (opens TaskDetail) ── */}
@@ -85,11 +74,13 @@ function TaskListItem({ task, compact = false, dragHandle }: Iprops) {
               <p
                 dir="auto"
                 className={cn(
-                  "truncate text-sm leading-5",
-                  task.completed ? "text-muted-foreground line-through" : "font-medium",
+                  "truncate text-sm leading-5 transition-colors duration-300",
+                  done ? "text-muted-foreground" : "font-medium",
+                  done && !completing && "line-through",
                 )}
               >
-                {task.title}
+                {/* while it's being ticked, the line is drawn across instead of appearing at once */}
+                <span className={cn(completing && "strike-draw")}>{task.title}</span>
               </p>
               {!compact && task.description && (
                 <p dir="auto" className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">

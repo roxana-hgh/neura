@@ -95,6 +95,7 @@ function HabitHeatmapCard() {
                       dayKey={key}
                       state={getCellState(habit, key, data!.today, done.has(key))}
                       color={habit.color}
+                      habitId={habit.id}
                       isToday={key === data!.today}
                       onToggle={(k) => toggleEntry.mutate({ habitId: habit.id, date: k })}
                       className="size-5 sm:size-5 rounded-md ring-offset-1"

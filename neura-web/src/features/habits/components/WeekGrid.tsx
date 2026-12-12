@@ -80,6 +80,7 @@ export function WeekGrid({ habits, rangeStart, today, onToggle, onEdit, onDelete
                     dayKey={key}
                     state={getCellState(habit, key, today, done.has(key))}
                     color={habit.color}
+                    habitId={habit.id}
                     isToday={key === today}
                     onToggle={(k) => onToggle(habit.id, k)}
                   />
@@ -94,7 +95,7 @@ export function WeekGrid({ habits, rangeStart, today, onToggle, onEdit, onDelete
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-full transition-[width] duration-300"
+                    className="bar-fill h-full rounded-full transition-[width] duration-500"
                     style={{ width: `${habit.stats.percent}%`, backgroundColor: habit.color }}
                   />
                 </div>
