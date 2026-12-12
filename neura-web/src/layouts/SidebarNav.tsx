@@ -1,25 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import {
-  Bell,
-  Calendar,
-  CalendarCheck2,
-  CalendarClock,
-  ChevronRight,
-  CircleCheckBig,
-  FolderKanban,
-  Home,
-  Lightbulb,
-  Plus,
-  Settings,
-  ShoppingBasket,
-  Stars,
-  StickyNote,
-  Target,
-  Timer,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronRight, FolderKanban, Plus } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -37,6 +19,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
+import { FEATURES, PASTEL_STYLES, type FeatureKey } from "@/lib/features";
 import { useLanguage } from "@/hooks/useLanguage";
 import NeuraLogo from "@/layouts/NeuraLogo";
 import { useTasksStore } from "@/features/tasks/stores/tasksStore";
@@ -47,7 +30,8 @@ import { useTaskLists } from "@/features/tasks/hooks/useTasks";
 interface NavItem {
   labelKey: string;
   url: string;
-  icon: LucideIcon;
+  /** Icon and colour come from FEATURES */
+  feature: FeatureKey;
   /** Other routes that belong to this item (a goal page lights up "Goals") */
   also?: string[];
 }
@@ -56,36 +40,42 @@ interface NavItem {
 const groups: { labelKey?: string; items: NavItem[] }[] = [
   {
     items: [
-      { labelKey: "nav.home", url: "/", icon: Home },
-      { labelKey: "nav.assistant", url: "/assistant", icon: Stars },
+      { labelKey: "nav.home", url: "/", feature: "home" },
+      { labelKey: "nav.assistant", url: "/assistant", feature: "assistant" },
     ],
   },
   {
     labelKey: "nav.groups.plan",
     items: [
-      { labelKey: "nav.tasks", url: "/tasks", icon: CircleCheckBig },
-      { labelKey: "nav.calendar", url: "/calendar", icon: Calendar },
-      { labelKey: "nav.events", url: "/events", icon: CalendarClock },
-      { labelKey: "nav.reminders", url: "/reminders", icon: Bell },
+      { labelKey: "nav.tasks", url: "/tasks", feature: "tasks" },
+      { labelKey: "nav.calendar", url: "/calendar", feature: "calendar" },
+      { labelKey: "nav.events", url: "/events", feature: "events" },
+      { labelKey: "nav.reminders", url: "/reminders", feature: "reminders" },
     ],
   },
   {
     labelKey: "nav.groups.capture",
     items: [
-      { labelKey: "nav.notes", url: "/notes", icon: StickyNote, also: ["/note/"] },
-      { labelKey: "nav.brainstorms", url: "/brainstorms", icon: Lightbulb },
-      { labelKey: "nav.shopping", url: "/shopping", icon: ShoppingBasket },
+      { labelKey: "nav.notes", url: "/notes", feature: "notes", also: ["/note/"] },
+      { labelKey: "nav.brainstorms", url: "/brainstorms", feature: "brainstorms" },
+      { labelKey: "nav.shopping", url: "/shopping", feature: "shopping" },
     ],
   },
   {
     labelKey: "nav.groups.grow",
     items: [
-      { labelKey: "nav.goals", url: "/goals", icon: Target, also: ["/goal/"] },
-      { labelKey: "nav.habits", url: "/habits", icon: CalendarCheck2 },
-      { labelKey: "nav.focus", url: "/focus", icon: Timer },
+      { labelKey: "nav.goals", url: "/goals", feature: "goals", also: ["/goal/"] },
+      { labelKey: "nav.habits", url: "/habits", feature: "habits" },
+      { labelKey: "nav.focus", url: "/focus", feature: "focus" },
     ],
   },
 ];
+
+/** A menu icon in its section's colour (the colour is identity; the active item stays coral). */
+function FeatureIcon({ feature }: { feature: FeatureKey }) {
+  const { icon: Icon, tint } = FEATURES[feature];
+  return <Icon className={PASTEL_STYLES[tint].mark} />;
+}
 
 const PROJECTS_KEY = "neura-sidebar-projects-open";
 
@@ -157,7 +147,7 @@ export function SidebarNav() {
                   <SidebarMenuItem key={item.url}>
                     <SidebarMenuButton asChild isActive={isActiveItem(pathname, item)} tooltip={t(item.labelKey as "nav.home")}>
                       <Link to={item.url}>
-                        <item.icon />
+                        <FeatureIcon feature={item.feature} />
                         <span>{t(item.labelKey as "nav.home")}</span>
                       </Link>
                     </SidebarMenuButton>
@@ -224,7 +214,7 @@ export function SidebarNav() {
           <SidebarMenuItem>
             <SidebarMenuButton asChild isActive={pathname === "/settings"} tooltip={t("nav.settings")}>
               <Link to="/settings">
-                <Settings />
+                <FeatureIcon feature="settings" />
                 <span>{t("nav.settings")}</span>
               </Link>
             </SidebarMenuButton>

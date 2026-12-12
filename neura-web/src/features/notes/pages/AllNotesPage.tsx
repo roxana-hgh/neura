@@ -23,6 +23,7 @@ import { useNotesStore } from "@/features/notes/stores/notesStore";
 import type { NoteFolder } from "@/features/notes/types/note";
 import { getNoteColor } from "@/features/notes/utils/colorMapper";
 import { Button } from "@/components/ui/button";
+import FeatureMark from "@/components/shared/FeatureMark";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -65,12 +66,15 @@ function AllNotesPage() {
   return (
     <div className="mx-auto max-w-6xl pb-24 sm:pb-6">
       <div className="mb-5 flex items-end justify-between gap-3">
-        <div>
+        <div className="flex min-w-0 items-center gap-3">
+        <FeatureMark />
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight">{t("notes.page.title")}</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
             {isLoading ? " " : t("notes.page.noteCount", { count: total })}
             {!isLoading && folders.length > 0 && ` · ${t("notes.page.folderCount", { count: folders.length })}`}
           </p>
+        </div>
         </div>
         <div className="flex items-center gap-1.5">
           <Button size="sm" variant="outline" onClick={() => setFolderDialog({ folder: null })}>

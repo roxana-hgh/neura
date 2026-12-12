@@ -4,6 +4,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { HabitView } from "@/features/habits/types/habit";
 import { cn } from "@/lib/utils";
+import FeatureMark from "@/components/shared/FeatureMark";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -43,7 +44,9 @@ export function HabitsHeader({
   return (
     <div className="flex flex-col gap-3 px-1 lg:flex-row lg:items-end lg:justify-between">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+        <div className="flex min-w-0 items-center gap-3">
+          <FeatureMark />
+          <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("habits.eyebrow")}</p>
           <h1
             className={cn(
@@ -53,6 +56,7 @@ export function HabitsHeader({
           >
             {title}
           </h1>
+          </div>
         </div>
         {/* mobile actions */}
         <div className="flex shrink-0 items-center gap-1.5 lg:hidden">

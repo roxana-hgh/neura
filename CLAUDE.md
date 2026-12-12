@@ -356,6 +356,7 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
 - **Modal footers** are a row under a hairline (`border-t border-border/70`, no tint): `ModalActions` / `ModalFooter` in `ResponsiveModal`, or `DialogFooter` in a plain `Dialog` (it bleeds to the dialog's edges, so put it last in `DialogContent`). Order: optional `leading` / `sm:me-auto` action on the left, then **Cancel (`outline`) → primary** on the right; on phones the buttons fill the width at h-9.
 - Add new primitives with the shadcn CLI. `components.json` aliases: `@/components`, `@/components/ui`, `@/lib`, `@/lib/utils`, `@/hooks`.
 - Light/dark theming is done with CSS variables in `index.css`.
+- **Colour roles:** `primary` (coral) is the one accent and only for actions (main button, ticks, progress, active item, focus); `text-primary` reads the darker `--primary-ink`. The `--pastel-*` tokens (`bg-pastel-mint text-pastel-mint-foreground`, …) are identity only: tags, habit / list colours, section tints. Each section's icon and pastel live in `lib/features.ts` (`FEATURES`); the sidebar, `PageHeader` (`FeatureMark`, picked by route) and `EmptyState` read them.
 
 **API field naming**
 - The frontend sends snake_case fields for tasks (`due_date`, `list_id`). The API maps them to Prisma camelCase (`dueDate`, `listId`).

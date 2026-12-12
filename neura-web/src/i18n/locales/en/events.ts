@@ -12,10 +12,10 @@ const events = {
     nothingNext: "Nothing planned",
     upcoming: "Upcoming",
     past: "Past",
-    emptyUpcoming: "No upcoming events",
-    emptyUpcomingHint: "Add a doctor's visit, an interview or coffee with a friend.",
+    emptyUpcoming: "Your calendar is free",
+    emptyUpcomingHint: "Got a doctor's visit, an interview or coffee with a friend? Add it here.",
     emptyPast: "No past events yet",
-    emptyPastHint: "Events that are over show up here.",
+    emptyPastHint: "Once an event is over, you'll find it here.",
   },
   groups: {
     today: "Today",

@@ -64,7 +64,7 @@ const dashboard = {
     missed: "Missed",
     markDone: "Mark done",
     empty: "Nothing on the clock today",
-    emptyHint: "Events, timed tasks and reminders line up here by the hour.",
+    emptyHint: "Events, timed tasks and reminders will line up here by the hour.",
   },
   priority: {
     title: "Priority tasks",
@@ -73,14 +73,14 @@ const dashboard = {
     important: "Important",
     more: "+{{count}} more in Tasks",
     empty: "You're all caught up",
-    emptyHint: "Nothing overdue or urgent right now.",
+    emptyHint: "Nothing urgent or overdue. Enjoy it.",
   },
   upcoming: {
     title: "Coming up",
     allDay: "All day",
     more: "+{{count}} more",
-    empty: "The next days are open",
-    emptyHint: "Events and tasks for the coming week show up here.",
+    empty: "The week ahead is wide open",
+    emptyHint: "Tasks and events for the next few days will show up here.",
   },
   life: {
     title: "Life reminders",
@@ -89,8 +89,8 @@ const dashboard = {
     noDate: "No date",
     markDone: "Mark done",
     more: "+{{count}} more",
-    empty: "Nothing to remember",
-    emptyHint: "Add a reminder for a bill, a call or a chore. Tasks tagged Bills, Meal or Home show up here too.",
+    empty: "Life admin is handled",
+    emptyHint: "Bills, calls and chores show up here. Add a reminder, or tag a task Bills, Meal or Home.",
   },
   lists: {
     title: "Active lists",
@@ -130,8 +130,8 @@ const dashboard = {
   },
   goals: {
     title: "Goals in progress",
-    empty: "No active goals",
-    emptyHint: "Set one for this week, month or year.",
+    empty: "No goals in motion",
+    emptyHint: "Pick one thing worth working toward this week, month or year.",
     newGoal: "New goal",
     needsReview: "Needs review",
   },

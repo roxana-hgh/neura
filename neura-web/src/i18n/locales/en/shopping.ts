@@ -14,7 +14,7 @@ const shopping = {
   },
   empty: {
     title: "No shopping lists yet",
-    description: "Start one for groceries, or for that pair of shoes you keep forgetting.",
+    description: "Start one for groceries, or for those shoes you keep forgetting.",
   },
   card: {
     empty: "Nothing on it yet",
@@ -31,7 +31,7 @@ const shopping = {
   detail: {
     allLists: "All lists",
     back: "Back to shopping lists",
-    notFound: "List not found",
+    notFound: "We can't find this list",
     notFoundHint: "It may have been deleted.",
     summary: "{{open}} to buy · {{done}} in the cart",
     groupByCategory: "Group by category",
@@ -41,8 +41,8 @@ const shopping = {
     uncategorized: "Other",
     inCart_one: "In the cart · {{count}}",
     inCart_other: "In the cart · {{count}}",
-    emptyTitle: "This list is empty",
-    emptyHint: "Type an item above and press Enter. Try \"2 kg apples\" or \"milk x2\".",
+    emptyTitle: "Nothing on the list yet",
+    emptyHint: "Type an item and press Enter. Try \"2 kg apples\" or \"milk x2\".",
     allDoneTitle: "Everything's in the cart",
     allDoneHint: "Shop again to reuse this list, or clear what you bought.",
     clearTitle: "Clear bought items?",

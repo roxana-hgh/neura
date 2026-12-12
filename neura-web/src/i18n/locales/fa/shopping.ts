@@ -4,7 +4,7 @@ const shopping: typeof en = {
   page: {
     eyebrow: "خرید",
     title: "لیست‌های خرید",
-    description: "خواربار، لباس، وسایل خانه: هر چه باید بخرید، یک لیست برای هر خرید.",
+    description: "خواربار، لباس، وسایل خانه: هر چه باید بخری، یک لیست برای هر خرید.",
     newList: "لیست جدید",
   },
   stats: {
@@ -15,8 +15,8 @@ const shopping: typeof en = {
     estimateHint: "قیمت باقی‌مانده‌ها",
   },
   empty: {
-    title: "هنوز لیست خریدی ندارید",
-    description: "یکی برای خواربار بسازید، یا برای همان کفشی که همیشه یادتان می‌رود.",
+    title: "هنوز لیست خریدی نداری",
+    description: "یکی برای خواربار بساز، یا برای همان کفشی که همیشه یادت می‌رود.",
   },
   card: {
     empty: "هنوز چیزی در آن نیست",
@@ -33,8 +33,8 @@ const shopping: typeof en = {
   detail: {
     allLists: "همه لیست‌ها",
     back: "بازگشت به لیست‌های خرید",
-    notFound: "لیست پیدا نشد",
-    notFoundHint: "ممکن است حذف شده باشد.",
+    notFound: "این لیست را پیدا نکردیم",
+    notFoundHint: "شاید حذف شده باشد.",
     summary: "{{open}} برای خرید · {{done}} در سبد",
     groupByCategory: "گروه‌بندی بر اساس دسته",
     shopAgain: "خرید دوباره (برداشتن همه تیک‌ها)",
@@ -43,10 +43,10 @@ const shopping: typeof en = {
     uncategorized: "سایر",
     inCart_one: "در سبد · {{count}}",
     inCart_other: "در سبد · {{count}}",
-    emptyTitle: "این لیست خالی است",
-    emptyHint: "یک قلم بالا بنویسید و Enter بزنید. مثلاً «۲ کیلو سیب» یا «شیر x2».",
+    emptyTitle: "هنوز چیزی در لیست نیست",
+    emptyHint: "یک قلم بنویس و Enter بزن. مثلاً «۲ کیلو سیب» یا «شیر x2».",
     allDoneTitle: "همه چیز در سبد است",
-    allDoneHint: "برای استفاده دوباره «خرید دوباره» را بزنید، یا خریده‌شده‌ها را پاک کنید.",
+    allDoneHint: "برای استفاده دوباره «خرید دوباره» را بزن، یا خریده‌شده‌ها را پاک کن.",
     clearTitle: "خریده‌شده‌ها پاک شوند؟",
     clearBody_one: "{{count}} قلم تیک‌خورده از این لیست حذف می‌شود.",
     clearBody_other: "{{count}} قلم تیک‌خورده از این لیست حذف می‌شود.",
@@ -60,7 +60,7 @@ const shopping: typeof en = {
     placeholder: "افزودن قلم: «۲ کیلو سیب»، «شیر x2» یا چند تا با ویرگول",
     label: "افزودن به لیست خرید",
     buyAgain: "خرید دوباره",
-    matching: "قبلاً خریده‌اید",
+    matching: "قبلاً خریده‌ای",
   },
   item: {
     check: "{{name}} خریده شد",
@@ -88,9 +88,9 @@ const shopping: typeof en = {
     create: "ساخت لیست",
   },
   validation: {
-    listNameRequired: "برای لیست یک نام بنویسید",
+    listNameRequired: "برای لیست یک نام بنویس",
     itemNameRequired: "قلم باید نام داشته باشد",
-    number: "یک عدد وارد کنید",
+    number: "یک عدد وارد کن",
     max: "حداکثر {{max}} نویسه",
   },
   toast: {
@@ -98,7 +98,7 @@ const shopping: typeof en = {
     listUpdated: "لیست به‌روز شد",
     listDeleted: "لیست حذف شد",
     listSaveFailed: "ذخیره لیست انجام نشد",
-    addFailed: "افزودن انجام نشد، دوباره امتحان کنید",
+    addFailed: "افزودن انجام نشد، دوباره امتحان کن",
     saveFailed: "ذخیره تغییر انجام نشد",
     deleteFailed: "حذف انجام نشد",
     clearFailed: "پاک کردن خریده‌شده‌ها انجام نشد",

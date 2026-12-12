@@ -5,6 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { CalendarView } from "@/features/tasks/stores/calendarStore";
 import { PRIORITY_STYLES, type CalendarStats } from "@/features/tasks/utils/calendar";
 import { cn } from "@/lib/utils";
+import FeatureMark from "@/components/shared/FeatureMark";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -60,7 +61,9 @@ export function CalendarHeader({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between px-1">
       {/* Title + summary */}
-      <div className="min-w-0">
+      <div className="flex min-w-0 items-center gap-3">
+        <FeatureMark />
+        <div className="min-w-0">
         <h1
           className={cn(
             "text-lg md:text-2xl font-semibold tracking-tight text-foreground truncate transition-opacity mb-1!",
@@ -93,6 +96,7 @@ export function CalendarHeader({
               </span>
             ))}
           </span>
+        </div>
         </div>
       </div>
 

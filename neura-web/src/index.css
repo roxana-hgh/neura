@@ -303,6 +303,31 @@ body {
   background-color: var(--primary-soft);
   color: var(--primary-ink);
 }
+/* …and its icon gets a soft fill in its own colour: active reads as "filled", the rest as outlines */
+[data-sidebar="menu-button"][data-active="true"] svg {
+  fill: currentColor;
+  fill-opacity: 0.18;
+}
+
+/* ── Finish ──────────────────────────────────────────────────────────────── */
+
+/* Dark mode: a faint film grain on the page background (cards cover it), so large dark areas
+   don't band on matte or low-bit panels and feel less flat. A tiny tiled SVG, no extra request. */
+.dark body,
+.dark [data-slot="sidebar-inset"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Selected text in the accent's tint, not the browser's blue */
+::selection {
+  background-color: color-mix(in oklch, var(--primary) 26%, transparent);
+}
+
+/* Thin, quiet scrollbars that follow the theme */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 18%, transparent) transparent;
+}
 
 /* Persian: Vazirmatn (self-hosted, @fontsource-variable/vazirmatn) also covers Latin text and digits.
    `lang` and `dir` are set on <html> by src/i18n/i18n.ts */
