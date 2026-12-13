@@ -1,7 +1,5 @@
 import type { ElementType, ReactNode } from "react";
-import { useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { featureForPath, PASTEL_STYLES, type Pastel } from "@/lib/features";
 
 interface EmptyStateProps {
   icon: ElementType;
@@ -10,16 +8,11 @@ interface EmptyStateProps {
   action?: ReactNode;
   /** Smaller, borderless version for use inside a card */
   compact?: boolean;
-  /** Tile colour; defaults to the current section's (from the route) */
-  tint?: Pastel;
   className?: string;
 }
 
-/** Nothing here yet: the icon on a pastel tile inside two thin rings, a title, a line, an action. */
-function EmptyState({ icon: Icon, title, description, action, compact, tint, className }: EmptyStateProps) {
-  const { pathname } = useLocation();
-  const pastel = tint ?? featureForPath(pathname)?.tint ?? "stone";
-
+/** Nothing here yet: the icon on a neutral tile inside two thin rings, a title, a line, an action. */
+function EmptyState({ icon: Icon, title, description, action, compact, className }: EmptyStateProps) {
   return (
     <div
       className={cn(
@@ -34,7 +27,7 @@ function EmptyState({ icon: Icon, title, description, action, compact, tint, cla
         <span
           className={cn(
             "relative flex items-center justify-center rounded-2xl rotate-[-6deg] shadow-xs",
-            PASTEL_STYLES[pastel].tile,
+            "bg-muted text-foreground",
             compact ? "size-10" : "size-13"
           )}
         >

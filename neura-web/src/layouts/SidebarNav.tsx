@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
-import { FEATURES, PASTEL_STYLES, type FeatureKey } from "@/lib/features";
+import { FEATURES, type FeatureKey } from "@/lib/features";
 import { useLanguage } from "@/hooks/useLanguage";
 import NeuraLogo from "@/layouts/NeuraLogo";
 import { useTasksStore } from "@/features/tasks/stores/tasksStore";
@@ -71,10 +71,10 @@ const groups: { labelKey?: string; items: NavItem[] }[] = [
   },
 ];
 
-/** A menu icon in its section's colour (the colour is identity; the active item stays coral). */
+/** A menu icon, one quiet colour for every section; the active item takes the menu button's colour. */
 function FeatureIcon({ feature }: { feature: FeatureKey }) {
-  const { icon: Icon, tint } = FEATURES[feature];
-  return <Icon className={PASTEL_STYLES[tint].mark} />;
+  const { icon: Icon } = FEATURES[feature];
+  return <Icon className="text-muted-foreground" />;
 }
 
 const PROJECTS_KEY = "neura-sidebar-projects-open";
