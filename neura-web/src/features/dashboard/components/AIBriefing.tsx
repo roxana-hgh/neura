@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
-import { RotateCcw, Sparkles } from "lucide-react";
+import { ArrowUpRight, RotateCcw, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -50,10 +50,14 @@ export default function AIBriefing({ className }: { className?: string }) {
     <SectionCard
       icon={<Sparkles className="size-4 text-primary" />}
       title={t("dashboard.briefing.title")}
-      description={saved && !plan.isPending ? t("dashboard.briefing.updatedAt", { time: formatClock(new Date(saved.at)) }) : undefined}
+      description={
+        saved && !plan.isPending
+          ? t("dashboard.briefing.updatedAt", { time: formatClock(new Date(saved.at)) })
+          : t("dashboard.briefing.description")
+      }
       action={
         <>
-          {saved ? (
+          {saved && (
             <Button
               variant="ghost"
               size="icon-sm"
@@ -65,40 +69,46 @@ export default function AIBriefing({ className }: { className?: string }) {
             >
               <RotateCcw className={cn(plan.isPending && "animate-spin motion-reduce:animate-none")} />
             </Button>
-          ) : (
-            <Button size="sm" variant="outline" disabled={plan.isPending} onClick={run}>
-              <Sparkles />
-              {plan.isPending
-                ? t("dashboard.briefing.thinking")
-                : plan.isError
-                  ? t("dashboard.briefing.tryAgain")
-                  : t("dashboard.briefing.brief")}
-            </Button>
           )}
-          <Button asChild size="sm" variant="ghost" className="text-muted-foreground">
-            <Link to="/assistant">{t("dashboard.briefing.openAssistant")}</Link>
+          <Button
+            asChild
+            size="icon-sm"
+            variant="ghost"
+            className="text-muted-foreground"
+            aria-label={t("dashboard.briefing.openAssistant")}
+            title={t("dashboard.briefing.openAssistant")}
+          >
+            <Link to="/assistant"><ArrowUpRight /></Link>
           </Button>
         </>
       }
-      className={className}
+      className={cn("h-full", className)}
       contentClassName="flex flex-col gap-3"
     >
       {plan.isPending ? (
-        <div className="space-y-2 py-1" aria-live="polite">
+        <div className="space-y-2.5 py-1" aria-live="polite">
           <div className="h-3 w-11/12 animate-pulse rounded bg-muted motion-reduce:animate-none" />
           <div className="h-3 w-4/5 animate-pulse rounded bg-muted motion-reduce:animate-none" />
           <div className="h-3 w-3/5 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+          <div className="h-3 w-2/3 animate-pulse rounded bg-muted motion-reduce:animate-none" />
         </div>
       ) : saved ? (
-        <div className="no-scrollbar max-h-72 overflow-y-auto text-foreground">
+        <div className="no-scrollbar max-h-80 overflow-y-auto text-foreground">
           <MarkdownMessage content={saved.text} />
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">{t("dashboard.briefing.intro")}</p>
+        <>
+          <p className="text-sm leading-relaxed text-muted-foreground">{t("dashboard.briefing.intro")}</p>
+          <div className="mt-auto pt-1">
+            <Button size="sm" variant="outline" disabled={plan.isPending} onClick={run}>
+              <Sparkles />
+              {plan.isError ? t("dashboard.briefing.tryAgain") : t("dashboard.briefing.brief")}
+            </Button>
+          </div>
+        </>
       )}
 
-      {plan.isError && <p className="text-sm text-destructive">{t("dashboard.briefing.error")}</p>}
-
+      {plan.isError && <p className="text-xs font-medium text-destructive">{t("dashboard.briefing.error")}</p>}
     </SectionCard>
   );
 }

@@ -242,18 +242,21 @@ src/
 │   │   ├── schemas/               # profile.schema
 │   │   └── types/                 # user.ts: User
 │   └── dashboard/
-│       ├── components/            # AIBriefing (daily_plan on a button, kept for the day in sessionStorage), TodayTimeline
+│       ├── components/            # DashboardHero ("today's focus": greeting, progress ring, NowNext, DayRuler,
+│       │                          # HabitCheckIn, IntentionsCard), TodayStats (4 tiles), AIBriefing (daily_plan on a button,
+│       │                          # kept for the day in sessionStorage), TodayTimeline
 │       │                          # (today by the clock: events, timed tasks, reminders, "now" line), PriorityTasks,
 │       │                          # UpcomingCard (next 6 days), LifeReminders (reminders + life-tagged tasks), ActiveLists
 │       │                          # (shopping + task lists), IntentionsCard ("These days"), GoalsCard, WeeklyOverviewChart
 │       ├── hooks/                 # useDashboardAgenda (tasks + events today..+6 + reminders → derived sections, ticking
 │       │                          # `now`), useIntentions
 │       ├── utils/                 # agenda (pure: buildTimeline, priorityTasks, upcomingDays, lifeItems, todaySummary;
-│       │                          # isLifeTask = tag like Bills / Meal / Call / Home / قبض), styles (FOCUS_RING, PRESSABLE)
+│       │                          # isLifeTask = tag like Bills / Meal / Call / Home / قبض), styles (FOCUS_RING, PRESSABLE,
+│       │                          # TYPE roles: label / title / meta / figure, CHIP_ROW)
 │       ├── types/                 # intention.ts
-│       └── pages/                 # DashboardPage: AI briefing bar → These days → StatTiles (due, overdue, events, habits)
-│                                  # → timeline (2/3) | priority (1/3) → upcoming | life reminders → lists → goals,
-│                                  # habits, weekly chart; one shared TaskDetail / event dialog
+│       └── pages/                 # DashboardPage, one 12-col grid: focus hero (8) | AI briefing (4) → TodayStats → timeline (7)
+│                                  # | priority (5) → upcoming | life reminders → lists → goals, habits, weekly chart (4 each);
+│                                  # one shared TaskDetail / event dialog. Hierarchy by weight / colour, not bigger sizes
 ├── components/
 │   ├── ui/                        # shadcn/ui primitives: stock, except the restyled button / field / dialog files (see "UI")
 │   └── shared/

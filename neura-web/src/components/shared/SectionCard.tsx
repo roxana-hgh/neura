@@ -30,12 +30,12 @@ function SectionCard({
         <div className="flex items-center justify-between gap-2 px-4 pt-3.5">
           <div className="min-w-0">
             {title && (
-              <h2 className="flex items-center gap-2 text-sm font-medium">
+              <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight text-foreground [&>svg]:shrink-0">
                 {icon}
                 <span className="truncate">{title}</span>
               </h2>
             )}
-            {description && <p className="mt-0.5 truncate text-xs text-muted-foreground">{description}</p>}
+            {description && <p className={cn("mt-0.5 truncate text-xs text-muted-foreground", icon && title && "ps-6")}>{description}</p>}
           </div>
           <div className="flex shrink-0 items-center gap-1">
             {action}

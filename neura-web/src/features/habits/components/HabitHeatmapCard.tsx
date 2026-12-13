@@ -2,6 +2,7 @@ import { Flame, Sprout } from "lucide-react";
 import { Link } from "react-router-dom";
 import { addDays, format } from "date-fns";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import SectionCard from "@/components/shared/SectionCard";
 import EmptyState from "@/components/shared/EmptyState";
 import { useHabits, useToggleHabitEntry } from "@/features/habits/hooks/useHabits";
@@ -27,7 +28,7 @@ function TrendBadge({ current, previous }: { current: number; previous: number }
   );
 }
 
-function HabitHeatmapCard() {
+function HabitHeatmapCard({ className }: { className?: string }) {
   const { t } = useTranslation();
   const { data, isPending } = useHabits("week", new Date());
   const toggleEntry = useToggleHabitEntry();
@@ -42,11 +43,11 @@ function HabitHeatmapCard() {
 
   return (
     <SectionCard
-      icon={<Flame className="size-4 text-orange-500" />}
+      icon={<Flame className="size-4 text-muted-foreground" />}
       title={t("habits.card.title")}
       action={data && <TrendBadge current={data.currentPercent} previous={data.previousPercent} />}
       viewAllTo="/habits"
-      className="h-full"
+      className={cn("h-full", className)}
     >
       {isPending ? (
         <div className="space-y-3 py-1">

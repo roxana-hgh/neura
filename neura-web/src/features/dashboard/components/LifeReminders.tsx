@@ -94,7 +94,9 @@ function LifeRow({ item, onOpenTask, onEditReminder }: { item: LifeItem; onOpenT
 }
 
 /** Bills, errands, calls and chores: reminders plus life-admin tasks, each one tap from done. */
-export default function LifeReminders({ items, isLoading, onOpenTask }: { items: LifeItem[]; isLoading: boolean; onOpenTask: (task: Task) => void }) {
+export default function LifeReminders({
+  items, isLoading, onOpenTask, className,
+}: { items: LifeItem[]; isLoading: boolean; onOpenTask: (task: Task) => void; className?: string }) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState<Reminder | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -110,7 +112,7 @@ export default function LifeReminders({ items, isLoading, onOpenTask }: { items:
           <Plus />
         </Button>
       }
-      className="h-full"
+      className={cn("h-full", className)}
       contentClassName="flex flex-col px-2 pb-2"
     >
       {isLoading ? (
