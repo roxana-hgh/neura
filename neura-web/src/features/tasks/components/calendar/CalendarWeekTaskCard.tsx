@@ -1,8 +1,7 @@
-import { useState } from "react";
 import { AlertCircle, Clock, ListChecks } from "lucide-react";
 import type { Task } from "@/features/tasks/types/task";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useToggleTask } from "@/features/tasks/hooks/useTasks";
+import { useTaskCheck } from "@/features/tasks/hooks/useTaskCheck";
 import { useTasksStore } from "@/features/tasks/stores/tasksStore";
 import { getListColorClass } from "@/features/tasks/utils/colorMapper";
 import { isTaskOverdue, PRIORITY_STYLES } from "@/features/tasks/utils/calendar";
@@ -15,17 +14,11 @@ import { useTranslation } from "react-i18next";
 export function CalendarWeekTaskCard({ task, onOpen }: { task: Task; onOpen: (task: Task) => void }) {
   const { t } = useTranslation();
   const list = useTasksStore((s) => s.lists.find((l) => l.id === task.list_id));
-  const { mutate: toggleTask } = useToggleTask();
-  const [pending, setPending] = useState(false);
+  const { done, pending, completing, toggle } = useTaskCheck(task);
   const overdue = isTaskOverdue(task);
   const priority = PRIORITY_STYLES[task.priority];
   const subtasks = task.subtasks ?? [];
   const doneSubtasks = subtasks.filter((s) => s.completed).length;
-
-  const onToggle = (checked: boolean) => {
-    setPending(true);
-    toggleTask({ id: task.id, completed: checked }, { onSettled: () => setPending(false) });
-  };
 
   return (
     <div
@@ -33,19 +26,16 @@ export function CalendarWeekTaskCard({ task, onOpen }: { task: Task; onOpen: (ta
         "flex items-start gap-2 rounded-lg border bg-background p-2 shadow-xs transition-colors",
         "hover:border-foreground/20",
         overdue && "border-red-500/30 bg-red-500/5",
-        task.completed && "opacity-60",
+        done && "opacity-60",
       )}
     >
       <div className="pt-0.5">
-        {pending ? (
-          <div className="size-4 rounded-full border-2 border-muted-foreground border-t-transparent animate-spin" />
-        ) : (
-          <Checkbox
-            checked={task.completed}
-            onCheckedChange={(c) => onToggle(c === true)}
-            aria-label={task.completed ? t("tasks.item.markNotDone", { title: task.title }) : t("tasks.item.markDone", { title: task.title })}
-          />
-        )}
+        <Checkbox
+          checked={done}
+          loading={pending}
+          onCheckedChange={(c) => toggle(c === true)}
+          aria-label={done ? t("tasks.item.markNotDone", { title: task.title }) : t("tasks.item.markDone", { title: task.title })}
+        />
       </div>
 
       <button
@@ -57,10 +47,11 @@ export function CalendarWeekTaskCard({ task, onOpen }: { task: Task; onOpen: (ta
               dir="auto"
               className={cn(
                 "text-[13px] leading-snug font-medium wrap-break-word line-clamp-2",
-                task.completed && "line-through text-muted-foreground font-normal",
+                done && "text-muted-foreground font-normal",
+                done && !completing && "line-through",
               )}
             >
-              {task.title}
+              <span className={cn(completing && "strike-draw")}>{task.title}</span>
             </p>
 
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">

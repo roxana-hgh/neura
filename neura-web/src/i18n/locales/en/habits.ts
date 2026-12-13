@@ -82,7 +82,7 @@ const habits = {
     title: "Habits this week",
     vsLastWeek: "vs last week",
     empty: "No habits yet",
-    emptyHint: "Small daily wins add up.",
+    emptyHint: "Start with something small. Tiny daily wins add up.",
     create: "Create a habit",
     more_one: "+{{count}} more habit",
     more_other: "+{{count}} more habits",

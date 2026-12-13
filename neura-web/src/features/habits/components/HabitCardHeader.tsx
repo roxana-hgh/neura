@@ -43,7 +43,7 @@ export function HabitCardHeader({ habit, today, periodLabel, onEdit, onDelete }:
 
       <div className="h-1 overflow-hidden rounded-full bg-muted">
         <div
-          className="h-full rounded-full transition-[width] duration-300"
+          className="bar-fill h-full rounded-full transition-[width] duration-500"
           style={{ width: `${habit.stats.percent}%`, backgroundColor: habit.color }}
         />
       </div>

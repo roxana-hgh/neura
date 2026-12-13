@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Compass, Plus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { CHIP_ROW, CHIP_ROW_LABEL } from "@/features/dashboard/utils/styles";
 import {
   useCreateIntention,
   useDeleteIntention,
@@ -114,10 +115,10 @@ function IntentionsCard({ className }: { className?: string }) {
   return (
     <section
       aria-label={t("dashboard.intentions.title")}
-      className={cn("flex flex-col gap-2 px-1 sm:flex-row sm:items-start sm:gap-4", className)}
+      className={cn(CHIP_ROW, className)}
     >
-      <h2 className="flex shrink-0 items-center gap-1.5 pt-1.5 text-sm font-medium" title={t("dashboard.intentions.description")}>
-        <Compass className="size-4 text-muted-foreground" />
+      <h2 className={CHIP_ROW_LABEL} title={t("dashboard.intentions.description")}>
+        <Compass className="size-3.5" />
         {t("dashboard.intentions.title")}
       </h2>
 
@@ -163,7 +164,7 @@ function IntentionsCard({ className }: { className?: string }) {
           )}
 
           {intentions.length === 0 && !adding && !create.isPending && (
-            <p className="min-w-0 basis-full text-xs text-muted-foreground sm:basis-auto sm:flex-1">{t("dashboard.intentions.emptyHint")}</p>
+            <p className="min-w-0 basis-full text-xs text-muted-foreground sm:basis-auto sm:flex-1 sm:py-1.5">{t("dashboard.intentions.emptyHint")}</p>
           )}
         </div>
       )}

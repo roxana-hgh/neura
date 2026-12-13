@@ -120,11 +120,11 @@ const reminders = {
     upcoming: "Upcoming",
     done: "Done",
     emptyUpcoming: "Nothing coming up",
-    emptyUpcomingHint: "Add a reminder above — no task or goal needed.",
-    emptySnoozed: "No snoozed reminders",
-    emptySnoozedHint: "Snoozed reminders wait here until their new time.",
+    emptyUpcomingHint: "Add a reminder above. It doesn't need a task or a goal.",
+    emptySnoozed: "Nothing snoozed",
+    emptySnoozedHint: "Snoozed reminders wait here until it's their time again.",
     emptyDone: "Nothing done yet",
-    emptyDoneHint: "Reminders you finish show up here.",
+    emptyDoneHint: "Reminders you tick off will collect here.",
   },
 };
 

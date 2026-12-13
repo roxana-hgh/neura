@@ -242,18 +242,21 @@ src/
 │   │   ├── schemas/               # profile.schema
 │   │   └── types/                 # user.ts: User
 │   └── dashboard/
-│       ├── components/            # AIBriefing (daily_plan on a button, kept for the day in sessionStorage), TodayTimeline
+│       ├── components/            # DashboardHero ("today's focus": greeting, progress ring, NowNext, DayRuler,
+│       │                          # HabitCheckIn, IntentionsCard), TodayStats (4 tiles), AIBriefing (daily_plan on a button,
+│       │                          # kept for the day in sessionStorage), TodayTimeline
 │       │                          # (today by the clock: events, timed tasks, reminders, "now" line), PriorityTasks,
 │       │                          # UpcomingCard (next 6 days), LifeReminders (reminders + life-tagged tasks), ActiveLists
 │       │                          # (shopping + task lists), IntentionsCard ("These days"), GoalsCard, WeeklyOverviewChart
 │       ├── hooks/                 # useDashboardAgenda (tasks + events today..+6 + reminders → derived sections, ticking
 │       │                          # `now`), useIntentions
 │       ├── utils/                 # agenda (pure: buildTimeline, priorityTasks, upcomingDays, lifeItems, todaySummary;
-│       │                          # isLifeTask = tag like Bills / Meal / Call / Home / قبض), styles (FOCUS_RING, PRESSABLE)
+│       │                          # isLifeTask = tag like Bills / Meal / Call / Home / قبض), styles (FOCUS_RING, PRESSABLE,
+│       │                          # TYPE roles: label / title / meta / figure, CHIP_ROW)
 │       ├── types/                 # intention.ts
-│       └── pages/                 # DashboardPage: AI briefing bar → These days → StatTiles (due, overdue, events, habits)
-│                                  # → timeline (2/3) | priority (1/3) → upcoming | life reminders → lists → goals,
-│                                  # habits, weekly chart; one shared TaskDetail / event dialog
+│       └── pages/                 # DashboardPage, one 12-col grid: focus hero (8) | AI briefing (4) → TodayStats → timeline (7)
+│                                  # | priority (5) → upcoming | life reminders → lists → goals, habits, weekly chart (4 each);
+│                                  # one shared TaskDetail / event dialog. Hierarchy by weight / colour, not bigger sizes
 ├── components/
 │   ├── ui/                        # shadcn/ui primitives: stock, except the restyled button / field / dialog files (see "UI")
 │   └── shared/
@@ -348,7 +351,7 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
 **UI**
 - Use the shadcn primitives from `@/components/ui/*` and the `cn()` helper.
 - Pages share one visual language (modeled on Habits): `PageHeader` at the top, `StatTile` rows for numbers, `SectionCard` / `rounded-xl border border-border bg-card` for panels, `EmptyState` for empty lists, and `animate-pulse` skeletons instead of full-screen loaders. The primary page action is `Button size="sm"` with a leading `Plus` icon ("New task", "New list", "New habit"). Tasks, Dashboard and Settings no longer use the older `.glass` class.
-- **Buttons and fields are styled once, in the primitives**: `button.tsx`, `input.tsx`, `textarea.tsx`, `select.tsx` (`SelectTrigger`), `input-group.tsx`, `dialog.tsx` and `sheet.tsx` are deliberately customised (the rest of `components/ui` stays stock). Shape language: buttons are **pills** (`rounded-full`, compact, 13px text), fields are `rounded-xl`, dialogs `rounded-2xl`, phone sheets `rounded-t-3xl`. Don't override a Button's height, radius or text size per page (`h-7`, `rounded-md`, `text-xs` spans); pick a `size` instead:
+- **Buttons and fields are styled once, in the primitives**: `button.tsx`, `input.tsx`, `textarea.tsx`, `select.tsx` (`SelectTrigger`), `input-group.tsx`, `dialog.tsx`, `sheet.tsx` and `checkbox.tsx` (sets `data-celebrate` when ticked by hand, for the tick animation in `index.css`) are deliberately customised (the rest of `components/ui` stays stock). Shape language: buttons are **pills** (`rounded-full`, compact, 13px text), fields are `rounded-xl`, dialogs `rounded-2xl`, phone sheets `rounded-t-3xl`. Don't override a Button's height, radius or text size per page (`h-7`, `rounded-md`, `text-xs` spans); pick a `size` instead:
   - Buttons sit one step below fields: `xs` / `icon-xs` = h-6, `sm` / `icon-sm` = h-7 (page actions, toolbars), `default` / `icon` = h-8 (dialog footers), `lg` / `icon-lg` = h-9 (= `Input`, `SelectTrigger`; use it next to an input). Icons inside size themselves (`<Plus /> New task`).
   - Variants: `default`, `outline` (secondary actions, Cancel), `ghost` (toolbars), `destructive` (the confirm of a delete), `destructive-soft` (a secondary delete / discard, e.g. the Delete on the left of an edit footer), `secondary`, `link`.
   - A hand-made field (a tag box, a bare `<textarea>`) copies the field surface: `rounded-xl border border-input bg-card shadow-xs hover:border-foreground/20 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 dark:bg-input/20`.
@@ -356,6 +359,7 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
 - **Modal footers** are a row under a hairline (`border-t border-border/70`, no tint): `ModalActions` / `ModalFooter` in `ResponsiveModal`, or `DialogFooter` in a plain `Dialog` (it bleeds to the dialog's edges, so put it last in `DialogContent`). Order: optional `leading` / `sm:me-auto` action on the left, then **Cancel (`outline`) → primary** on the right; on phones the buttons fill the width at h-9.
 - Add new primitives with the shadcn CLI. `components.json` aliases: `@/components`, `@/components/ui`, `@/lib`, `@/lib/utils`, `@/hooks`.
 - Light/dark theming is done with CSS variables in `index.css`.
+- **Colour roles:** `primary` (natural warm charcoal; off-white in dark) is the one accent and only for actions (main button, ticks, progress, active item, focus); `text-primary` reads the darker `--primary-ink`. The `--pastel-*` tokens (`bg-pastel-mint text-pastel-mint-foreground`, …) are identity only: tags, habit / list colours. Section icons (sidebar, `PageHeader`'s `FeatureMark`, picked by route) come from `lib/features.ts` (`FEATURES`) and are one neutral colour, as is the `EmptyState` tile; no per-section tints.
 
 **API field naming**
 - The frontend sends snake_case fields for tasks (`due_date`, `list_id`). The API maps them to Prisma camelCase (`dueDate`, `listId`).

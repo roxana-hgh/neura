@@ -4,6 +4,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Colour system
+   - Neutrals: warm off-white surfaces, white cards (light); near-black, lifted cards (dark).
+   - Primary = natural warm charcoal (light) / warm off-white (dark), used for actions
+     (main button, ticks, progress, active item, focus).
+   - --primary-ink: primary as text (text-primary uses it, see below).
+   - --primary-soft: neutral tint behind an active item.
+   - Pastels (peach … rose): identity, never actions: tags, list / habit colours, events, feature tints.
+     Each has a fill and a readable foreground: bg-pastel-mint text-pastel-mint-foreground. */
 :root {
   --radius: 0.625rem;
   --background: oklch(0.91 0.006 80);
@@ -14,6 +22,8 @@
   --popover-foreground: oklch(0.24 0.01 80);
   --primary: oklch(0.32 0.012 80);
   --primary-foreground: oklch(0.97 0.003 80);
+  --primary-ink: oklch(0.32 0.012 80);
+  --primary-soft: oklch(0.85 0.009 80);
   --secondary: oklch(0.87 0.007 80);
   --secondary-foreground: oklch(0.32 0.012 80);
   --muted: oklch(0.875 0.007 80);
@@ -38,6 +48,23 @@
   --sidebar-accent-foreground: oklch(0.28 0.011 80);
   --sidebar-border: oklch(0.82 0.008 80);
   --sidebar-ring: oklch(0.55 0.011 80);
+
+  --pastel-peach: oklch(0.9 0.06 55);
+  --pastel-peach-foreground: oklch(0.45 0.12 45);
+  --pastel-lavender: oklch(0.89 0.055 285);
+  --pastel-lavender-foreground: oklch(0.42 0.15 280);
+  --pastel-mint: oklch(0.91 0.06 165);
+  --pastel-mint-foreground: oklch(0.44 0.09 165);
+  --pastel-butter: oklch(0.92 0.08 95);
+  --pastel-butter-foreground: oklch(0.45 0.1 80);
+  --pastel-sky: oklch(0.9 0.05 240);
+  --pastel-sky-foreground: oklch(0.44 0.1 245);
+  --pastel-rose: oklch(0.89 0.06 350);
+  --pastel-rose-foreground: oklch(0.45 0.14 355);
+  --pastel-blush: oklch(0.89 0.07 20);
+  --pastel-blush-foreground: oklch(0.47 0.16 25);
+  --pastel-stone: oklch(0.9 0.008 80);
+  --pastel-stone-foreground: oklch(0.4 0.01 80);
 }
 .dark {
   --background: oklch(0.19 0.006 80);
@@ -48,6 +75,8 @@
   --popover-foreground: oklch(0.93 0.004 80);
   --primary: oklch(0.88 0.006 80);
   --primary-foreground: oklch(0.2 0.006 80);
+  --primary-ink: oklch(0.88 0.006 80);
+  --primary-soft: oklch(0.32 0.008 80);
   --secondary: oklch(0.27 0.007 80);
   --secondary-foreground: oklch(0.93 0.004 80);
   --muted: oklch(0.27 0.007 80);
@@ -72,6 +101,23 @@
   --sidebar-accent-foreground: oklch(0.93 0.004 80);
   --sidebar-border: oklch(1 0 0 / 8%);
   --sidebar-ring: oklch(0.5 0.008 80);
+
+  --pastel-peach: oklch(0.32 0.05 45);
+  --pastel-peach-foreground: oklch(0.87 0.07 50);
+  --pastel-lavender: oklch(0.31 0.07 285);
+  --pastel-lavender-foreground: oklch(0.84 0.07 285);
+  --pastel-mint: oklch(0.31 0.05 165);
+  --pastel-mint-foreground: oklch(0.89 0.08 165);
+  --pastel-butter: oklch(0.33 0.05 90);
+  --pastel-butter-foreground: oklch(0.91 0.1 95);
+  --pastel-sky: oklch(0.3 0.05 245);
+  --pastel-sky-foreground: oklch(0.86 0.06 240);
+  --pastel-rose: oklch(0.29 0.06 355);
+  --pastel-rose-foreground: oklch(0.84 0.08 355);
+  --pastel-blush: oklch(0.3 0.06 18);
+  --pastel-blush-foreground: oklch(0.85 0.08 20);
+  --pastel-stone: oklch(0.29 0.006 80);
+  --pastel-stone-foreground: oklch(0.86 0.008 80);
 }
 
 
@@ -91,6 +137,24 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-pastel-peach: var(--pastel-peach);
+  --color-pastel-peach-foreground: var(--pastel-peach-foreground);
+  --color-pastel-lavender: var(--pastel-lavender);
+  --color-pastel-lavender-foreground: var(--pastel-lavender-foreground);
+  --color-pastel-mint: var(--pastel-mint);
+  --color-pastel-mint-foreground: var(--pastel-mint-foreground);
+  --color-pastel-butter: var(--pastel-butter);
+  --color-pastel-butter-foreground: var(--pastel-butter-foreground);
+  --color-pastel-sky: var(--pastel-sky);
+  --color-pastel-sky-foreground: var(--pastel-sky-foreground);
+  --color-pastel-rose: var(--pastel-rose);
+  --color-pastel-rose-foreground: var(--pastel-rose-foreground);
+  --color-pastel-blush: var(--pastel-blush);
+  --color-pastel-blush-foreground: var(--pastel-blush-foreground);
+  --color-pastel-stone: var(--pastel-stone);
+  --color-pastel-stone-foreground: var(--pastel-stone-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -116,6 +180,11 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Latin UI font (@fontsource-variable/geist, imported in main.tsx); Persian switches to Vazirmatn below */
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -128,6 +197,134 @@
 
 body {
   overflow-x: hidden;
+}
+
+/* `text-primary`
+   (links, icons, labels across the app) reads --primary-ink. Unlayered, so it wins over the utility. */
+.text-primary {
+  color: var(--primary-ink);
+}
+
+/* Habit cells: a done day is a pastel of the habit's own colour (--habit, set inline), with a readable mark.
+   Works for any stored hex, old habits included. */
+.habit-tint {
+  --habit-fill: color-mix(in oklch, var(--habit) 55%, white);
+  --habit-ink: color-mix(in oklch, var(--habit) 50%, black);
+}
+.dark .habit-tint {
+  --habit-fill: color-mix(in oklch, var(--habit) 60%, white);
+  --habit-ink: color-mix(in oklch, var(--habit) 30%, black);
+}
+
+/* ── Success moments ─────────────────────────────────────────────────────────
+   Small, quick feedback when something gets done. Only on the user's own action
+   (`data-celebrate` / `.done-pop` are set by the click, never on page load),
+   and none of it with "reduce motion". */
+.bar-fill { transform-origin: left; }
+[dir="rtl"] .bar-fill { transform-origin: right; }
+
+/* A title being ticked off: the line is drawn across it (a background, so it can grow), from the
+   reading start. Once saved, the element switches to a plain line-through. */
+.strike-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 100% 1px;
+  box-decoration-break: clone;
+}
+[dir="rtl"] .strike-draw, .strike-draw:dir(rtl) { background-position: 100% 58%; }
+
+/* The row of a task being ticked fades back after the strike, before the list moves it */
+.task-completing {
+  opacity: 0.6;
+  transition: opacity 0.3s ease 0.35s, background-color 0.15s;
+}
+
+@keyframes check-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+@keyframes check-draw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes done-ring {
+  from { box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 45%, transparent); }
+  to { box-shadow: 0 0 0 7px color-mix(in oklch, var(--primary) 0%, transparent); }
+}
+@keyframes strike {
+  from { background-size: 0% 1px; }
+}
+@keyframes done-ripple {
+  from { box-shadow: 0 0 0 0 color-mix(in oklch, var(--habit, var(--primary)) 50%, transparent); }
+  to { box-shadow: 0 0 0 8px color-mix(in oklch, var(--habit, var(--primary)) 0%, transparent); }
+}
+@keyframes cell-pop {
+  0% { transform: scale(0.82); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+}
+@keyframes ring-draw {
+  from { stroke-dashoffset: var(--ring-c); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="checkbox"][data-celebrate][data-state="checked"] {
+    animation: check-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), done-ring 0.6s ease-out;
+  }
+  [data-slot="checkbox"][data-celebrate] [data-slot="checkbox-indicator"] path {
+    stroke-dasharray: 24;
+    animation: check-draw 0.28s ease-out 0.05s both;
+  }
+  .done-pop {
+    animation: cell-pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), done-ripple 0.6s ease-out;
+  }
+  .strike-draw {
+    animation: strike 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  }
+  .bar-fill {
+    animation: bar-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .ring-fill {
+    animation: ring-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Active sidebar item: soft tint + ink (hover stays neutral via --sidebar-accent) */
+[data-sidebar="menu-button"][data-active="true"],
+[data-sidebar="menu-sub-button"][data-active="true"] {
+  background-color: var(--primary-soft);
+  color: var(--primary-ink);
+}
+/* …and its icon (muted elsewhere) takes the item's ink with a soft fill: active reads as "filled", the rest as outlines */
+[data-sidebar="menu-button"][data-active="true"] svg {
+  color: inherit;
+  fill: currentColor;
+  fill-opacity: 0.18;
+}
+
+/* ── Finish ──────────────────────────────────────────────────────────────── */
+
+/* Dark mode: a faint film grain on the page background (cards cover it), so large dark areas
+   don't band on matte or low-bit panels and feel less flat. A tiny tiled SVG, no extra request. */
+.dark body,
+.dark [data-slot="sidebar-inset"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Selected text in the accent's tint, not the browser's blue */
+::selection {
+  background-color: color-mix(in oklch, var(--primary) 26%, transparent);
+}
+
+/* Thin, quiet scrollbars that follow the theme */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 18%, transparent) transparent;
 }
 
 /* Persian: Vazirmatn (self-hosted, @fontsource-variable/vazirmatn) also covers Latin text and digits.
@@ -461,7 +658,7 @@ html:lang(fa) {
 
 .rbc-date-cell.rbc-now {
   font-weight: 700;
-  color: var(--primary);
+  color: var(--primary-ink);
 }
 
 .rbc-toolbar {
@@ -498,7 +695,7 @@ html:lang(fa) {
 }
 
 .rbc-show-more {
-  color: var(--primary);
+  color: var(--primary-ink);
   font-size: 0.75rem;
 }
 

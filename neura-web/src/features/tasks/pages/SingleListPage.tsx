@@ -133,7 +133,7 @@ function SingleList() {
           <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
               <div
-                className={cn("h-full rounded-full transition-[width] duration-500", getListColorClass(list.color ?? "gray"))}
+                className={cn("bar-fill h-full rounded-full transition-[width] duration-500", getListColorClass(list.color ?? "gray"))}
                 style={{ width: `${percent}%` }}
               />
             </div>

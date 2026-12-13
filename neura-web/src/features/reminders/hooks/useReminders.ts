@@ -68,24 +68,37 @@ export function useUpdateReminder() {
  * Done / skip. Optimistically drops the reminder from cached lists that show it as open,
  * so the row disappears at once; the refetch puts a recurring one back at its next time.
  */
+/** How long a completed reminder stays in its list (the tick animation) before it leaves. */
+const COMPLETE_HOLD_MS = 600;
+
 export function useCompleteReminder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, scope = "occurrence", skip = false }: { id: string; scope?: "occurrence" | "series"; skip?: boolean }) =>
       (await api.post<Reminder>(`/reminders/${id}/${skip ? "skip" : "complete"}`, { scope })).data,
+    // the request goes out at once, but the row leaves the list only after its "done" animation
     onMutate: async ({ id }) => {
+      const startedAt = Date.now();
       await qc.cancelQueries({ queryKey: ["reminders"] });
       const previous = qc.getQueriesData<Reminder[]>({ queryKey: ["reminders"] });
-      previous.forEach(([key, data]) => {
-        if (Array.isArray(data) && key[1] !== "done") qc.setQueryData(key, data.filter((r) => r.id !== id));
-      });
-      return { previous };
+      const timer = setTimeout(() => {
+        previous.forEach(([key, data]) => {
+          if (Array.isArray(data) && key[1] !== "done") qc.setQueryData(key, data.filter((r) => r.id !== id));
+        });
+      }, COMPLETE_HOLD_MS);
+      return { previous, timer, startedAt };
     },
     onError: (_e, _v, ctx) => {
+      if (ctx) clearTimeout(ctx.timer);
       ctx?.previous.forEach(([key, data]) => qc.setQueryData(key, data));
       toast.error(i18n.t("reminders.toast.updateFailed"));
     },
-    onSettled: () => invalidate(qc),
+    // refresh once the row has left (not awaited: the save is done, so no "saving" loader meanwhile)
+    onSettled: (_d, _e, _v, ctx) => {
+      const wait = COMPLETE_HOLD_MS - (Date.now() - (ctx?.startedAt ?? 0));
+      if (wait > 0) setTimeout(() => void invalidate(qc), wait);
+      else void invalidate(qc);
+    },
   });
 }
 

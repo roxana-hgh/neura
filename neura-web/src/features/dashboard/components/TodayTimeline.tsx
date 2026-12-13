@@ -11,7 +11,7 @@ import { formatClock, formatSpan, isHappening } from "@/features/events/lib/even
 import { eventColor } from "@/features/events/lib/eventColors";
 import type { EventOccurrence } from "@/features/events/types/event";
 import type { Task } from "@/features/tasks/types/task";
-import { useToggleTask } from "@/features/tasks/hooks/useTasks";
+import { useTaskCheck } from "@/features/tasks/hooks/useTaskCheck";
 import { PRIORITY_STYLES } from "@/features/tasks/utils/calendar";
 import { isPastDue } from "@/features/tasks/utils/dueDate";
 import { useCompleteReminder } from "@/features/reminders/hooks/useReminders";
@@ -96,23 +96,24 @@ function EventRow({ item, now, onOpen }: { item: Extract<TimelineItem, { kind: "
 
 function TaskRow({ item, now, onOpen }: { item: Extract<TimelineItem, { kind: "task" }>; now: Date; onOpen: () => void }) {
   const { t } = useTranslation();
-  const toggle = useToggleTask();
   const { task } = item;
+  const { done, pending, completing, toggle } = useTaskCheck(task);
   const missed = isPastDue(task, now);
-  const done = task.completed;
 
   return (
     <Row time={formatClock(item.start)} dot={done ? "bg-emerald-500" : PRIORITY_STYLES[task.priority].dot} faded={done}>
       <div className="flex items-start gap-2.5 rounded-lg px-3 py-2 transition-colors hover:bg-muted/50">
         <Checkbox
           checked={done}
-          disabled={toggle.isPending}
-          onCheckedChange={(c) => toggle.mutate({ id: task.id, completed: c === true })}
+          loading={pending}
+          onCheckedChange={(c) => toggle(c === true)}
           aria-label={task.title}
           className="mt-0.5 rounded-full"
         />
         <button type="button" onClick={onOpen} className={cn("min-w-0 flex-1 rounded-md text-start", FOCUS_RING)}>
-          <span className={cn("block truncate text-sm", done && "text-muted-foreground line-through")} dir="auto">{task.title}</span>
+          <span className={cn("block truncate text-sm transition-colors duration-300", done && "text-muted-foreground", done && !completing && "line-through")} dir="auto">
+            <span className={cn(completing && "strike-draw")}>{task.title}</span>
+          </span>
           <span className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
             <span className={cn(missed && "font-medium text-destructive")}>
               {missed ? t("dashboard.timeline.missed") : t("dashboard.timeline.task")}

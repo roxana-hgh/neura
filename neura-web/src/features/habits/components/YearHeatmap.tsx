@@ -85,6 +85,7 @@ function ContributionGrid({ habit, start, end, today, onToggle }: ContributionGr
                     size="xs"
                     state={getCellState(habit, key, today, done.has(key))}
                     color={habit.color}
+                    habitId={habit.id}
                     isToday={key === today}
                     onToggle={onToggle}
                   />

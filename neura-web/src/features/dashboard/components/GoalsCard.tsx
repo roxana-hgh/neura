@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 
 const MAX_ROWS = 4;
 
-export default function GoalsCard() {
+export default function GoalsCard({ className }: { className?: string }) {
   const { t } = useTranslation();
   const { data: goals = [], isPending } = useGoals(false);
   // review first, then the ones ending soonest
@@ -23,7 +23,7 @@ export default function GoalsCard() {
     .slice(0, MAX_ROWS);
 
   return (
-    <SectionCard icon={<Target className="size-4 text-muted-foreground" />} title={t("dashboard.goals.title")} viewAllTo="/goals" className="h-full">
+    <SectionCard icon={<Target className="size-4 text-muted-foreground" />} title={t("dashboard.goals.title")} viewAllTo="/goals" className={cn("h-full", className)}>
       {isPending ? (
         <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-10 animate-pulse rounded bg-muted/60" />)}</div>
       ) : active.length === 0 ? (

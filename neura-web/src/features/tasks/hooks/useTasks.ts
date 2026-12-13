@@ -162,6 +162,9 @@ export function useCreateList() {
   });
 }
 
+/** How long a ticked task stays in place (tick + strike-through) before the list moves it. */
+const TOGGLE_MIN_MS = 700;
+
 export function useToggleTask() {
   const queryClient = useQueryClient();
 
@@ -176,10 +179,15 @@ export function useToggleTask() {
       const { data } = await api.patch(`/tasks/${id}/toggle`, { completed, today: format(new Date(), "yyyy-MM-dd") });
       return { ...mapTask(data), next: (data.next ?? null) as { id: string; dueDate: string | null } | null };
     },
-    onSuccess: (task) => {
+    onMutate: () => ({ startedAt: Date.now() }),
+    onSuccess: (task, _vars, context) => {
       // a repeating task was completed: say when it comes back
       if (task.next?.dueDate) toast.default(i18n.t("tasks.repeat.next", { title: task.title, date: formatDueDay(task.next.dueDate) }));
-      return queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      // on a fast server the row would jump to "Completed" before the tick animation is seen:
+      // the refresh waits for the animation. The mutation itself is done now, so no "saving" loader during the wait.
+      const wait = TOGGLE_MIN_MS - (Date.now() - (context?.startedAt ?? 0));
+      if (wait > 0) setTimeout(() => void queryClient.invalidateQueries({ queryKey: ["tasks"] }), wait);
+      else void queryClient.invalidateQueries({ queryKey: ["tasks"] });
     },
   });
 }

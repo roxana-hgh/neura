@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlarmClockOff, BellRing, Check, Clock, MoreHorizontal, Pause, Pencil, Play, Repeat, SkipForward, Trash2,
@@ -14,6 +15,7 @@ import { describeRepeat, formatWhen, isOverdue, snoozePresets } from "@/features
 import type { Reminder } from "@/features/reminders/types/reminder";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useSlowFlag } from "@/hooks/useSlowFlag";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n/i18n";
 
@@ -62,8 +64,14 @@ export function ReminderItem({ reminder: r, onEdit, done = false, hideLink = fal
   const snoozed = !done && !!r.snoozedUntil && new Date(r.snoozedUntil) > new Date();
   const repeatText = describeRepeat(r);
 
-  const markDone = () =>
+  // ticked by hand: fill the circle and draw the strike while it saves (the row leaves after a moment)
+  const [completing, setCompleting] = useState(false);
+  const slow = useSlowFlag(complete.isPending);
+
+  const markDone = () => {
+    setCompleting(true);
     complete.mutate({ id: r.id }, {
+      onError: () => setCompleting(false),
       onSuccess: (updated) => {
         if (updated.status === "completed") {
           toast.default(t("reminders.toast.done"), { action: { label: t("common.undo"), onClick: () => reopen.mutate(r.id) } });
@@ -72,6 +80,7 @@ export function ReminderItem({ reminder: r, onEdit, done = false, hideLink = fal
         }
       },
     });
+  };
 
   return (
     <div
@@ -98,19 +107,34 @@ export function ReminderItem({ reminder: r, onEdit, done = false, hideLink = fal
         <button
           type="button"
           onClick={markDone}
+          disabled={completing}
+          aria-busy={slow || undefined}
           className={cn(
-            "group/check mt-0.5 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 transition",
-            overdue ? "border-rose-500" : "border-muted-foreground/40 hover:border-primary",
+            "group/check relative mt-0.5 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 transition",
+            completing
+              ? "done-pop border-primary bg-primary text-primary-foreground"
+              : overdue ? "border-rose-500" : "border-muted-foreground/40 hover:border-primary",
           )}
           aria-label={t("reminders.item.markDone", { title: r.title })}
           title={repeats ? t("reminders.item.doneThisTime") : t("reminders.item.done")}
         >
-          <Check className="size-3 text-primary opacity-0 transition group-hover/check:opacity-100" strokeWidth={3} />
+          <Check
+            className={cn("size-3 transition", completing ? "opacity-100" : "text-primary opacity-0 group-hover/check:opacity-100")}
+            strokeWidth={3}
+          />
+          {slow && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-[5px] animate-spin rounded-full border-2 border-primary/20 border-t-primary motion-reduce:animate-none"
+            />
+          )}
         </button>
       )}
 
       <button type="button" onClick={() => onEdit(r)} className="min-w-0 flex-1 cursor-pointer text-start">
-        <p className={cn("truncate text-sm font-medium", done && "text-muted-foreground line-through")}>{r.title}</p>
+        <p className={cn("truncate text-sm font-medium transition-colors duration-300", (done || completing) && "text-muted-foreground", done && "line-through")}>
+          <span className={cn(completing && "strike-draw")}>{r.title}</span>
+        </p>
         {r.description && !done && <p className="truncate text-xs text-muted-foreground">{r.description}</p>}
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
           <span className={cn("inline-flex items-center gap-1 tabular-nums", overdue && "font-medium text-rose-600 dark:text-rose-400")}>

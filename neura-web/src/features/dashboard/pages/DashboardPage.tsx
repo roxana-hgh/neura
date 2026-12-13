@@ -4,7 +4,6 @@ import { format } from "date-fns";
 import { Plus, Timer } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import PageHeader from "@/components/shared/PageHeader";
 import { useSession } from "@/lib/auth-client";
 import type { Task } from "@/features/tasks/types/task";
 import AddNewTask from "@/features/tasks/components/AddTask";
@@ -16,13 +15,13 @@ import { EventDetailsDialog } from "@/features/events/components/EventDetailsDia
 import { EventFormDialog } from "@/features/events/components/EventFormDialog";
 import { useDashboardAgenda } from "@/features/dashboard/hooks/useDashboardAgenda";
 import AIBriefing from "@/features/dashboard/components/AIBriefing";
-import TodayPanel from "@/features/dashboard/components/TodayPanel";
+import DashboardHero from "@/features/dashboard/components/DashboardHero";
+import TodayStats from "@/features/dashboard/components/TodayStats";
 import TodayTimeline from "@/features/dashboard/components/TodayTimeline";
 import PriorityTasks from "@/features/dashboard/components/PriorityTasks";
 import UpcomingCard from "@/features/dashboard/components/UpcomingCard";
 import LifeReminders from "@/features/dashboard/components/LifeReminders";
 import ActiveLists from "@/features/dashboard/components/ActiveLists";
-import IntentionsCard from "@/features/dashboard/components/IntentionsCard";
 import GoalsCard from "@/features/dashboard/components/GoalsCard";
 import WeeklyOverviewChart from "@/features/dashboard/components/WeeklyOverviewChart";
 
@@ -70,22 +69,28 @@ function Dashboard() {
 
   const firstName = session?.user.name?.split(" ")[0];
 
+  const agendaLoading = loading.tasks || loading.events || loading.reminders;
+
+  // One 12-column grid for the whole page, so every card's edges and gutters line up.
   return (
-    <div className="flex flex-col gap-4 pb-20 md:gap-5">
-      <PageHeader
+    <div className="grid grid-cols-1 gap-3 pb-20 md:grid-cols-12 md:gap-4">
+      {/* Today's focus, with the AI read of the day beside it */}
+      <DashboardHero
         title={
           firstName
             ? t("dashboard.greeting.withName", { greeting: t(getGreetingKey()), name: firstName })
             : t(getGreetingKey())
         }
-        description={format(now, "EEEE, MMMM d")}
+        date={format(now, "EEEE, MMMM d")}
+        summary={summary}
+        timeline={timeline}
+        now={now}
+        habits={habitsData}
+        loading={{ tasks: loading.tasks, agenda: agendaLoading, habits: habitsPending }}
+        onOpenTask={openTask}
+        onOpenEvent={openEvent}
         actions={
           <>
-            <Button asChild size="sm" variant="outline">
-              <Link to="/focus">
-                <Timer /> {t("dashboard.focus")}
-              </Link>
-            </Button>
             <AddNewTask
               trigger={
                 <Button type="button" size="sm">
@@ -93,59 +98,60 @@ function Dashboard() {
                 </Button>
               }
             />
+            <Button asChild size="sm" variant="outline">
+              <Link to="/focus">
+                <Timer /> {t("dashboard.focus")}
+              </Link>
+            </Button>
           </>
         }
+        className="md:col-span-12 lg:col-span-8"
       />
+      <AIBriefing className="md:col-span-12 lg:col-span-4" />
 
-      {/* AI briefing: Neura's main entry point, always first */}
-      <AIBriefing />
-
-      {/* The day in one look: now / next, the numbers, the hours, habit check-ins */}
-      <TodayPanel
-        timeline={timeline}
+      {/* The day's numbers */}
+      <TodayStats
         summary={summary}
+        timeline={timeline}
         now={now}
         habits={habitsData}
-        loading={{ tasks: loading.tasks, agenda: loading.tasks || loading.events || loading.reminders, habits: habitsPending }}
-        onOpenTask={openTask}
-        onOpenEvent={openEvent}
+        loading={{ tasks: loading.tasks, agenda: agendaLoading, habits: habitsPending }}
+        className="md:col-span-12"
       />
 
-      <IntentionsCard />
-
       {/* Today in detail: the clock, and what needs doing */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-5 lg:grid-cols-12">
-        <TodayTimeline
-          timeline={timeline}
-          now={now}
-          isLoading={loading.tasks || loading.events || loading.reminders}
-          onOpenTask={openTask}
-          onOpenEvent={openEvent}
-          onAddEvent={addEvent}
-          className="md:col-span-3 lg:col-span-7"
-        />
-        <PriorityTasks items={agenda.priority} isLoading={loading.tasks} className="md:col-span-2 lg:col-span-5" />
-      </div>
+      <TodayTimeline
+        timeline={timeline}
+        now={now}
+        isLoading={agendaLoading}
+        onOpenTask={openTask}
+        onOpenEvent={openEvent}
+        onAddEvent={addEvent}
+        className="md:col-span-7"
+      />
+      <PriorityTasks items={agenda.priority} isLoading={loading.tasks} className="md:col-span-5" />
 
       {/* The coming days, and life admin */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <UpcomingCard
-          days={agenda.upcoming}
-          isLoading={loading.tasks || loading.events}
-          onOpenTask={openTask}
-          onOpenEvent={openEvent}
-        />
-        <LifeReminders items={agenda.life} isLoading={loading.tasks || loading.reminders} onOpenTask={openTask} />
-      </div>
+      <UpcomingCard
+        days={agenda.upcoming}
+        isLoading={loading.tasks || loading.events}
+        onOpenTask={openTask}
+        onOpenEvent={openEvent}
+        className="md:col-span-6"
+      />
+      <LifeReminders
+        items={agenda.life}
+        isLoading={loading.tasks || loading.reminders}
+        onOpenTask={openTask}
+        className="md:col-span-6"
+      />
 
-      <ActiveLists tasks={agenda.tasks} />
+      <ActiveLists tasks={agenda.tasks} className="md:col-span-12" />
 
       {/* The longer view: goals, habits, focus */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <GoalsCard />
-        <HabitHeatmapCard />
-        <WeeklyOverviewChart className="md:col-span-2 lg:col-span-1" />
-      </div>
+      <GoalsCard className="md:col-span-6 lg:col-span-4" />
+      <HabitHeatmapCard className="md:col-span-6 lg:col-span-4" />
+      <WeeklyOverviewChart className="md:col-span-12 lg:col-span-4" />
 
       {selectedTask && <TaskDetail task={selectedTask} open={taskOpen} onOpenChange={setTaskOpen} />}
       <EventDetailsDialog open={detailsOpen} onOpenChange={setDetailsOpen} occurrence={detailsOf} onEdit={editEvent} />

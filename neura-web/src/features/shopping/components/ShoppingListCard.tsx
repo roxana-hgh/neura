@@ -72,7 +72,7 @@ export function ShoppingListCard({ list, onEdit, onDelete }: ShoppingListCardPro
           {list.remainingTotal > 0 && <span>{t("shopping.card.estimate", { amount: formatPrice(list.remainingTotal) })}</span>}
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-          <div className={cn("h-full rounded-full transition-all", color.bar)} style={{ width: `${percent}%` }} />
+          <div className={cn("bar-fill h-full rounded-full transition-[width] duration-500", color.bar)} style={{ width: `${percent}%` }} />
         </div>
       </div>
     </div>

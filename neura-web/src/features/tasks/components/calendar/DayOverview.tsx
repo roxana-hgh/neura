@@ -108,7 +108,7 @@ export function DayOverview({ day, tasks, events, onOpenTask, onOpenEvent, class
         </div>
         {tasks.length > 0 && (
           <div className="h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-            <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${percent}%` }} />
+            <div className="bar-fill h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${percent}%` }} />
           </div>
         )}
       </div>

@@ -32,10 +32,10 @@ import {
   useDeleteSubtask,
   useDeleteTask,
   useToggleSubTask,
-  useToggleTask,
   useUpdateSubtask,
   useUpdateTask,
 } from "@/features/tasks/hooks/useTasks";
+import { useTaskCheck } from "@/features/tasks/hooks/useTaskCheck";
 import { atTime, dueDay, isPastDue } from "@/features/tasks/utils/dueDate";
 import { cn } from "@/lib/utils";
 import { formatDueTime } from "@/lib/time";
@@ -72,16 +72,14 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
   >(null);
   const [editingSubtaskTitle, setEditingSubtaskTitle] = useState("");
 
-  const { mutate: toggleTask } = useToggleTask();
+  const taskCheck = useTaskCheck(task);
   const { mutate: toggleSubTask } = useToggleSubTask();
 
   const { mutate: addSubtask } = useAddSubtask();
   const updateSubtask = useUpdateSubtask();
   const { mutate: deleteSubtask } = useDeleteSubtask();
-  const [isTaskPending, setIsTaskPending] = useState(false);
-  const [pendingSubtaskId, setPendingSubtaskId] = useState<
-    string | number | null
-  >(null);
+  // the subtask being saved and the value it's going to (shown at once)
+  const [pendingSubtask, setPendingSubtask] = useState<{ id: string | number; checked: boolean } | null>(null);
   const [pendingDeleteSubtaskId, setPendingDeleteSubtaskId] = useState<
     string | number | null
   >(null);
@@ -206,35 +204,23 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
           ) : (
             <div className="text-base font-normal tracking-tight">
               <div className="flex items-center gap-2.5 group">
-                  {isTaskPending ? (
-                    <div className="size-4! aspect-square! rounded-full border-2 border-neutral-400 border-t-transparent animate-spin" />
-                  ) : (
-                    <Checkbox
-                      checked={task.completed}
-                      id={`task-detail-${task.id}`}
-                      onCheckedChange={(checked) => {
-                        setIsTaskPending(true);
-                        toggleTask(
-                          {
-                            id: task.id,
-                            completed: checked as boolean,
-                          },
-                          { onSettled: () => setIsTaskPending(false) },
-                        );
-                      }}
-                      className="size-4 mt-0.5 transition-all duration-150"
-                    />
-                  )}
+                  <Checkbox
+                    checked={taskCheck.done}
+                    loading={taskCheck.pending}
+                    id={`task-detail-${task.id}`}
+                    onCheckedChange={(checked) => taskCheck.toggle(checked === true)}
+                    className="size-4 mt-0.5"
+                  />
 
                   <Label
-                    className={`cursor-pointer font-normal text-sm sm:text-base leading-snug transition-colors duration-150 text-start ${
-                      task.completed
-                        ? "line-through text-neutral-400 dark:text-neutral-500"
-                        : "text-neutral-800 dark:text-neutral-200 group-hover:text-neutral-900 dark:group-hover:text-neutral-100"
-                    }`}
+                    className={cn(
+                      "cursor-pointer font-normal text-sm sm:text-base leading-snug transition-colors duration-300 text-start",
+                      taskCheck.done ? "text-muted-foreground" : "text-foreground",
+                      taskCheck.done && !taskCheck.completing && "line-through",
+                    )}
                     htmlFor={`task-detail-${task.id}`}
                   >
-                    {task.title}
+                    <span className={cn(taskCheck.completing && "strike-draw")}>{task.title}</span>
                   </Label>
                 </div>
             </div>
@@ -393,9 +379,9 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
                     </h3>
                     {totalSubtasks > 0 && (
                       <div className="flex items-center gap-2">
-                        <div className="h-1 w-20 bg-neutral-300 dark:bg-neutral-800 rounded-full overflow-hidden">
+                        <div className="h-1 w-20 overflow-hidden rounded-full bg-muted">
                           <div
-                            className="h-full bg-neutral-600 dark:bg-neutral-500 transition-all duration-300 ease-out"
+                            className="bar-fill h-full rounded-full bg-primary transition-[width] duration-500"
                             style={{ width: `${progress}%` }}
                           />
                         </div>
@@ -506,36 +492,29 @@ function TaskDetail({ task, trigger, open: openProp, onOpenChange }: IProps) {
                         ) : (
                           // View mode
                           <>
-                            {pendingSubtaskId === subtask.id ? (
-                              <div className="w-3 h-3 rounded-full border-2 border-neutral-400 border-t-transparent animate-spin" />
-                            ) : (
-                              <Checkbox
-                                checked={subtask.completed}
-                                id={`subtask-${task.id}-${subtask.id}`}
-                                onCheckedChange={(checked) => {
-                                  setPendingSubtaskId(subtask.id);
-                                  toggleSubTask(
-                                    {
-                                      taskId: task.id,
-                                      subtaskId: subtask.id,
-                                      completed: checked as boolean,
-                                    },
-                                    {
-                                      onSettled: () =>
-                                        setPendingSubtaskId((current) =>
-                                          current === subtask.id ? null : current,
-                                        ),
-                                    },
-                                  );
-                                }}
-                                className="h-3.5 w-3.5 transition-all duration-150"
-                              />
-                            )}
+                            <Checkbox
+                              checked={pendingSubtask?.id === subtask.id ? pendingSubtask.checked : subtask.completed}
+                              loading={pendingSubtask?.id === subtask.id}
+                              id={`subtask-${task.id}-${subtask.id}`}
+                              onCheckedChange={(checked) => {
+                                if (pendingSubtask) return;
+                                setPendingSubtask({ id: subtask.id, checked: checked === true });
+                                toggleSubTask(
+                                  {
+                                    taskId: task.id,
+                                    subtaskId: subtask.id,
+                                    completed: checked === true,
+                                  },
+                                  { onSettled: () => setPendingSubtask(null) },
+                                );
+                              }}
+                              className="h-3.5 w-3.5"
+                            />
                             <Label
-                              className={`text-xs cursor-pointer flex-1 transition-colors duration-150 ${
-                                subtask.completed
-                                  ? "line-through text-neutral-500 dark:text-neutral-500"
-                                  : "text-neutral-700 dark:text-neutral-300 group-hover:text-neutral-800 dark:group-hover:text-neutral-300"
+                              className={`text-xs cursor-pointer flex-1 transition-colors duration-300 ${
+                                (pendingSubtask?.id === subtask.id ? pendingSubtask.checked : subtask.completed)
+                                  ? "line-through text-muted-foreground"
+                                  : "text-foreground/85 group-hover:text-foreground"
                               }`}
                               htmlFor={`subtask-${task.id}-${subtask.id}`}
                             >

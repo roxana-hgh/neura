@@ -38,8 +38,9 @@ function NotificationWatcher() {
   useEffect(
     () =>
       qc.getMutationCache().subscribe((event) => {
+        // a little later, so a row ticked in the bell plays its "done" animation before it leaves
         if (event.type === "updated" && event.action.type === "success") {
-          void qc.invalidateQueries({ queryKey: ["notifications", "inbox"] });
+          setTimeout(() => void qc.invalidateQueries({ queryKey: ["notifications", "inbox"] }), 700);
         }
       }),
     [qc],
