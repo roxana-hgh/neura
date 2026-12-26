@@ -1,13 +1,28 @@
 import { env } from "@/config/env";
 
-const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+// Both speak the OpenAI chat format, so only the URL and the key differ
+const PROVIDERS = {
+  groq: { url: "https://api.groq.com/openai/v1/chat/completions", apiKey: env.GROQ_API_KEY },
+  openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", apiKey: env.OPENROUTER_API_KEY },
+};
+
+interface ModelSpec {
+  id: string;
+  provider: keyof typeof PROVIDERS;
+  noJsonMode?: boolean; // doesn't accept response_format
+}
 
 // Limits per model (your org): 30 RPM, 1K RPD, 8K TPM, 200K TPD — each model has its own quota.
-const MODEL_POOL = [
-  "openai/gpt-oss-120b",
-  "openai/gpt-oss-20b",
-  "qwen/qwen3.8-27b", // preview model — may be discontinued without notice
-] as const;
+const MODEL_POOL: ModelSpec[] = [
+  { provider: "groq", id: "openai/gpt-oss-120b" },
+  { provider: "groq", id: "openai/gpt-oss-20b" },
+  { provider: "groq", id: "qwen/qwen3.8-27b" }, // preview model — may be discontinued without notice
+  // Fallbacks only (about 50 free requests a day, shared), so they stay at the end
+  { provider: "openrouter", id: "google/gemma-4-26b-a4b-it:free" },
+  { provider: "openrouter", id: "nvidia/nemotron-3.5-super-vl:free" },
+  { provider: "openrouter", id: "nvidia/nemotron-3.5-lightning:free", noJsonMode: true },
+  { provider: "openrouter", id: "z-ai/glm-5.3:free" }, // often congested, so last
+];
 
 const REQUEST_TIMEOUT_MS = 25_000;
 // Groq counts requested completion tokens toward TPM, so keep this modest.
@@ -16,6 +31,7 @@ const MAX_TOOL_RESULT_CHARS = 6000;
 const SHORT_WAIT_MAX_MS = 3000; // wait + retry same model only if the limit resets this fast
 const DEFAULT_COOLDOWN_MS = 15_000;
 const MAX_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+const BAD_KEY_COOLDOWN_MS = 10 * 60_000;
 const APPROX_TOKEN_WARN = 6000; // warn when a single request nears the 8K TPM cap
 const BUSY_AFTER_ACTIONS_REPLY = "I made the changes shown below, but couldn't finish my reply just now.";
 
@@ -44,10 +60,13 @@ export class AssistantBusyError extends Error {
 // ---------- Model rotation + cooldowns ----------
 
 let rotationCursor = 0;
-function getModelOrder(): string[] {
-  const start = rotationCursor % MODEL_POOL.length;
+// Spreads the load over the Groq models; the others are never a first choice
+function getModelOrder(): ModelSpec[] {
+  const groq = MODEL_POOL.filter((m) => m.provider === "groq");
+  const rest = MODEL_POOL.filter((m) => m.provider !== "groq");
+  const start = rotationCursor % groq.length;
   rotationCursor++;
-  return [...MODEL_POOL.slice(start), ...MODEL_POOL.slice(0, start)];
+  return [...groq.slice(start), ...groq.slice(0, start), ...rest];
 }
 
 // model -> epoch ms until which we skip it (set from 429 retry-after etc.)
@@ -56,7 +75,7 @@ const isCoolingDown = (model: string) => (cooldownUntil.get(model) ?? 0) > Date.
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function soonestRetrySec(): number {
-  const waits = MODEL_POOL.map((m) => (cooldownUntil.get(m) ?? 0) - Date.now()).filter((w) => w > 0);
+  const waits = MODEL_POOL.map((m) => (cooldownUntil.get(m.id) ?? 0) - Date.now()).filter((w) => w > 0);
   return waits.length ? Math.ceil(Math.min(...waits) / 1000) : 5;
 }
 
@@ -121,28 +140,32 @@ interface CallOptions {
 }
 
 async function callGroqModel(
-  model: string,
+  { id: model, provider, noJsonMode }: ModelSpec,
   messages: GroqMessage[],
   tools?: any[],
   toolChoice: ToolChoice = "auto",
   options: CallOptions = {},
 ) {
+  const { url, apiKey } = PROVIDERS[provider];
+  if (!apiKey) throw new RetryableModelError(`${model} skipped: no ${provider} API key`);
+  const maxTokens = options.maxTokens ?? MAX_COMPLETION_TOKENS;
+
   let res: Awaited<ReturnType<typeof fetch>>;
   try {
-    res = await fetch(GROQ_URL, {
+    res = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${env.GROQ_API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
         model,
         messages,
         temperature: options.temperature ?? 0.6,
-        max_completion_tokens: options.maxTokens ?? MAX_COMPLETION_TOKENS,
-        ...(options.json ? { response_format: { type: "json_object" } } : {}),
+        ...(provider === "groq" ? { max_completion_tokens: maxTokens } : { max_tokens: maxTokens }),
+        ...(options.json && !noJsonMode ? { response_format: { type: "json_object" } } : {}),
         // gpt-oss models reason by default; "low" saves tokens/latency (don't send to Qwen)
-        ...(model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
+        ...(provider === "groq" && model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
         ...(tools?.length ? { tools, tool_choice: toolChoice } : {}),
       }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -152,7 +175,12 @@ async function callGroqModel(
     throw new RetryableModelError(`${model} network/timeout: ${(err as Error).message}`, 5_000);
   }
 
-  if (res.ok) return res.json();
+  if (res.ok) {
+    const data: any = await res.json();
+    // OpenRouter can answer 200 with only an error inside
+    if (!data.choices?.length) throw new RetryableModelError(`${model} returned no answer`, 5_000);
+    return data;
+  }
 
   const text = await res.text();
 
@@ -170,34 +198,36 @@ async function callGroqModel(
   if (res.status >= 500) {
     throw new RetryableModelError(`${model} server error (${res.status})`, 5_000);
   }
-  if (res.status === 404 && text.includes("model_not_found")) {
+  if (res.status === 404) {
     throw new RetryableModelError(`${model} not available on this account`, 10 * 60_000);
   }
   if (res.status === 400 && text.includes("tool_use_failed")) {
     throw new RetryableModelError(`${model} produced a malformed tool call`, 0);
   }
-  if (res.status === 401) {
-    throw new Error("Groq API key is missing or invalid (401). Check GROQ_API_KEY.");
+  if (res.status === 401 || res.status === 402 || res.status === 403) {
+    console.error(`[assistant] ${provider} refused the API key (${res.status}): ${text}`);
+    throw new RetryableModelError(`${model} skipped: ${provider} key problem`, BAD_KEY_COOLDOWN_MS);
   }
 
-  throw new Error(`Groq API error (${model}): ${res.status} ${text}`);
+  throw new Error(`${provider} API error (${model}): ${res.status} ${text}`);
 }
 
 // ---------- Fallback across models ----------
 
 async function callGroqWithFallback(
-  order: string[],
+  order: ModelSpec[],
   messages: GroqMessage[],
   tools?: any[],
   toolChoice?: ToolChoice,
   options?: CallOptions,
 ) {
-  for (const model of order) {
+  for (const spec of order) {
+    const model = spec.id;
     if (isCoolingDown(model)) continue;
 
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const data = await callGroqModel(model, messages, tools, toolChoice, options);
+        const data = await callGroqModel(spec, messages, tools, toolChoice, options);
         return { data, modelUsed: model };
       } catch (err) {
         if (!(err instanceof RetryableModelError)) throw err; // config/bad-request errors: fail fast
@@ -220,8 +250,12 @@ async function callGroqWithFallback(
 
 // ---------- Public API ----------
 
+// The pool with one model moved to the front (sort is stable, so the rest keep their order)
+const startingWith = (id: string) =>
+  [...MODEL_POOL].sort((a, b) => Number(b.id === id) - Number(a.id === id));
+
 // The small model first: one-shot calls don't need the big one, and it has its own quota
-const JSON_MODEL_ORDER = ["openai/gpt-oss-20b", ...MODEL_POOL.filter((m) => m !== "openai/gpt-oss-20b")];
+const JSON_MODEL_ORDER = startingWith("openai/gpt-oss-20b");
 
 /** One call, no tools, a JSON object back (quick capture). Throws AssistantBusyError like the chat. */
 export async function runJsonCompletion({
@@ -274,7 +308,7 @@ export async function runAssistantTurn({
   const actions: ToolExecutedAction[] = [];
 
   let currentOrder = getModelOrder();
-  let modelUsed = currentOrder[0];
+  let modelUsed = currentOrder[0].id;
 
   for (let round = 0; round < maxToolRounds; round++) {
     const groqTools = toGroqTools(getTools());
@@ -301,7 +335,7 @@ export async function runAssistantTurn({
     const { data, modelUsed: usedThisRound } = response;
     modelUsed = usedThisRound;
     // Stick with the winning model for the remaining rounds, others stay as fallbacks
-    currentOrder = [usedThisRound, ...MODEL_POOL.filter((m) => m !== usedThisRound)];
+    currentOrder = startingWith(usedThisRound);
 
     console.log(
       `[assistant] ${modelUsed} round=${round} tokens=${data.usage?.total_tokens ?? "?"}`

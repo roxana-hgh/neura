@@ -40,6 +40,7 @@ Each app is installed and deployed on its own (Render, scoped to its subdirector
   - `BETTER_AUTH_SECRET`: read by Better Auth directly; required when `NODE_ENV=production`, otherwise the server crashes
   - `CORS_ORIGIN`: the deployed frontend URL
   - `GROQ_API_KEY`
+  - `OPENROUTER_API_KEY`: optional, free fallback models used when the Groq ones are rate-limited
   - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`: Web Push (`npx web-push generate-vapid-keys`). Push is off when unset; the private key also signs notification action tokens
   - `CRON_SECRET`: optional, lets an external scheduler call `POST /api/notifications/dispatch`
   - `TRUST_PROXY`: optional, proxy hops in front of the API (default `1` in production, `0` locally) so `req.ip` is the client's IP for rate limiting
@@ -579,7 +580,7 @@ neura-api/
     │   ├── prisma.ts               # Prisma client singleton
     │   ├── auth.ts                 # Better Auth instance (prismaAdapter, email+password, trustedOrigins, cookie attrs)
     │   ├── web-push.ts             # VAPID setup, sendPush (→ "sent" | "gone" | "failed"), pushEnabled
-    │   └── groq.ts                 # Groq client: model pool, rate-limit fallback/cooldown,
+    │   └── groq.ts                 # Groq + OpenRouter client: model pool (OpenRouter last), rate-limit fallback/cooldown,
     │                               # runAssistantTurn (tool loop), runJsonCompletion (one-shot JSON), AssistantBusyError
     ├── middleware/
     │   ├── require-auth.ts         # Checks the Better Auth session, sets req.userId, else 401 { error: "Unauthorized" }

@@ -13,6 +13,8 @@ export const env = {
   BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
   CORS_ORIGIN: process.env.CORS_ORIGIN, // deployed frontend
   GROQ_API_KEY: process.env.GROQ_API_KEY,
+  // Fallback when Groq is rate-limited (free models). Off when unset.
+  OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
   // Web Push (generate with `npx web-push generate-vapid-keys`). Push is off when unset.
   VAPID_PUBLIC_KEY: process.env.VAPID_PUBLIC_KEY,
   VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY,
