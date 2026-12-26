@@ -1,5 +1,6 @@
--- Demo data for ryanjames@test.com, so the dashboard has something to show.
--- Paste the whole file into the Neon SQL editor (or psql) and run it once.
+-- Demo data for one user, so every dashboard section (timeline, habits, goals, lists...) has something to show.
+-- 1. Set the account's email in `target_email` below.  2. Paste the whole file into the Neon SQL editor (or psql) and run it once.
+-- Runs once per user: it stops if a "Website launch" list already exists for that account.
 -- Times are relative to today in Asia/Tehran; change the zone in the two functions below if needed.
 
 CREATE OR REPLACE FUNCTION pg_temp.d(n int) RETURNS timestamp LANGUAGE sql AS $$
@@ -15,7 +16,8 @@ $$;
 
 DO $$
 DECLARE
-  uid  text := '6yHmVNsJ7FhaS6Gwo5LfrcExQXEQkKQk';
+  target_email text := 'haghgooroxana@gmail.com';  -- <- the account to fill
+  uid  text;
   tz   text := 'Asia/Tehran';
   t_bills text; t_home text; t_call text; t_meal text;
   l_web text := gen_random_uuid()::text;
@@ -27,8 +29,9 @@ DECLARE
   s_groc text := gen_random_uuid()::text;
   s_home text := gen_random_uuid()::text;
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "User" WHERE id = uid AND email = 'ryanjames@test.com') THEN
-    RAISE EXCEPTION 'User not found';
+  SELECT id INTO uid FROM "User" WHERE email = target_email;
+  IF uid IS NULL THEN
+    RAISE EXCEPTION 'No user with email %. Existing: %', target_email, (SELECT string_agg(email, ', ') FROM "User");
   END IF;
   IF EXISTS (SELECT 1 FROM "TaskList" WHERE "userId" = uid AND name = 'Website launch') THEN
     RAISE EXCEPTION 'Already seeded (a Website launch list exists)';
@@ -60,8 +63,8 @@ BEGIN
     VALUES (gen_random_uuid()::text, uid, 'Finish Spanish A2', 'green', 'quarterly', 'manual', pg_temp.d(-60), pg_temp.d(-2), 70, now());
 
   -- tasks: (title, priority, due day offset or NULL, due time, completed, list, goal, tag)
-  CREATE TEMP TABLE seed_tasks (title text, priority text, due int, due_time text, done boolean, list text, goal text, tag text) ON COMMIT DROP;
-  INSERT INTO seed_tasks VALUES
+  CREATE TEMP TABLE seed_tasks (id text DEFAULT gen_random_uuid()::text, title text, priority text, due int, due_time text, done boolean, list text, goal text, tag text) ON COMMIT DROP;
+  INSERT INTO seed_tasks (title, priority, due, due_time, done, list, goal, tag) VALUES
     -- today
     ('Review the launch checklist',           'high',   0, NULL,    false, l_web, g_launch, NULL),
     ('Send invoice to Northwind',             'medium', 0, '11:00', false, l_web, NULL, NULL),
@@ -92,16 +95,16 @@ BEGIN
 
 
   INSERT INTO "Task" (id, title, priority, "dueDate", "dueTime", completed, "completedAt", "userId", "listId", "goalId", "updatedAt")
-  SELECT gen_random_uuid()::text, s.title, s.priority,
+  SELECT s.id, s.title, s.priority,
          CASE WHEN s.due IS NULL THEN NULL ELSE pg_temp.d(s.due) END,
          s.due_time, s.done, CASE WHEN s.done THEN pg_temp.at(LEAST(COALESCE(s.due, 0), 0), 9, 40) END,
          uid, s.list, s.goal, now()
   FROM seed_tasks s;
 
   INSERT INTO "_TaskToTaskTag" ("A", "B")
-  SELECT t.id, s.tag FROM seed_tasks s JOIN "Task" t ON t."userId" = uid AND t.title = s.title WHERE s.tag IS NOT NULL;
+  SELECT s.id, s.tag FROM seed_tasks s WHERE s.tag IS NOT NULL;
 
-  SELECT id INTO task_id FROM "Task" WHERE "userId" = uid AND title = 'Review the launch checklist' ORDER BY "createdAt" DESC LIMIT 1;
+  SELECT id INTO task_id FROM seed_tasks WHERE title = 'Review the launch checklist';
   INSERT INTO "SubTask" (id, title, completed, "taskId") VALUES
     (gen_random_uuid()::text, 'Forms', true, task_id),
     (gen_random_uuid()::text, 'SEO tags', false, task_id),
@@ -170,5 +173,5 @@ BEGIN
     (gen_random_uuid()::text, uid, 'Sleep before midnight', now()),
     (gen_random_uuid()::text, uid, 'Run three times a week', now());
 
-  RAISE NOTICE 'Seeded the dashboard for ryanjames@test.com';
+  RAISE NOTICE 'Seeded the dashboard for %', target_email;
 END $$;
