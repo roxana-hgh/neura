@@ -37,11 +37,11 @@ export default function GoalsCard({ className }: { className?: string }) {
       ) : (
         <div className="space-y-1">
           {active.map((g) => (
-            <Link key={g.id} to={`/goal/${g.id}`} className={cn("block space-y-1.5 rounded-lg px-2 py-2", PRESSABLE)}>
-              <div className="flex items-center gap-2 text-sm">
-                <span className={cn("size-2 shrink-0 rounded-full", goalColor(g.color).dot)} />
+            <Link key={g.id} to={`/goal/${g.id}`} className={cn("block space-y-1 rounded-lg px-2 py-1.5", PRESSABLE)}>
+              <div className="flex items-center gap-2 text-[13px]">
+                <span className={cn("size-1.5 shrink-0 rounded-full", goalColor(g.color).dot)} />
                 <span className="min-w-0 flex-1 truncate font-medium">{g.title}</span>
-                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{progressValueLabel(g)}</span>
+                <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{progressValueLabel(g)}</span>
               </div>
               <GoalProgressBar progress={g.progress} expected={g.expectedProgress} color={g.color} />
               <p className="flex flex-wrap gap-x-2 text-[11px] text-muted-foreground">

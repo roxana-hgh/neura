@@ -52,8 +52,8 @@ function LifeRow({ item, onOpenTask, onEditReminder }: { item: LifeItem; onOpenT
   };
 
   return (
-    <li className="flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted/40">
-      <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", kind.tile)}>
+    <li className="flex items-center gap-3 rounded-lg px-2 py-1 md:py-1.5 transition-colors hover:bg-muted/40">
+      <span className={cn("flex size-7 shrink-0 items-center md:size-8 justify-center rounded-lg", kind.tile)}>
         <kind.icon className="size-4" />
       </span>
       <button
@@ -61,10 +61,10 @@ function LifeRow({ item, onOpenTask, onEditReminder }: { item: LifeItem; onOpenT
         onClick={() => (item.kind === "reminder" ? onEditReminder(item.reminder) : onOpenTask(item.task))}
         className={cn("min-w-0 flex-1 rounded-md text-start", FOCUS_RING)}
       >
-        <span className={cn("block truncate text-sm transition-colors duration-300", completing && "text-muted-foreground")} dir="auto">
+        <span className={cn("block truncate text-[13px] md:text-sm transition-colors duration-300", completing && "text-muted-foreground")} dir="auto">
           <span className={cn(completing && "strike-draw")}>{title}</span>
         </span>
-        <span className={cn("block truncate text-xs", item.overdue ? "font-medium text-destructive" : "text-muted-foreground")}>
+        <span className={cn("block truncate text-[11px] md:text-xs", item.overdue ? "font-medium text-destructive" : "text-muted-foreground")}>
           {when}
         </span>
       </button>
@@ -77,7 +77,8 @@ function LifeRow({ item, onOpenTask, onEditReminder }: { item: LifeItem; onOpenT
         aria-label={t("dashboard.life.markDone")}
         title={t("dashboard.life.markDone")}
         className={cn(
-          "relative text-muted-foreground hover:border-primary/50 hover:text-primary-ink disabled:opacity-100",
+          // a thumb-sized hit area around the small circle on phones
+          "relative text-muted-foreground max-md:after:absolute max-md:after:-inset-2 hover:border-primary/50 hover:text-primary-ink disabled:opacity-100",
           completing && "done-pop border-primary bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
         )}
       >

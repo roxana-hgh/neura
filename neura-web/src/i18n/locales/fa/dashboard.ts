@@ -108,7 +108,13 @@ const dashboard: typeof en = {
     noProjects: "هنوز فهرست کاری نداری.",
     create: "ساختن",
   },
+  chips: {
+    more: "{{count}} مورد دیگر",
+    showLess: "نمایش کمتر",
+  },
   briefing: {
+    readMore: "ادامه",
+    emptyTitle: "هنوز خلاصه‌ای برای امروز نیست",
     title: "گزارش هوشمند",
     description: "پیشنهادهایی بر اساس روزت",
     refresh: "تازه‌سازی گزارش",

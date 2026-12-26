@@ -244,7 +244,7 @@ src/
 │   │   └── types/                 # user.ts: User
 │   └── dashboard/
 │       ├── components/            # DashboardHero ("today's focus": greeting, progress ring, NowNext, DayRuler,
-│       │                          # HabitCheckIn, IntentionsCard), TodayStats (4 tiles), AIBriefing (daily_plan on a button,
+│       │                          # HabitCheckIn, IntentionsCard; both use ChipRow: one line of chips, rest behind an "N more" chip), TodayStats (4 tiles), AIBriefing (daily_plan on a button,
 │       │                          # kept for the day in sessionStorage), TodayTimeline
 │       │                          # (today by the clock: events, timed tasks, reminders, "now" line), PriorityTasks,
 │       │                          # UpcomingCard (next 6 days), LifeReminders (reminders + life-tagged tasks), ActiveLists

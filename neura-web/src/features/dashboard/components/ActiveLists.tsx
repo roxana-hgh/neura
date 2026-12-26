@@ -29,7 +29,7 @@ function Column({ icon, title, to, children }: { icon: ReactNode; title: string;
 function Empty({ text, to }: { text: string; to: string }) {
   const { t } = useTranslation();
   return (
-    <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-xs text-muted-foreground">
+    <p className="rounded-lg border border-dashed border-border px-3 py-3 sm:py-4 text-center text-xs text-muted-foreground">
       {text}{" "}
       <Link to={to} className={cn("rounded-sm font-medium text-primary hover:underline", FOCUS_RING)}>{t("dashboard.lists.create")}</Link>
     </p>
@@ -80,20 +80,20 @@ export default function ActiveLists({ tasks, className }: { tasks: Task[]; class
               const left = list.itemCount - list.checkedCount;
               const ratio = list.itemCount ? list.checkedCount / list.itemCount : 0;
               return (
-                <Link key={list.id} to={`/shopping/${list.id}`} className={cn("block rounded-lg px-2 py-2 transition-colors hover:bg-muted/40 active:bg-muted", FOCUS_RING)}>
+                <Link key={list.id} to={`/shopping/${list.id}`} className={cn("block rounded-lg px-2 py-1.5 transition-colors hover:bg-muted/40 active:bg-muted", FOCUS_RING)}>
                   <div className="flex items-center gap-2.5">
                     <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg", color.tile)}>
                       <ShoppingCart className="size-3.5" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="truncate text-sm font-medium" dir="auto">{list.name}</span>
-                        <span className={cn("shrink-0 text-xs", left ? "text-muted-foreground" : "text-emerald-600 dark:text-emerald-400")}>
+                        <span className="truncate text-[13px] font-medium" dir="auto">{list.name}</span>
+                        <span className={cn("shrink-0 text-[11px]", left ? "text-muted-foreground" : "text-emerald-600 dark:text-emerald-400")}>
                           {left ? t("dashboard.lists.toBuy", { count: left }) : t("dashboard.lists.allBought")}
                         </span>
                       </div>
                       {list.preview.length > 0 && (
-                        <p className="truncate text-xs text-muted-foreground" dir="auto">{list.preview.join(", ")}</p>
+                        <p className="truncate text-[11px] text-muted-foreground" dir="auto">{list.preview.join(", ")}</p>
                       )}
                     </div>
                   </div>
@@ -116,10 +116,10 @@ export default function ActiveLists({ tasks, className }: { tasks: Task[]; class
             <Empty text={t("dashboard.lists.noProjects")} to="/lists" />
           ) : (
             projects.map(({ list, open, total }) => (
-              <Link key={list.id} to={`/list/${list.id}`} className={cn("flex items-center gap-2.5 rounded-lg px-2 py-2 transition-colors hover:bg-muted/40 active:bg-muted", FOCUS_RING)}>
+              <Link key={list.id} to={`/list/${list.id}`} className={cn("flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted/40 active:bg-muted", FOCUS_RING)}>
                 <span className={cn("size-2.5 shrink-0 rounded-full", getListColorClass(list.color))} />
-                <span className="min-w-0 flex-1 truncate text-sm" dir="auto">{list.name}</span>
-                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                <span className="min-w-0 flex-1 truncate text-[13px]" dir="auto">{list.name}</span>
+                <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
                   {open ? t("dashboard.lists.openTasks", { count: open }) : total ? t("dashboard.lists.noOpenTasks") : ""}
                 </span>
               </Link>

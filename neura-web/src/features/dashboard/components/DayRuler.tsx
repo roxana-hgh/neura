@@ -33,7 +33,7 @@ export default function DayRuler({ timeline, now }: { timeline: Timeline; now: D
 
   return (
     <div aria-hidden className="select-none">
-      <div className="relative h-11 overflow-hidden rounded-xl bg-muted/60">
+      <div className="relative h-9 sm:h-11 overflow-hidden rounded-xl bg-muted/60">
         {/* hour gridlines */}
         {labels.map((h) => (
           <span
@@ -92,7 +92,7 @@ export default function DayRuler({ timeline, now }: { timeline: Timeline; now: D
           <span
             key={h}
             className={cn(
-              "absolute -translate-x-1/2 rtl:translate-x-1/2",
+              "absolute whitespace-nowrap -translate-x-1/2 rtl:translate-x-1/2",
               // keep the edge labels inside the strip
               i === 0 && h === from && "translate-x-0 rtl:translate-x-0",
               i === labels.length - 1 && h === to && "-translate-x-full rtl:translate-x-full",

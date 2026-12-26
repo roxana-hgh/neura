@@ -10,6 +10,9 @@ import { fromDayKey, getCellState, toDayKey } from "@/features/habits/lib/habitD
 import { HabitCell } from "@/features/habits/components/HabitCell";
 import { useTranslation } from "react-i18next";
 
+/** As many as fit beside the goals card without making the row taller. */
+const MAX_ROWS = 7;
+
 function TrendBadge({ current, previous }: { current: number; previous: number }) {
   const { t } = useTranslation();
   const delta = current - previous;
@@ -38,7 +41,7 @@ function HabitHeatmapCard({ className }: { className?: string }) {
     : [];
 
   const allActive = data?.habits.filter((h) => !h.isArchived) ?? [];
-  const activeHabits = allActive.slice(0, 4);
+  const activeHabits = allActive.slice(0, MAX_ROWS);
   const overflowCount = allActive.length - activeHabits.length;
 
   return (
@@ -99,7 +102,7 @@ function HabitHeatmapCard({ className }: { className?: string }) {
                       habitId={habit.id}
                       isToday={key === data!.today}
                       onToggle={(k) => toggleEntry.mutate({ habitId: habit.id, date: k })}
-                      className="size-5 sm:size-5 rounded-md ring-offset-1"
+                      className="size-5 sm:size-5 rounded-md ring-offset-1 after:absolute after:-inset-1"
                     />
                   </div>
                 ))}

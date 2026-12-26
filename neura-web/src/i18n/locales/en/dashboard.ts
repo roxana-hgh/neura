@@ -106,7 +106,13 @@ const dashboard = {
     noProjects: "No task lists yet.",
     create: "Create one",
   },
+  chips: {
+    more: "{{count}} more",
+    showLess: "Show less",
+  },
   briefing: {
+    readMore: "Read more",
+    emptyTitle: "No briefing yet today",
     title: "AI briefing",
     description: "Suggestions from your day",
     refresh: "Refresh briefing",

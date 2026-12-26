@@ -126,16 +126,16 @@ export default function DashboardHero({
       aria-label={t("dashboard.today.title")}
       className={cn("flex min-w-0 flex-col rounded-xl border border-border bg-card", className)}
     >
-      <div className="flex items-start justify-between gap-4 p-4 sm:gap-6 sm:p-5">
+      <div className="flex items-start justify-between gap-3 p-3.5 sm:gap-6 sm:p-5">
         <div className="min-w-0">
           <p className={TYPE.label}>{date}</p>
           <h1 className="mt-1 text-xl font-semibold tracking-tight text-balance sm:text-[1.75rem] sm:leading-tight">{title}</h1>
           {loading.tasks ? (
             <div className="mt-2.5 h-3.5 w-44 animate-pulse rounded bg-muted motion-reduce:animate-none" />
           ) : (
-            <p className="mt-1.5 text-sm text-muted-foreground">{line}</p>
+            <p className="mt-1.5 text-[13px] text-muted-foreground sm:text-sm">{line}</p>
           )}
-          {actions && <div className="mt-4 flex flex-wrap items-center gap-1.5">{actions}</div>}
+          {actions && <div className="mt-3 flex flex-wrap sm:mt-4 items-center gap-1.5">{actions}</div>}
         </div>
         <DayRing
           done={summary.tasksDone + habitCount.done}
@@ -144,7 +144,7 @@ export default function DashboardHero({
         />
       </div>
 
-      <div className="space-y-3 px-4 pb-4 sm:px-5">
+      <div className="space-y-2.5 px-3.5 pb-3 sm:space-y-3 sm:px-5 sm:pb-4">
         <NowNext timeline={timeline} now={now} isLoading={loading.agenda} onOpenTask={onOpenTask} onOpenEvent={onOpenEvent} />
         {loading.agenda ? (
           <div className="h-11 animate-pulse rounded-xl bg-muted/60 motion-reduce:animate-none" />
@@ -153,7 +153,7 @@ export default function DashboardHero({
         )}
       </div>
 
-      <div className="mt-auto space-y-3 border-t border-border/70 px-4 py-3.5 sm:px-5">
+      <div className="mt-auto space-y-3 border-t border-border/70 px-3.5 py-3 sm:px-5 sm:py-3.5">
         {habits && <HabitCheckIn habits={habits} />}
         <IntentionsCard />
       </div>

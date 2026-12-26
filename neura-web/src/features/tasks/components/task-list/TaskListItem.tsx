@@ -49,7 +49,7 @@ function TaskListItem({ task, compact = false, dragHandle }: Iprops) {
         className={cn(
           "task-item group flex w-full items-start gap-3 rounded-lg transition-[background-color,opacity] hover:bg-muted/40",
           completing && "task-completing",
-          compact ? "px-2 py-2" : "px-2 py-2.5 sm:px-3",
+          compact ? "px-2 py-1.5" : "px-2 py-2.5 sm:px-3",
           dragHandle && "gap-2 ps-1 sm:ps-1.5",
         )}
       >
@@ -61,6 +61,8 @@ function TaskListItem({ task, compact = false, dragHandle }: Iprops) {
             checked={done}
             id={checkboxId}
             loading={pending}
+            // phones: a bigger box with a thumb-sized hit area around it
+            className={cn(compact && "max-sm:size-4 max-sm:after:absolute max-sm:after:-inset-2.5")}
             aria-label={done ? t("tasks.item.markNotDone", { title: task.title }) : t("tasks.item.markDone", { title: task.title })}
             onCheckedChange={(checked) => toggle(checked === true)}
           />
@@ -74,7 +76,8 @@ function TaskListItem({ task, compact = false, dragHandle }: Iprops) {
               <p
                 dir="auto"
                 className={cn(
-                  "truncate text-sm leading-5 transition-colors duration-300",
+                  "truncate leading-5 transition-colors duration-300",
+                  compact ? "text-[13px]" : "text-sm",
                   done ? "text-muted-foreground" : "font-medium",
                   done && !completing && "line-through",
                 )}
@@ -88,7 +91,7 @@ function TaskListItem({ task, compact = false, dragHandle }: Iprops) {
                 </p>
               )}
 
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+              <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1", compact ? "text-[11px] [&_svg]:size-3" : "mt-1.5 text-xs")}>
                 <span className={cn("inline-flex items-center gap-1", DUE_TONE_STYLES[due.tone])}>
                   <CalendarDays className="size-3.5" />
                   {due.tone === "overdue" ? t("tasks.due.overdue", { label: due.label }) : due.label}

@@ -32,10 +32,10 @@ interface Props {
 function Row({ time, dot, faded, children }: { time: ReactNode; dot: string; faded?: boolean; children: ReactNode }) {
   return (
     <li className={cn("group/row relative flex gap-3", faded && "opacity-55 transition-opacity hover:opacity-100")}>
-      <div className="w-14 shrink-0 pt-2.5 text-end text-xs tabular-nums text-muted-foreground">{time}</div>
+      <div className="w-14 shrink-0 pt-2 text-end text-[11px] leading-4 tabular-nums text-muted-foreground">{time}</div>
       <div className="relative flex w-3 shrink-0 justify-center">
-        <span className="absolute inset-y-0 w-px bg-border group-first/row:top-3.5 group-last/row:bottom-auto group-last/row:h-3.5" />
-        <span className={cn("relative mt-3 size-2.5 rounded-full ring-4 ring-card", dot)} />
+        <span className="absolute inset-y-0 w-px bg-border group-first/row:top-3 group-last/row:bottom-auto group-last/row:h-3" />
+        <span className={cn("relative mt-3 size-2 rounded-full ring-4 ring-card", dot)} />
       </div>
       <div className="min-w-0 flex-1 pb-1.5">{children}</div>
     </li>
@@ -46,7 +46,7 @@ function NowLine({ now }: { now: Date }) {
   const { t } = useTranslation();
   return (
     <li className="relative flex items-center gap-3 py-0.5" aria-label={t("dashboard.timeline.now")}>
-      <div className="w-14 shrink-0 text-end text-xs font-semibold tabular-nums text-destructive">{formatClock(now)}</div>
+      <div className="w-14 shrink-0 text-end text-[11px] font-semibold tabular-nums text-destructive">{formatClock(now)}</div>
       <div className="relative flex w-3 shrink-0 justify-center">
         <span className="absolute inset-y-[-0.375rem] w-px bg-border" />
         <span className="relative size-2 rounded-full bg-destructive ring-4 ring-destructive/20" />
@@ -68,19 +68,19 @@ function EventRow({ item, now, onOpen }: { item: Extract<TimelineItem, { kind: "
         type="button"
         onClick={onOpen}
         className={cn(
-          "w-full rounded-lg px-3 py-2 text-start transition-[filter] hover:brightness-95 active:brightness-90 dark:hover:brightness-125",
+          "w-full rounded-lg px-3 py-1.5 text-start transition-[filter] hover:brightness-95 active:brightness-90 dark:hover:brightness-125",
           FOCUS_RING,
           color.chip,
           live && "ring-1 ring-current/25",
         )}
       >
         <div className="flex items-center gap-2">
-          <span className="min-w-0 flex-1 truncate text-sm font-medium" dir="auto">{o.title}</span>
+          <span className="min-w-0 flex-1 truncate text-[13px] font-medium" dir="auto">{o.title}</span>
           {live && (
             <span className="shrink-0 rounded-full bg-background/70 px-1.5 py-px text-[10px] font-semibold">{t("dashboard.timeline.now")}</span>
           )}
         </div>
-        <p className="mt-0.5 flex min-w-0 items-center gap-2.5 text-xs opacity-80">
+        <p className="flex min-w-0 items-center gap-2.5 text-[11px] opacity-80">
           <span className="shrink-0 tabular-nums">{formatSpan(item.start, item.end, false)}</span>
           {o.location && (
             <span className="flex min-w-0 items-center gap-1">
@@ -102,19 +102,19 @@ function TaskRow({ item, now, onOpen }: { item: Extract<TimelineItem, { kind: "t
 
   return (
     <Row time={formatClock(item.start)} dot={done ? "bg-emerald-500" : PRIORITY_STYLES[task.priority].dot} faded={done}>
-      <div className="flex items-start gap-2.5 rounded-lg px-3 py-2 transition-colors hover:bg-muted/50">
+      <div className="flex items-start gap-2.5 rounded-lg px-3 py-1.5 transition-colors hover:bg-muted/50">
         <Checkbox
           checked={done}
           loading={pending}
           onCheckedChange={(c) => toggle(c === true)}
           aria-label={task.title}
-          className="mt-0.5 rounded-full"
+          className="mt-0.5 rounded-full max-sm:size-4 max-sm:after:absolute max-sm:after:-inset-2.5"
         />
         <button type="button" onClick={onOpen} className={cn("min-w-0 flex-1 rounded-md text-start", FOCUS_RING)}>
-          <span className={cn("block truncate text-sm transition-colors duration-300", done && "text-muted-foreground", done && !completing && "line-through")} dir="auto">
+          <span className={cn("block truncate text-[13px] transition-colors duration-300", done && "text-muted-foreground", done && !completing && "line-through")} dir="auto">
             <span className={cn(completing && "strike-draw")}>{task.title}</span>
           </span>
-          <span className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+          <span className="flex flex-wrap gap-x-2 text-[11px] text-muted-foreground">
             <span className={cn(missed && "font-medium text-destructive")}>
               {missed ? t("dashboard.timeline.missed") : t("dashboard.timeline.task")}
             </span>
@@ -135,11 +135,11 @@ function ReminderRow({ item, now }: { item: Extract<TimelineItem, { kind: "remin
 
   return (
     <Row time={formatClock(item.start)} dot="bg-amber-500">
-      <div className="flex items-center gap-2.5 rounded-lg px-3 py-2 transition-colors hover:bg-muted/50">
-        <Bell className={cn("size-4 shrink-0", past ? "text-destructive" : "text-amber-500")} />
+      <div className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 transition-colors hover:bg-muted/50">
+        <Bell className={cn("size-3.5 shrink-0", past ? "text-destructive" : "text-amber-500")} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm" dir="auto">{r.title}</p>
-          <p className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+          <p className="truncate text-[13px]" dir="auto">{r.title}</p>
+          <p className="flex flex-wrap gap-x-2 text-[11px] text-muted-foreground">
             <span>{t("dashboard.timeline.reminder")}</span>
             {repeat && <span>{repeat}</span>}
           </p>

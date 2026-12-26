@@ -2,7 +2,8 @@ import { useState, type CSSProperties } from "react";
 import { CalendarCheck2, Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import { CHIP_ROW, CHIP_ROW_LABEL } from "@/features/dashboard/utils/styles";
+import { CHIP, CHIP_ROW, CHIP_ROW_LABEL } from "@/features/dashboard/utils/styles";
+import ChipRow from "@/features/dashboard/components/ChipRow";
 import type { HabitsResponse } from "@/features/habits/types/habit";
 import { useHabitTogglePending, useToggleHabitEntry } from "@/features/habits/hooks/useHabits";
 import { useSlowFlag } from "@/hooks/useSlowFlag";
@@ -26,7 +27,8 @@ function CheckInChip({ habit, today, onToggle }: { habit: Habit; today: string; 
       }}
       style={{ "--habit": habit.color } as CSSProperties}
       className={cn(
-        "habit-tint inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border ps-2 pe-3 text-sm",
+        CHIP,
+        "habit-tint max-w-full gap-1.5 ps-2 pe-3",
         "outline-none transition-[background-color,border-color,transform] duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/40",
         "active:scale-[0.96] motion-reduce:active:scale-100",
         done
@@ -36,7 +38,7 @@ function CheckInChip({ habit, today, onToggle }: { habit: Habit; today: string; 
     >
       <span
         className={cn(
-          "relative flex size-4 shrink-0 items-center justify-center rounded-full border-[1.5px] border-(--habit)",
+          "relative flex size-4 shrink-0 lg:size-3.5 items-center justify-center rounded-full border-[1.5px] border-(--habit)",
           done && "bg-(--habit-fill) text-(--habit-ink)",
           done && pop && "done-pop",
         )}
@@ -70,11 +72,11 @@ export default function HabitCheckIn({ habits }: { habits: HabitsResponse }) {
         <CalendarCheck2 className="size-3.5" />
         {t("dashboard.today.checkIn")}
       </span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+      <ChipRow>
         {active.map((h) => (
           <CheckInChip key={h.id} habit={h} today={today} onToggle={() => toggle.mutate({ habitId: h.id, date: today })} />
         ))}
-      </div>
+      </ChipRow>
     </div>
   );
 }

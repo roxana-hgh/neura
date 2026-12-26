@@ -76,56 +76,60 @@ function WeeklyOverviewChart({ className }: { className?: string }) {
       title={t("dashboard.weekly.title")}
       description={t("dashboard.weekly.minutesThisWeek", { count: totalFocus })}
       className={cn("h-full", className)}
+      contentClassName="flex flex-col"
     >
       {isPending ? (
-        <div className="h-[220px] animate-pulse rounded-lg bg-muted/60" />
+        <div className="min-h-44 md:min-h-[220px] flex-1 animate-pulse rounded-lg bg-muted/60" />
       ) : (
-        <ChartContainer config={chartConfig} className="h-[220px] w-full">
-          <ComposedChart data={chartData}>
-            <CartesianGrid vertical={false} strokeDasharray="3 3" />
-            <XAxis
-              dataKey="date"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              fontSize={12}
-            />
-            <YAxis
-              yAxisId="left"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              fontSize={12}
-              width={30}
-            />
-            <YAxis
-              yAxisId="right"
-              orientation="right"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              fontSize={12}
-              width={30}
-              domain={[0, 100]}
-            />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <ChartLegend content={<ChartLegendContent />} />
-            <Bar
-              yAxisId="left"
-              dataKey="focusMinutes"
-              fill="var(--color-focusMinutes)"
-              radius={[4, 4, 0, 0]}
-            />
-            <Line
-              yAxisId="right"
-              type="monotone"
-              dataKey="habitPercent"
-              stroke="var(--color-habitPercent)"
-              strokeWidth={2}
-              dot={{ r: 3 }}
-            />
-          </ComposedChart>
-        </ChartContainer>
+        // absolute, so the chart fills the card without holding the row open
+        <div className="relative min-h-44 md:min-h-[220px] flex-1">
+          <ChartContainer config={chartConfig} className="absolute inset-0 aspect-auto">
+            <ComposedChart data={chartData}>
+              <CartesianGrid vertical={false} strokeDasharray="3 3" />
+              <XAxis
+                dataKey="date"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                fontSize={12}
+              />
+              <YAxis
+                yAxisId="left"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                fontSize={12}
+                width={30}
+              />
+              <YAxis
+                yAxisId="right"
+                orientation="right"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                fontSize={12}
+                width={30}
+                domain={[0, 100]}
+              />
+              <ChartTooltip content={<ChartTooltipContent />} />
+              <ChartLegend content={<ChartLegendContent />} />
+              <Bar
+                yAxisId="left"
+                dataKey="focusMinutes"
+                fill="var(--color-focusMinutes)"
+                radius={[4, 4, 0, 0]}
+              />
+              <Line
+                yAxisId="right"
+                type="monotone"
+                dataKey="habitPercent"
+                stroke="var(--color-habitPercent)"
+                strokeWidth={2}
+                dot={{ r: 3 }}
+              />
+            </ComposedChart>
+          </ChartContainer>
+        </div>
       )}
     </SectionCard>
   );

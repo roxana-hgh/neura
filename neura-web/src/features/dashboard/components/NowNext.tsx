@@ -25,7 +25,7 @@ function itemTitle(item: TimelineItem) {
   return item.reminder.title;
 }
 
-const PANEL = "flex min-w-0 items-center gap-3 rounded-xl bg-muted/50 p-3";
+const PANEL = "flex min-w-0 items-center gap-3 rounded-xl bg-muted/50 px-3 py-2 sm:py-2.5";
 
 /** The hero's focus: what's on right now, or the next thing on the clock today. */
 export default function NowNext({ timeline, now, isLoading, onOpenTask, onOpenEvent }: Props) {
@@ -34,7 +34,7 @@ export default function NowNext({ timeline, now, isLoading, onOpenTask, onOpenEv
   if (isLoading) {
     return (
       <div className={PANEL}>
-        <div className="size-10 animate-pulse rounded-lg bg-muted motion-reduce:animate-none" />
+        <div className="size-9 animate-pulse rounded-lg bg-muted motion-reduce:animate-none" />
         <div className="flex-1 space-y-2">
           <div className="h-3 w-16 animate-pulse rounded bg-muted motion-reduce:animate-none" />
           <div className="h-4 w-3/5 animate-pulse rounded bg-muted motion-reduce:animate-none" />
@@ -50,12 +50,12 @@ export default function NowNext({ timeline, now, isLoading, onOpenTask, onOpenEv
   if (!item) {
     return (
       <div className={PANEL}>
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-card text-muted-foreground">
-          <CircleCheck className="size-5" />
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-card text-muted-foreground">
+          <CircleCheck className="size-4.5" />
         </span>
         <div className="min-w-0">
           <p className={TYPE.label}>{t("dashboard.today.nextUp")}</p>
-          <p className="truncate text-sm font-medium text-muted-foreground">{t("dashboard.today.nothingNext")}</p>
+          <p className="truncate text-[13px] font-medium text-muted-foreground">{t("dashboard.today.nothingNext")}</p>
         </div>
       </div>
     );
@@ -78,15 +78,15 @@ export default function NowNext({ timeline, now, isLoading, onOpenTask, onOpenEv
 
   const body = (
     <>
-      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", tile)}>
-        <Icon className="size-5" />
+      <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", tile)}>
+        <Icon className="size-4.5" />
       </span>
       <span className="min-w-0 flex-1">
         <span className={cn("flex items-center gap-1.5", TYPE.label, live && "text-destructive")}>
           {live && <span className="size-1.5 rounded-full bg-destructive" />}
           {live ? t("dashboard.today.happeningNow") : t("dashboard.today.nextUp")}
         </span>
-        <span className="mt-0.5 block truncate text-base font-semibold tracking-tight" dir="auto">{itemTitle(item)}</span>
+        <span className="mt-0.5 block truncate text-sm font-semibold tracking-tight" dir="auto">{itemTitle(item)}</span>
         <span className={cn("mt-0.5 flex min-w-0 items-center gap-2", TYPE.meta)}>
           <span className="shrink-0 font-medium tabular-nums text-foreground">{when}</span>
           {item.kind === "event" && item.occurrence.location && (

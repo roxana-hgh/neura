@@ -1,15 +1,19 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
-import { ArrowUpRight, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowUpRight, ChevronDown, RotateCcw, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import EmptyState from "@/components/shared/EmptyState";
 import SectionCard from "@/components/shared/SectionCard";
 import { useDailyPlan } from "@/features/assistant/hooks/useDailyPlan";
 import { MarkdownMessage } from "@/features/assistant/components/MarkdownMessage";
+import { FOCUS_RING } from "@/features/dashboard/utils/styles";
 import { formatClock } from "@/features/events/lib/eventTime";
 
+/** Shorter briefings show whole on phones, without "Read more". */
+const PREVIEW_LENGTH = 280;
 const STORAGE_KEY = "neura-dashboard-briefing";
 
 interface Saved {
@@ -42,8 +46,11 @@ function writeSaved(text: string) {
 export default function AIBriefing({ className }: { className?: string }) {
   const { t } = useTranslation();
   const plan = useDailyPlan();
+  // one column (below lg): a preview with "Read more" instead of a scroll area inside the page
+  const [readMore, setReadMore] = useState(false);
   const [saved, setSaved] = useState<Saved | null>(readSaved);
 
+  const long = (saved?.text.length ?? 0) > PREVIEW_LENGTH;
   const run = () => plan.mutate(undefined, { onSuccess: (text) => setSaved(writeSaved(text)) });
 
   return (
@@ -93,19 +100,49 @@ export default function AIBriefing({ className }: { className?: string }) {
           <div className="h-3 w-2/3 animate-pulse rounded bg-muted motion-reduce:animate-none" />
         </div>
       ) : saved ? (
-        <div className="no-scrollbar max-h-80 overflow-y-auto text-foreground">
-          <MarkdownMessage content={saved.text} />
-        </div>
-      ) : (
         <>
-          <p className="text-sm leading-relaxed text-muted-foreground">{t("dashboard.briefing.intro")}</p>
-          <div className="mt-auto pt-1">
+        {/* beside the hero (lg) the text fills whatever height the hero has and scrolls; it never sets the row's height */}
+        <div className="relative lg:min-h-40 lg:flex-1">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label={t("dashboard.briefing.title")}
+            className={cn(
+              "rounded-md text-foreground lg:absolute lg:inset-0 lg:overflow-y-auto",
+              long && !readMore && "max-lg:max-h-36 max-lg:overflow-hidden max-lg:mask-b-from-60%",
+              FOCUS_RING,
+            )}
+          >
+            <MarkdownMessage content={saved.text} className="max-lg:text-[13px] max-lg:leading-normal" />
+          </div>
+        </div>
+        {long && (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-expanded={readMore}
+            onClick={() => setReadMore(!readMore)}
+            className="-mt-1 self-center text-muted-foreground lg:hidden"
+          >
+            {readMore ? t("dashboard.chips.showLess") : t("dashboard.briefing.readMore")}
+            <ChevronDown className={cn("transition-transform motion-reduce:transition-none", readMore && "rotate-180")} />
+          </Button>
+        )}
+        </>
+      ) : (
+        <EmptyState
+          compact
+          className="flex-1"
+          icon={Sparkles}
+          title={t("dashboard.briefing.emptyTitle")}
+          description={t("dashboard.briefing.intro")}
+          action={
             <Button size="sm" variant="outline" disabled={plan.isPending} onClick={run}>
               <Sparkles />
               {plan.isError ? t("dashboard.briefing.tryAgain") : t("dashboard.briefing.brief")}
             </Button>
-          </div>
-        </>
+          }
+        />
       )}
 
       {plan.isError && <p className="text-xs font-medium text-destructive">{t("dashboard.briefing.error")}</p>}

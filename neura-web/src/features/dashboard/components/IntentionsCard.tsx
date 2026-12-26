@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Compass, Plus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import { CHIP_ROW, CHIP_ROW_LABEL } from "@/features/dashboard/utils/styles";
+import { CHIP, CHIP_ROW, CHIP_ROW_LABEL } from "@/features/dashboard/utils/styles";
+import ChipRow from "@/features/dashboard/components/ChipRow";
 import {
   useCreateIntention,
   useDeleteIntention,
@@ -10,8 +11,6 @@ import {
   useUpdateIntention,
 } from "@/features/dashboard/hooks/useIntentions";
 import { MAX_INTENTION_TITLE, MAX_INTENTIONS, type Intention } from "@/features/dashboard/types/intention";
-
-const CHIP = "inline-flex h-8 items-center rounded-full border text-sm";
 
 /** Pill-shaped text field: Enter / blur saves, Esc cancels. `keepOpen`: Enter clears it for the next one. */
 function ChipInput({
@@ -57,9 +56,16 @@ function ChipInput({
   );
 }
 
-function IntentionChip({ intention }: { intention: Intention }) {
+function IntentionChip({
+  intention,
+  editing,
+  onEditingChange: setEditing,
+}: {
+  intention: Intention;
+  editing: boolean;
+  onEditingChange: (editing: boolean) => void;
+}) {
   const { t } = useTranslation();
-  const [editing, setEditing] = useState(false);
   const update = useUpdateIntention();
   const remove = useDeleteIntention();
 
@@ -95,7 +101,7 @@ function IntentionChip({ intention }: { intention: Intention }) {
         aria-label={t("dashboard.intentions.remove", { title: intention.title })}
         disabled={remove.isPending}
         onClick={() => remove.mutate(intention.id)}
-        className="ms-1 flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-[background-color,color,opacity] focus-visible:ring-[3px] focus-visible:ring-ring/40 hover:bg-primary/10 hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+        className="ms-1 flex size-6 shrink-0 lg:size-5 items-center justify-center rounded-full text-muted-foreground outline-none transition-[background-color,color,opacity] focus-visible:ring-[3px] focus-visible:ring-ring/40 hover:bg-primary/10 hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
       >
         <X className="size-3.5" />
       </button>
@@ -109,6 +115,7 @@ function IntentionsCard({ className }: { className?: string }) {
   const { data: intentions = [], isPending } = useIntentions();
   const create = useCreateIntention();
   const [adding, setAdding] = useState(false);
+  const [editingId, setEditingId] = useState<Intention["id"] | null>(null);
 
   const canAdd = intentions.length < MAX_INTENTIONS;
 
@@ -125,46 +132,61 @@ function IntentionsCard({ className }: { className?: string }) {
       {isPending ? (
         <div className="flex flex-wrap gap-2">
           {[24, 32, 20].map((w) => (
-            <div key={w} className="h-8 animate-pulse rounded-full bg-muted motion-reduce:animate-none" style={{ width: `${w * 4}px` }} />
+            <div key={w} className="h-8 lg:h-7 animate-pulse rounded-full bg-muted motion-reduce:animate-none" style={{ width: `${w * 4}px` }} />
           ))}
         </div>
       ) : (
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          {intentions.map((intention) => (
-            <IntentionChip key={intention.id} intention={intention} />
-          ))}
+        <div className="min-w-0 flex-1">
+          <ChipRow
+            // the field must never sit on a hidden line, nor a chip that is still saving
+            forceOpen={adding || editingId !== null || create.isPending}
+            trailing={
+              canAdd && !adding && (
+                <button
+                  type="button"
+                  onClick={() => setAdding(true)}
+                  aria-label={t("dashboard.intentions.add")}
+                  title={t("dashboard.intentions.add")}
+                  className={cn(
+                    CHIP,
+                    "shrink-0 gap-1 border-dashed border-border text-muted-foreground outline-none transition-[border-color,color] hover:border-foreground/30 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                    intentions.length ? "w-8 justify-center lg:w-7" : "px-3",
+                  )}
+                >
+                  <Plus className="size-3.5" />
+                  {!intentions.length && t("dashboard.intentions.add")}
+                </button>
+              )
+            }
+          >
+            {intentions.map((intention) => (
+              <IntentionChip
+                key={intention.id}
+                intention={intention}
+                editing={editingId === intention.id}
+                onEditingChange={(editing) => setEditingId(editing ? intention.id : null)}
+              />
+            ))}
 
-          {create.isPending && (
-            <span className={cn(CHIP, "border-primary/20 bg-primary/5 px-3 opacity-60")} dir="auto">
-              {create.variables}
-            </span>
-          )}
+            {create.isPending && (
+              <span key="saving" className={cn(CHIP, "border-primary/20 bg-primary/5 px-3 opacity-60")} dir="auto">
+                {create.variables}
+              </span>
+            )}
 
-          {adding && canAdd ? (
-            <ChipInput
-              placeholder={t("dashboard.intentions.placeholder")}
-              keepOpen
-              onClose={() => setAdding(false)}
-              onSave={(title) => create.mutate(title)}
-            />
-          ) : (
-            canAdd && (
-              <button
-                type="button"
-                onClick={() => setAdding(true)}
-                className={cn(
-                  CHIP,
-                  "gap-1 border-dashed border-border px-3 text-muted-foreground outline-none transition-[border-color,color] hover:border-foreground/30 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40",
-                )}
-              >
-                <Plus className="size-3.5" />
-                {t("dashboard.intentions.add")}
-              </button>
-            )
-          )}
+            {adding && canAdd && (
+              <ChipInput
+                key="add"
+                placeholder={t("dashboard.intentions.placeholder")}
+                keepOpen
+                onClose={() => setAdding(false)}
+                onSave={(title) => create.mutate(title)}
+              />
+            )}
+          </ChipRow>
 
           {intentions.length === 0 && !adding && !create.isPending && (
-            <p className="min-w-0 basis-full text-xs text-muted-foreground sm:basis-auto sm:flex-1 sm:py-1.5">{t("dashboard.intentions.emptyHint")}</p>
+            <p className="mt-1.5 text-xs text-muted-foreground">{t("dashboard.intentions.emptyHint")}</p>
           )}
         </div>
       )}

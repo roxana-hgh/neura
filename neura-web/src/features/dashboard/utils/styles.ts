@@ -19,6 +19,9 @@ export const TYPE = {
   figure: "text-2xl font-semibold leading-none tracking-tight tabular-nums",
 } as const;
 
+/** A pill in the hero's chip rows: a thumb-sized target on phones, compact on desktop. */
+export const CHIP = "inline-flex h-8 items-center rounded-full border text-xs lg:h-7";
+
 /** A labelled row of chips in the hero (habit check-ins, "These days"): label column, then the chips. */
-export const CHIP_ROW = "flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4";
-export const CHIP_ROW_LABEL = `flex shrink-0 items-center gap-1.5 pt-1.5 sm:w-24 ${TYPE.label}`;
+export const CHIP_ROW = "flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-4";
+export const CHIP_ROW_LABEL = `flex shrink-0 items-center gap-1.5 sm:w-24 sm:pt-1.5 ${TYPE.label}`;
