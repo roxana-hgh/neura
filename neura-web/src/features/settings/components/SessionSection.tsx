@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { authClient } from "@/lib/auth-client";
+import { forgetDailyBriefing } from "@/features/assistant/hooks/useDailyBriefing";
 import { detachPushOnSignOut } from "@/features/notifications/lib/push";
 import { Button } from "@/components/ui/button";
 import SettingsSection from "@/features/settings/components/SettingsSection";
@@ -18,6 +19,7 @@ function SessionSection() {
     try {
       await detachPushOnSignOut();
       await authClient.signOut();
+      forgetDailyBriefing();
       navigate("/login");
     } finally {
       setSigningOut(false);

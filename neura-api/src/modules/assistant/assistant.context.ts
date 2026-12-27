@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { startOfDay, endOfDay, addDays, subDays } from "date-fns";
+import { startOfDay, addDays, subDays } from "date-fns";
 import { currentStreak, groupEntriesByHabit, keyToStoredDate } from "@/modules/habits/habits.utils";
 import { listGoals } from "@/modules/goals/goals.service";
 import { listOccurrences } from "@/modules/events/events.service";
@@ -7,30 +7,41 @@ import { clip, localDateTime } from "@/modules/assistant/tools/tool.utils";
 
 // Snapshots of the user's data that are embedded in the assistant prompt.
 
-export async function buildTaskContext(userId: string) {
-  const now = new Date();
+const MAX_WEEK_TASKS = 15;
+const MAX_OVERDUE_TASKS = 6;
 
-  const [todayTasks, weekTasks] = await Promise.all([
+/** Today's tasks, the rest of the week and the latest overdue ones, with real ids. Days are the user's. */
+export async function buildTaskContext(userId: string, todayKey: string) {
+  const today = keyToStoredDate(todayKey);
+  const tomorrow = new Date(today.getTime() + 86_400_000);
+  const select = { id: true, title: true, priority: true, completed: true, dueDate: true, dueTime: true };
+
+  const [todayTasks, weekTasks, overdueTasks] = await Promise.all([
+    prisma.task.findMany({ where: { userId, dueDate: { gte: today, lt: tomorrow } }, orderBy: { priority: "desc" }, select }),
     prisma.task.findMany({
-      where: {
-        userId,
-        dueDate: { gte: startOfDay(now), lte: endOfDay(now) },
-      },
-      orderBy: { priority: "desc" },
-      select: { title: true, priority: true, completed: true, dueDate: true },
+      where: { userId, dueDate: { gte: tomorrow, lt: addDays(today, 8) }, completed: false },
+      orderBy: { dueDate: "asc" },
+      take: MAX_WEEK_TASKS,
+      select,
     }),
     prisma.task.findMany({
-      where: {
-        userId,
-        dueDate: { gte: startOfDay(now), lte: addDays(now, 7) },
-        completed: false,
-      },
-      orderBy: { dueDate: "asc" },
-      select: { title: true, priority: true, dueDate: true },
+      where: { userId, dueDate: { lt: today }, completed: false },
+      orderBy: { dueDate: "desc" },
+      take: MAX_OVERDUE_TASKS,
+      select,
     }),
   ]);
 
-  return { today: todayTasks, upcomingWeek: weekTasks };
+  // short on purpose: this is sent with every request
+  const brief = (t: (typeof todayTasks)[number]) => ({
+    id: t.id,
+    title: t.title,
+    priority: t.priority,
+    dueDate: t.dueDate!.toISOString().slice(0, 10),
+    dueTime: t.dueTime ?? undefined,
+    completed: t.completed || undefined,
+  });
+  return { today: todayTasks.map(brief), restOfWeek: weekTasks.map(brief), overdue: overdueTasks.map(brief) };
 }
 
 export async function buildHabitContext(userId: string) {
@@ -58,6 +69,7 @@ export async function buildHabitContext(userId: string) {
     const { doneToday, streak } = currentStreak(entriesByHabit.get(h.id) ?? new Set(), now);
 
     return {
+      id: h.id,
       title: h.title,
       doneToday,
       currentStreak: streak,
@@ -94,7 +106,7 @@ export async function buildWorkspaceContext(userId: string, todayKey: string, ti
       where: { userId, status: "active" },
       orderBy: { nextAt: "asc" },
       take: 4,
-      select: { title: true, nextAt: true },
+      select: { id: true, title: true, nextAt: true },
     }),
     prisma.reminder.count({ where: { userId, status: "active", nextAt: { lte: now } } }),
     prisma.brainstorm.count({ where: { userId, status: "inbox" } }),
@@ -132,10 +144,15 @@ export async function buildWorkspaceContext(userId: string, todayKey: string, ti
       endDate: g.endDate,
     })),
     moreGoals: Math.max(openGoals.length - 6, 0) || undefined,
-    reminders: { overdue: overdueReminders, next: reminders.map((r) => `${r.title} @ ${localDateTime(r.nextAt, timeZone)}`) },
+    reminders: { overdue: overdueReminders, next: reminders.map((r) => ({ id: r.id, title: r.title, at: localDateTime(r.nextAt, timeZone) })) },
     ...(events.length > 0 && {
-      eventsNext7Days: events.slice(0, 6).map((e) =>
-        `${e.title} @ ${e.allDay ? localDateTime(e.occurrenceStart, e.timeZone).slice(0, 10) : localDateTime(e.occurrenceStart, e.timeZone)}${e.location ? ` (${e.location})` : ""}`),
+      eventsNext7Days: events.slice(0, 8).map((e) => ({
+        id: e.id,
+        title: e.title,
+        start: localDateTime(e.occurrenceStart, e.timeZone).slice(0, e.allDay ? 10 : 16),
+        end: e.allDay ? undefined : localDateTime(e.occurrenceEnd, e.timeZone).slice(11),
+        location: e.location ?? undefined,
+      })),
     }),
     brainstormInbox: { count: inboxCount, latest: inbox.map((b) => clip(b.content.split("\n")[0], 60)) },
     ...(shoppingLists.length > 0 && {

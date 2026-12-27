@@ -78,6 +78,8 @@ const AREA_KEYWORDS: Record<ToolArea, RegExp> = {
 /** Quick actions that are known to need an area. */
 const MODE_AREAS: Partial<Record<string, ToolArea[]>> = {
   reschedule_overdue: ["task_details"],
+  review_overdue: ["task_details"],
+  find_time: ["events"],
   weekly_review: ["goals", "insights"],
   goal_coach: ["goals"],
   sort_brainstorms: ["brainstorms"],

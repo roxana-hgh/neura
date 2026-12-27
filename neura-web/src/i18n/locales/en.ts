@@ -86,7 +86,7 @@ const en = {
     notes: "Notes",
     focus: "Focus Mode",
     habits: "Habit Tracker",
-    assistant: "Chat with AI",
+    assistant: "Ask Neura",
     settings: "Settings",
     toggleSidebar: "Toggle Sidebar",
     homeLink: "Neura home",

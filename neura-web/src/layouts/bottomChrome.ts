@@ -8,7 +8,8 @@ const NO_DOCK_ROUTES = [/^\/note\//, /^\/notes\/add/];
 export const hidesDock = (pathname: string) => NO_DOCK_ROUTES.some((re) => re.test(pathname));
 
 /** The assistant page has its own composer, so the capture bar steps aside there. */
-export const showsCaptureBar = (pathname: string) => !hidesDock(pathname) && !/^\/assistant/.test(pathname);
+export const hasComposer = (pathname: string) => /^\/assistant/.test(pathname);
+export const showsCaptureBar = (pathname: string) => !hidesDock(pathname) && !hasComposer(pathname);
 
 /**
  * Space kept free under the page content, as the CSS variable `--dock-space`:
@@ -20,6 +21,9 @@ export const DOCK_SPACE_CLASS =
 
 /** Height of the capture bar (with its gap), added to the toasts' offset where the bar shows. */
 export const CAPTURE_SPACE_CLASS = "[--capture-space:4rem]";
+
+/** The same for the assistant page's composer. */
+export const COMPOSER_SPACE_CLASS = "[--capture-space:7.5rem]";
 
 /** Marks the capture bar, so the dock can hide while the user types in it (phones). */
 export const CAPTURE_BAR_ATTR = "data-capture-bar";

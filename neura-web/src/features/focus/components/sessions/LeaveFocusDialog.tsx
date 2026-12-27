@@ -10,10 +10,12 @@ import { useTranslation } from "react-i18next";
 interface Props {
   blocker: Blocker;
   timer: FocusTimerControls;
+  /** The task it was for */
+  defaultName?: string;
 }
 
 /** Shown when the user navigates away from /focus while a session is in progress. */
-function LeaveFocusDialog({ blocker, timer }: Props) {
+function LeaveFocusDialog({ blocker, timer, defaultName }: Props) {
   const { t } = useTranslation();
   const { mutateAsync: createSession, isPending } = useCreateFocusSession();
   const open = blocker.state === "blocked";
@@ -25,7 +27,7 @@ function LeaveFocusDialog({ blocker, timer }: Props) {
     if (!timer.startTime) return;
     try {
       await createSession({
-        name: defaultSessionName(timer.startTime),
+        name: defaultName ?? defaultSessionName(timer.startTime),
         duration: timer.elapsedSeconds,
         startTime: timer.startTime.toISOString(),
         endTime: new Date().toISOString(),

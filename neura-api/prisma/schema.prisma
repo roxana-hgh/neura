@@ -44,6 +44,7 @@ model User {
   events                Event[]
   shoppingLists         ShoppingList[]
   shoppingItems         ShoppingItem[]
+  conversations         Conversation[]
 
   pushSubscriptions    PushSubscription[]
   notificationSettings NotificationSettings?
@@ -566,4 +567,50 @@ model ShoppingItem {
 
   @@index([listId, checked])
   @@index([userId, name])
+}
+
+// ── Assistant ──────────────────────────────────────────────────────────
+
+/// A chat with the assistant. History of interactions only; things worth keeping live in notes, tasks…
+model Conversation {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  /// Records the user removed from this chat's context: never sent to the model again
+  excludedIds String[] @default([])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  messages  ConversationMessage[]
+  proposals AssistantProposal[]
+
+  @@index([userId, updatedAt])
+}
+
+model ConversationMessage {
+  id             String       @id @default(cuid()) // user messages: the client's id, so a resend is recognised
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String // user | assistant
+  content        String
+  data           Json? // MessageData in assistant.types.ts (actions, activities, sources, proposalId, capture…)
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+/// Changes the assistant prepared for approval. Nothing in it is applied until the user approves it.
+model AssistantProposal {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  status         String       @default("draft") // draft | executing | completed | partial | failed | rejected
+  title          String
+  summary        String?
+  operations     Json // Operation[] in assistant.types.ts, each with its own status
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([conversationId, createdAt])
 }

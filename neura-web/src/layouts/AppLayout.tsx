@@ -7,7 +7,9 @@ import NotificationWatcher from "@/features/notifications/components/Notificatio
 import GlobalSearch from "@/features/search/components/GlobalSearch";
 import MobileDock from "@/layouts/MobileDock";
 import CaptureBar from "@/layouts/CaptureBar";
-import { CAPTURE_SPACE_CLASS, DOCK_SPACE_CLASS, hidesDock, showsCaptureBar } from "@/layouts/bottomChrome";
+import {
+  CAPTURE_SPACE_CLASS, COMPOSER_SPACE_CLASS, DOCK_SPACE_CLASS, hasComposer, hidesDock, showsCaptureBar,
+} from "@/layouts/bottomChrome";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -29,6 +31,7 @@ function AppLayout() {
           "group/app flex min-h-svh w-full min-w-0 flex-col",
           !hidesDock(pathname) && DOCK_SPACE_CLASS,
           captureBar && CAPTURE_SPACE_CLASS,
+          hasComposer(pathname) && COMPOSER_SPACE_CLASS,
         )}
       >
         <Header />

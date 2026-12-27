@@ -26,6 +26,7 @@ const focus: typeof en = {
   timer: {
     endsAt: "پایان ساعت {{time}}",
     focused: "{{duration}} تمرکز",
+    workingOn: "روی این کار می‌کنی",
     pickLength: "مدت را انتخاب کن و شروع کن",
     reset: "از نو",
     pause: "توقف",
@@ -36,6 +37,12 @@ const focus: typeof en = {
     minutesLess: "{{count}} دقیقه کمتر",
     minutesMore: "{{count}} دقیقه بیشتر",
     lengthLabel: "مدت جلسه به دقیقه",
+  },
+  weekly: {
+    title: "تمرکز و عادت‌ها",
+    minutesThisWeek: "{{count}} دقیقه تمرکز در این هفته",
+    focusMinutes: "تمرکز (دقیقه)",
+    habitPercent: "عادت‌ها ٪",
   },
   overview: {
     today: "امروز",

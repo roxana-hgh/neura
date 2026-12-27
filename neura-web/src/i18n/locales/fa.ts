@@ -87,7 +87,7 @@ const fa: Messages = {
     notes: "یادداشت‌ها",
     focus: "حالت تمرکز",
     habits: "عادت‌ها",
-    assistant: "گفتگو با هوش مصنوعی",
+    assistant: "از Neura بپرس",
     settings: "تنظیمات",
     toggleSidebar: "باز و بسته کردن منو",
     homeLink: "خانه Neura",

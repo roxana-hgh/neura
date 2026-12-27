@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
+import { forgetDailyBriefing } from "@/features/assistant/hooks/useDailyBriefing";
 import { detachPushOnSignOut } from "@/features/notifications/lib/push";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -22,6 +23,7 @@ function ProfileMenu() {
   const handleLogout = async () => {
     await detachPushOnSignOut();
     await authClient.signOut();
+    forgetDailyBriefing();
     navigate("/login");
   };
 

@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import FocusTimer from "@/features/focus/components/timer/FocusTimer";
 import FocusOverview from "@/features/focus/components/sessions/FocusOverview";
 import SessionSaveDialog from "@/features/focus/components/sessions/SessionSaveDialog";
 import SessionHistory from "@/features/focus/components/sessions/SessionHistory";
 import LeaveFocusDialog from "@/features/focus/components/sessions/LeaveFocusDialog";
 import { useFocusTimer } from "@/features/focus/hooks/useFocusTimer";
+import WeeklyOverviewChart from "@/features/focus/components/sessions/WeeklyOverviewChart";
+import { useTask } from "@/features/tasks/hooks/useTasks";
 import { useLeaveGuard } from "@/features/focus/hooks/useLeaveGuard";
 import type { CompletedFocusSession } from "@/features/focus/types/focusSession";
 import { formatClock } from "@/features/focus/utils/time";
@@ -22,6 +25,9 @@ function FocusSession() {
   const timer = useFocusTimer(setPendingSession);
   const blocker = useLeaveGuard(timer.hasProgress);
   const { toggle } = timer;
+  // ?task=<id>: what this session is for; it names the session when it is saved
+  const [params] = useSearchParams();
+  const { data: task } = useTask(params.get("task"));
 
   // Space starts / pauses
   useEffect(() => {
@@ -51,7 +57,13 @@ function FocusSession() {
         <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-linear-to-b from-primary/5 to-transparent" />
         <header className="relative mb-6 text-center sm:mb-8">
           <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{t("focus.title")}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t("focus.subtitle")}</p>
+          {task ? (
+            <p className="mx-auto mt-1 max-w-md text-sm text-pretty text-muted-foreground">
+              {t("focus.timer.workingOn")} <span dir="auto" className="font-medium text-foreground">{task.title}</span>
+            </p>
+          ) : (
+            <p className="mt-1 text-sm text-muted-foreground">{t("focus.subtitle")}</p>
+          )}
         </header>
         <div className="relative">
           <FocusTimer timer={timer} />
@@ -59,10 +71,11 @@ function FocusSession() {
       </section>
 
       <FocusOverview />
+      <WeeklyOverviewChart />
       <SessionHistory />
 
-      <SessionSaveDialog pendingSession={pendingSession} onClose={() => setPendingSession(null)} />
-      <LeaveFocusDialog blocker={blocker} timer={timer} />
+      <SessionSaveDialog defaultName={task?.title} pendingSession={pendingSession} onClose={() => setPendingSession(null)} />
+      <LeaveFocusDialog defaultName={task?.title} blocker={blocker} timer={timer} />
     </div>
   );
 }

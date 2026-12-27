@@ -57,7 +57,7 @@ export const NOTE_TOOLS = [
       },
       {
         name: "delete_note",
-        description: "Permanently delete a note. Only after the user confirmed it in this chat.",
+        description: "Permanently delete a note. Shown to the user for approval first.",
         parameters: {
           type: "object",
           properties: { noteId: { type: "string" } },

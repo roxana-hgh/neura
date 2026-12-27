@@ -9,41 +9,45 @@ import type { Task } from "@/features/tasks/types/task";
 import AddNewTask from "@/features/tasks/components/AddTask";
 import TaskDetail from "@/features/tasks/components/TaskDetail";
 import { useHabits } from "@/features/habits/hooks/useHabits";
-import HabitHeatmapCard from "@/features/habits/components/HabitHeatmapCard";
+import { useGoals } from "@/features/goals/hooks/useGoals";
 import type { CalendarEvent, EventOccurrence } from "@/features/events/types/event";
 import { EventDetailsDialog } from "@/features/events/components/EventDetailsDialog";
 import { EventFormDialog } from "@/features/events/components/EventFormDialog";
-import { useDashboardAgenda } from "@/features/dashboard/hooks/useDashboardAgenda";
-import AIBriefing from "@/features/dashboard/components/AIBriefing";
-import DashboardHero from "@/features/dashboard/components/DashboardHero";
-import TodayStats from "@/features/dashboard/components/TodayStats";
-import TodayTimeline from "@/features/dashboard/components/TodayTimeline";
+import { stateOf, useDashboardAgenda } from "@/features/dashboard/hooks/useDashboardAgenda";
+import { eventsAhead, habitsOfToday } from "@/features/dashboard/utils/agenda";
+import TodayHeader, { type Glance } from "@/features/dashboard/components/TodayHeader";
+import DailyBriefing from "@/features/dashboard/components/DailyBriefing";
 import PriorityTasks from "@/features/dashboard/components/PriorityTasks";
-import UpcomingCard from "@/features/dashboard/components/UpcomingCard";
-import LifeReminders from "@/features/dashboard/components/LifeReminders";
-import ActiveLists from "@/features/dashboard/components/ActiveLists";
-import GoalsCard from "@/features/dashboard/components/GoalsCard";
-import WeeklyOverviewChart from "@/features/dashboard/components/WeeklyOverviewChart";
+import TodayTimeline from "@/features/dashboard/components/TodayTimeline";
+import HabitsToday from "@/features/dashboard/components/HabitsToday";
+import Upcoming from "@/features/dashboard/components/Upcoming";
+import GoalsOverview from "@/features/dashboard/components/GoalsOverview";
+import QuickAccess from "@/features/dashboard/components/QuickAccess";
 
-function getGreetingKey() {
-  const hour = new Date().getHours();
+function getGreetingKey(hour: number) {
   if (hour >= 5 && hour < 12) return "dashboard.greeting.morning";
   if (hour >= 12 && hour < 17) return "dashboard.greeting.afternoon";
   if (hour >= 17 && hour < 21) return "dashboard.greeting.evening";
   return "dashboard.greeting.night";
 }
 
+/** Today: what's happening, what deserves attention, and what to do next. */
 function Dashboard() {
   const { t } = useTranslation();
   const { data: session } = useSession();
   const agenda = useDashboardAgenda();
-  const { summary, timeline, now, loading } = agenda;
-  const { data: habitsData, isPending: habitsPending } = useHabits("week", now);
+  const { now, timeline, priorities, tasks, tasksState, eventsState, remindersState } = agenda;
+  const habitsQuery = useHabits("week", now);
+  const habitsState = stateOf(habitsQuery);
+  const habits = habitsOfToday(habitsQuery.data);
+  const goalsQuery = useGoals(false);
+  const goalsState = stateOf(goalsQuery);
+  const goals = goalsQuery.data ?? [];
 
-  // one task / event dialog for every card, read from the live data so it updates after edits
+  // one task / event dialog for every section, read from the live data so it updates after edits
   const [taskOpen, setTaskOpen] = useState(false);
   const [taskId, setTaskId] = useState<Task["id"] | null>(null);
-  const selectedTask = agenda.tasks.find((task) => task.id === taskId);
+  const selectedTask = tasks.find((task) => task.id === taskId);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [detailsOf, setDetailsOf] = useState<EventOccurrence | null>(null);
   const [eventFormOpen, setEventFormOpen] = useState(false);
@@ -68,90 +72,49 @@ function Dashboard() {
   };
 
   const firstName = session?.user.name?.split(" ")[0];
+  const greeting = t(getGreetingKey(now.getHours()));
 
-  const agendaLoading = loading.tasks || loading.events || loading.reminders;
+  // open tasks still due today; events on now or still to come; habits checked in
+  const dueToday = priorities.filter((p) => p.reason === "today").length;
+  const eventsLeft = eventsAhead(timeline, now).length + timeline.allDay.length;
+  const habitsDone = habits.filter((h) => h.doneToday).length;
+  const glance: Glance[] = [];
+  if (dueToday) glance.push({ key: "tasks", text: t("dashboard.glance.tasks", { count: dueToday }), hint: t("dashboard.glance.tasksHint"), to: "/tasks" });
+  if (eventsLeft) glance.push({ key: "events", text: t("dashboard.glance.events", { count: eventsLeft }), hint: t("dashboard.glance.eventsHint"), to: "/calendar" });
+  if (habits.length) glance.push({ key: "habits", text: t("dashboard.glance.habits", { done: habitsDone, total: habits.length }), hint: t("dashboard.glance.habitsHint"), to: "/habits" });
 
-  // One 12-column grid for the whole page, so every card's edges and gutters line up.
+  const known = [tasksState, eventsState].every((s) => !s.failed);
+  const hasContent = tasks.some((task) => !task.completed) || timeline.items.length + timeline.allDay.length + agenda.upcoming.length + habits.length > 0 || goals.some((g) => g.status === "active");
+
   return (
-    <div className="grid grid-cols-1 gap-3 pb-20 md:grid-cols-12 md:gap-4">
-      {/* Today's focus, with the AI read of the day beside it */}
-      <DashboardHero
-        title={
-          firstName
-            ? t("dashboard.greeting.withName", { greeting: t(getGreetingKey()), name: firstName })
-            : t(getGreetingKey())
-        }
+    <div className="space-y-4">
+      <TodayHeader
+        greeting={firstName ? t("dashboard.greeting.withName", { greeting, name: firstName }) : greeting}
         date={format(now, "EEEE, MMMM d")}
-        summary={summary}
-        timeline={timeline}
-        now={now}
-        habits={habitsData}
-        loading={{ tasks: loading.tasks, agenda: agendaLoading, habits: habitsPending }}
-        onOpenTask={openTask}
-        onOpenEvent={openEvent}
+        glance={glance}
+        loading={tasksState.loading || eventsState.loading || habitsState.loading}
+        quiet={known ? t("dashboard.glance.quiet") : null}
         actions={
           <>
-            <AddNewTask
-              trigger={
-                <Button type="button" size="sm">
-                  <Plus /> {t("dashboard.newTask")}
-                </Button>
-              }
-            />
+            <AddNewTask trigger={<Button type="button" size="sm"><Plus /> {t("dashboard.newTask")}</Button>} />
             <Button asChild size="sm" variant="outline">
-              <Link to="/focus">
-                <Timer /> {t("dashboard.focus")}
-              </Link>
+              <Link to="/focus"><Timer /> {t("dashboard.focus")}</Link>
             </Button>
           </>
         }
-        className="md:col-span-12 lg:col-span-8"
-      />
-      <AIBriefing className="md:col-span-12 lg:col-span-4" />
-
-      {/* The day's numbers */}
-      <TodayStats
-        summary={summary}
-        timeline={timeline}
-        now={now}
-        habits={habitsData}
-        loading={{ tasks: loading.tasks, agenda: agendaLoading, habits: habitsPending }}
-        className="md:col-span-12"
       />
 
-      {/* Today in detail: the clock, and what needs doing */}
-      <TodayTimeline
-        timeline={timeline}
-        now={now}
-        isLoading={agendaLoading}
-        onOpenTask={openTask}
-        onOpenEvent={openEvent}
-        onAddEvent={addEvent}
-        className="md:col-span-7"
-      />
-      <PriorityTasks items={agenda.priority} isLoading={loading.tasks} className="md:col-span-5" />
+      <DailyBriefing agenda={agenda} goals={goals} goalsReady={!goalsState.loading && !habitsState.loading} hasContent={hasContent} onOpenTask={openTask} onOpenEvent={openEvent} />
 
-      {/* The coming days, and life admin */}
-      <UpcomingCard
-        days={agenda.upcoming}
-        isLoading={loading.tasks || loading.events}
-        onOpenTask={openTask}
-        onOpenEvent={openEvent}
-        className="md:col-span-6"
-      />
-      <LifeReminders
-        items={agenda.life}
-        isLoading={loading.tasks || loading.reminders}
-        onOpenTask={openTask}
-        className="md:col-span-6"
-      />
-
-      <ActiveLists tasks={agenda.tasks} className="md:col-span-12" />
-
-      {/* The longer view: goals, habits, focus */}
-      <GoalsCard className="md:col-span-6 lg:col-span-4" />
-      <HabitHeatmapCard className="md:col-span-6 lg:col-span-4" />
-      <WeeklyOverviewChart className="md:col-span-12 lg:col-span-4" />
+      {/* One grid: the cards of a row share their top and bottom edge. A single column below lg, in this order */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-12 [&>*]:lg:col-span-5 [&>*:nth-child(odd)]:lg:col-span-7 [&>*:last-child:nth-child(odd)]:lg:col-span-12">
+        <PriorityTasks items={priorities} shown={agenda.shown} hasTasks={tasks.some((task) => !task.completed)} state={tasksState} now={now} onOpenTask={openTask} />
+        <TodayTimeline timeline={timeline} now={now} state={eventsState} onOpenTask={openTask} onOpenEvent={openEvent} onAddEvent={addEvent} />
+        <HabitsToday data={habitsQuery.data} state={habitsState} />
+        <Upcoming items={agenda.upcoming} states={[eventsState, tasksState, remindersState]} onOpenTask={openTask} onOpenEvent={openEvent} />
+        <GoalsOverview goals={goals} state={goalsState} />
+        <QuickAccess tasks={tasks} />
+      </div>
 
       {selectedTask && <TaskDetail task={selectedTask} open={taskOpen} onOpenChange={setTaskOpen} />}
       <EventDetailsDialog open={detailsOpen} onOpenChange={setDetailsOpen} occurrence={detailsOf} onEdit={editEvent} />

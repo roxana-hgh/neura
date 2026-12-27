@@ -5,7 +5,9 @@ import { api } from "@/lib/api";
 import i18n, { currentLanguage } from "@/i18n/i18n";
 import { TOOL_ACTIONS } from "@/features/assistant/lib/toolActions";
 import { toCommitItem } from "@/features/assistant/lib/captureKinds";
-import type { ToolAction } from "@/features/assistant/hooks/useAssistant";
+import { conversationKey, fetchConversation, refreshConversationList } from "@/features/assistant/hooks/useConversations";
+import { useAssistantStore } from "@/features/assistant/stores/assistantStore";
+import type { ToolAction } from "@/features/assistant/types/agent";
 import type { CaptureItem, CaptureParseResponse } from "@/features/assistant/types/capture";
 
 export interface ParsedCapture {
@@ -18,12 +20,14 @@ export interface ParsedCapture {
 export const captureErrorMessage = (error: any): string =>
   error?.response?.data?.message ?? i18n.t("assistant.capture.failed");
 
+/** English weekday and time, so the model can resolve "on Friday" */
+const captureClock = () => format(new Date(), "EEEE, yyyy-MM-dd HH:mm", { locale: enUS });
+
 /** One small AI call: free text → typed items for the user to check. Nothing is saved yet. */
 export async function requestParse(text: string): Promise<ParsedCapture> {
   const { data } = await api.post<CaptureParseResponse>("/capture/parse", {
     text,
-    // English weekday so the model can resolve "on Friday"
-    clientDate: format(new Date(), "EEEE, yyyy-MM-dd HH:mm", { locale: enUS }),
+    clientDate: captureClock(),
     language: currentLanguage(),
   });
   return { ask: data.ask, items: data.items.map((item) => ({ ...item, key: crypto.randomUUID() })) };
@@ -31,6 +35,33 @@ export async function requestParse(text: string): Promise<ParsedCapture> {
 
 export function useParseCapture() {
   return useMutation({ mutationFn: requestParse });
+}
+
+/** Capture inside a conversation: the cards become a message in it. `ask` = it was a question after all. */
+export function useCaptureInChat() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ text, conversationId }: { text: string; conversationId: string | null }) => {
+      const { data } = await api.post<{ ask: true } | { ask: false; conversationId: string }>("/assistant/capture", {
+        messageId: crypto.randomUUID(),
+        conversationId: conversationId ?? undefined,
+        text,
+        clientDate: captureClock(),
+        language: currentLanguage(),
+      });
+      if (!data.ask) {
+        const id = data.conversationId;
+        await queryClient.fetchQuery({ queryKey: conversationKey(id), queryFn: () => fetchConversation(id) });
+      }
+      return data;
+    },
+    onSuccess: (data, { conversationId }) => {
+      if (data.ask) return;
+      const { conversationId: open, openConversation } = useAssistantStore.getState();
+      if (open === conversationId) openConversation(data.conversationId);
+      refreshConversationList(queryClient);
+    },
+  });
 }
 
 /** Saves the checked items (no AI). Returns one action per item, in the assistant's ToolAction shape. */

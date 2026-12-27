@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { CaptureItemCard } from "@/features/assistant/components/capture/CaptureItemCard";
 import { ActionBadge } from "@/features/assistant/components/ActionBadge";
 import { captureErrorMessage, useCommitCapture } from "@/features/assistant/hooks/useCapture";
-import type { ToolAction } from "@/features/assistant/hooks/useAssistant";
+import type { ToolAction } from "@/features/assistant/types/agent";
 import type { CaptureItem } from "@/features/assistant/types/capture";
 
 interface CaptureReviewProps {

@@ -34,7 +34,7 @@ const MEASURE_ONLY = "invisible absolute start-0 top-0";
 
 /**
  * Chips kept to one line (two while the dashboard is a single column), the rest behind a "4 more" chip,
- * so the hero keeps its height however many habits or focuses there are.
+ * so its section keeps its height however many there are.
  */
 export default function ChipRow({ children, trailing, forceOpen = false }: Props) {
   const { t } = useTranslation();

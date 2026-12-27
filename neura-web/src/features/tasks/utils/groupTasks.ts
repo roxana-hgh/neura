@@ -1,6 +1,6 @@
 import { differenceInCalendarDays, startOfDay } from "date-fns";
 import type { Task } from "@/features/tasks/types/task";
-import { compareDueTime } from "@/features/tasks/utils/dueDate";
+import { compareDueTime, dueDay } from "@/features/tasks/utils/dueDate";
 import i18n from "@/i18n/i18n";
 
 export type TaskViewMode = "sorted" | "grouped" | "custom";
@@ -39,7 +39,7 @@ function byPosition(a: Task, b: Task) {
 
 /** Calendar days between today and the task's due date (negative = overdue). */
 function daysUntilDue(task: Task, today: Date) {
-  return differenceInCalendarDays(startOfDay(new Date(task.due_date!)), today);
+  return differenceInCalendarDays(dueDay(task)!, today);
 }
 
 /**

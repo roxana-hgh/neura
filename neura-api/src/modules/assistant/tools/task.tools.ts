@@ -133,7 +133,7 @@ export const TASK_DETAIL_TOOLS = [
       {
         name: "bulk_update_tasks",
         description:
-          "Apply one change to many tasks in a single call. Only after the user agreed to the change.",
+          "Apply one change to many tasks in a single call. Shown to the user for approval first.",
         parameters: {
           type: "object",
           properties: {

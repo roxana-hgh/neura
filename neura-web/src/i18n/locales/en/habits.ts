@@ -78,15 +78,6 @@ const habits = {
     thisWeek: "This week",
     streak: "{{count}}d streak",
   },
-  card: {
-    title: "Habits this week",
-    vsLastWeek: "vs last week",
-    empty: "No habits yet",
-    emptyHint: "Start with something small. Tiny daily wins add up.",
-    create: "Create a habit",
-    more_one: "+{{count}} more habit",
-    more_other: "+{{count}} more habits",
-  },
   header: {
     week: "Week",
     month: "Month",

@@ -1,28 +1,60 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { ChatMessage } from "@/features/assistant/hooks/useAssistant";
+import type { Run } from "@/features/assistant/lib/agentState";
+
+/** A request that never got an answer from the server; kept so the user can send it again. */
+export interface FailedRun {
+  run: Run;
+  message: string;
+}
 
 interface AssistantStoreState {
-  /** Owner of the conversation, so a different account never sees it */
+  /** Owner of the state below, so a different account never sees it */
   userId: string | null;
-  messages: ChatMessage[];
-  setMessages: (updater: (prev: ChatMessage[]) => ChatMessage[]) => void;
+  /** The open conversation; null = a new one */
+  conversationId: string | null;
+  /** Unsent text, kept while moving around the app */
+  draft: string;
+  /** The context panel beside the conversation (wide screens) */
+  contextOpen: boolean;
+  /** The answer whose sources the panel shows; null = the latest */
+  focusedMessageId: string | null;
+  /** Task opened from an answer, shown in its own dialog */
+  openTaskId: string | null;
+  run: Run | null;
+  failed: FailedRun | null;
+  openConversation: (id: string | null) => void;
+  setDraft: (draft: string) => void;
+  setContextOpen: (open: boolean) => void;
+  focusMessage: (id: string | null) => void;
+  openTask: (id: string | null) => void;
   resetFor: (userId: string | null) => void;
 }
 
-// Client-only chat transcript: survives page navigation and reloads within the tab
+/** UI state of the assistant. Conversations themselves are server data (`useConversation`). */
 export const useAssistantStore = create<AssistantStoreState>()(
   persist(
     (set) => ({
       userId: null,
-      messages: [],
-      setMessages: (updater) => set((s) => ({ messages: updater(s.messages) })),
-      resetFor: (userId) => set({ userId, messages: [] }),
+      conversationId: null,
+      draft: "",
+      contextOpen: true,
+      focusedMessageId: null,
+      openTaskId: null,
+      run: null,
+      failed: null,
+      openConversation: (conversationId) => set({ conversationId, focusedMessageId: null, failed: null }),
+      setDraft: (draft) => set({ draft }),
+      setContextOpen: (contextOpen) => set({ contextOpen }),
+      focusMessage: (focusedMessageId) => set({ focusedMessageId }),
+      openTask: (openTaskId) => set({ openTaskId }),
+      resetFor: (userId) => set({ userId, conversationId: null, draft: "", focusedMessageId: null, openTaskId: null, run: null, failed: null }),
     }),
     {
-      name: "neura-assistant-chat",
+      name: "neura-assistant",
       storage: createJSONStorage(() => sessionStorage),
-      partialize: ({ userId, messages }) => ({ userId, messages }),
+      // a run lives on the server; after a reload its answer comes with the conversation
+      partialize: ({ userId, conversationId, draft, contextOpen }) => ({ userId, conversationId, draft, contextOpen }),
     },
   ),
 );

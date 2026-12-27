@@ -1,6 +1,6 @@
 import { differenceInCalendarDays, format, isThisYear, startOfDay, subDays } from "date-fns";
 import type { Task } from "@/features/tasks/types/task";
-import { isPastDue } from "@/features/tasks/utils/dueDate";
+import { dueDay, isPastDue } from "@/features/tasks/utils/dueDate";
 import { formatDueTime } from "@/lib/time";
 import i18n from "@/i18n/i18n";
 
@@ -22,7 +22,7 @@ export function getDueInfo(task: Task, now = new Date()): DueInfo {
 }
 
 function getDueDayInfo(task: Task, dueDate: string, now: Date): DueInfo {
-  const due = startOfDay(new Date(dueDate));
+  const due = dueDay({ due_date: dueDate })!;
   const days = differenceInCalendarDays(due, startOfDay(now));
   const date = format(due, isThisYear(due) ? "MMM d" : "MMM d, yyyy");
 
@@ -62,7 +62,7 @@ export function getTaskStats(tasks: Task[], now = new Date()): TaskStats {
     }
     stats.open++;
     if (!t.due_date) continue;
-    const days = differenceInCalendarDays(startOfDay(new Date(t.due_date)), today);
+    const days = differenceInCalendarDays(dueDay(t)!, today);
     if (days === 0) stats.dueToday++;
     else if (days < 0) stats.overdue++;
   }

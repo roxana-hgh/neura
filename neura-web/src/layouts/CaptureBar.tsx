@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowUp, Sparkles, X } from "lucide-react";
+import { ArrowUp, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/lib/toast";
@@ -9,8 +9,9 @@ import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { useAssistant } from "@/features/assistant/hooks/useAssistant";
 import { captureErrorMessage, useParseCapture } from "@/features/assistant/hooks/useCapture";
 import { looksLikeQuestion } from "@/features/assistant/lib/captureKinds";
+import { NeuraSignal } from "@/features/assistant/components/NeuraSignal";
 import { CaptureReview } from "@/features/assistant/components/capture/CaptureReview";
-import type { ToolAction } from "@/features/assistant/hooks/useAssistant";
+import type { ToolAction } from "@/features/assistant/types/agent";
 import type { CaptureItem } from "@/features/assistant/types/capture";
 import { CAPTURE_BAR_ATTR, showsCaptureBar } from "@/layouts/bottomChrome";
 
@@ -98,9 +99,7 @@ function CaptureBar() {
         {review && (
           <div className="absolute inset-x-3 bottom-full mb-2 flex max-h-[min(65dvh,34rem)] flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-xl shadow-black/10 animate-in fade-in slide-in-from-bottom-2 duration-200 dark:shadow-black/40">
             <div className="flex items-start gap-2.5 border-b border-border/70 px-3.5 py-2.5">
-              <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Sparkles className="size-3.5" />
-              </span>
+              <NeuraSignal className="mt-0.5" />
               <p className="min-w-0 flex-1 text-sm">
                 <span className="font-medium">{t("assistant.capture.sortedInto", { count: review.items.length })}</span>{" "}
                 <span className="text-muted-foreground">{t("assistant.capture.check")}</span>
@@ -125,7 +124,7 @@ function CaptureBar() {
         {parse.isPending && !review && (
           <div className="absolute inset-x-3 bottom-full mb-2 flex justify-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-popover px-3 py-1.5 text-xs shadow-md animate-in fade-in slide-in-from-bottom-1">
-              <Sparkles className="size-3.5 animate-pulse text-primary" />
+              <NeuraSignal state="understanding" className="size-4" />
               <span className="text-shimmer">{t("assistant.capture.sorting")}</span>
             </span>
           </div>
@@ -138,9 +137,9 @@ function CaptureBar() {
           }}
           className="flex items-end gap-1 rounded-3xl border border-border bg-card/95 p-1.5 shadow-lg shadow-black/6 backdrop-blur-xl transition-[border-color,box-shadow] focus-within:border-foreground/20 focus-within:shadow-xl dark:bg-card/85 dark:shadow-black/40"
         >
-          <Button asChild variant="ghost" size="icon-lg" className="shrink-0 text-primary hover:text-primary">
+          <Button asChild variant="ghost" size="icon-lg" className="shrink-0">
             <Link to="/assistant" aria-label={t("assistant.capture.openAssistant")} title={t("assistant.capture.openAssistant")}>
-              <Sparkles />
+              <NeuraSignal className="size-5" />
             </Link>
           </Button>
           <textarea

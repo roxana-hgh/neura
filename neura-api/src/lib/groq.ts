@@ -33,7 +33,6 @@ const DEFAULT_COOLDOWN_MS = 15_000;
 const MAX_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const BAD_KEY_COOLDOWN_MS = 10 * 60_000;
 const APPROX_TOKEN_WARN = 6000; // warn when a single request nears the 8K TPM cap
-const BUSY_AFTER_ACTIONS_REPLY = "I made the changes shown below, but couldn't finish my reply just now.";
 
 // ---------- Errors ----------
 
@@ -54,6 +53,13 @@ export class AssistantBusyError extends Error {
   constructor(retryAfterSec: number) {
     super(`All assistant models are busy. Retry in ~${retryAfterSec}s`);
     this.retryAfterSec = retryAfterSec;
+  }
+}
+
+/** The caller's signal was aborted (the user pressed Stop). */
+export class AssistantCancelledError extends Error {
+  constructor() {
+    super("Cancelled");
   }
 }
 
@@ -91,12 +97,6 @@ type GroqMessage =
   | { role: "system" | "user"; content: string }
   | { role: "assistant"; content: string | null; tool_calls?: ToolCall[] }
   | { role: "tool"; tool_call_id: string; content: string };
-
-export interface ToolExecutedAction {
-  name: string;
-  args: any;
-  result: any;
-}
 
 // ---------- Helpers ----------
 
@@ -137,6 +137,9 @@ interface CallOptions {
   maxTokens?: number;
   temperature?: number;
   json?: boolean;
+  signal?: AbortSignal;
+  /** Leave out the scarce fallback models (nice-to-have calls) */
+  groqOnly?: boolean;
 }
 
 async function callGroqModel(
@@ -168,15 +171,20 @@ async function callGroqModel(
         ...(provider === "groq" && model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
         ...(tools?.length ? { tools, tool_choice: toolChoice } : {}),
       }),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: AbortSignal.any([AbortSignal.timeout(REQUEST_TIMEOUT_MS), ...(options.signal ? [options.signal] : [])]),
     });
   } catch (err) {
+    if (options.signal?.aborted) throw new AssistantCancelledError();
     // Network error or timeout
     throw new RetryableModelError(`${model} network/timeout: ${(err as Error).message}`, 5_000);
   }
 
   if (res.ok) {
-    const data: any = await res.json();
+    // the time limit also covers reading the answer
+    const data: any = await res.json().catch((err: Error) => {
+      if (options.signal?.aborted) throw new AssistantCancelledError();
+      throw new RetryableModelError(`${model} unreadable answer: ${err.message}`, 5_000);
+    });
     // OpenRouter can answer 200 with only an error inside
     if (!data.choices?.length) throw new RetryableModelError(`${model} returned no answer`, 5_000);
     return data;
@@ -223,7 +231,7 @@ async function callGroqWithFallback(
 ) {
   for (const spec of order) {
     const model = spec.id;
-    if (isCoolingDown(model)) continue;
+    if (isCoolingDown(model) || (options?.groqOnly && spec.provider !== "groq")) continue;
 
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -262,10 +270,12 @@ export async function runJsonCompletion({
   systemPrompt,
   userPrompt,
   maxTokens = 700,
+  groqOnly,
 }: {
   systemPrompt: string;
   userPrompt: string;
   maxTokens?: number;
+  groqOnly?: boolean;
 }): Promise<unknown> {
   const messages: GroqMessage[] = [
     { role: "system", content: systemPrompt },
@@ -275,8 +285,9 @@ export async function runJsonCompletion({
     maxTokens,
     temperature: 0.1,
     json: true,
+    groqOnly,
   });
-  console.log(`[capture] ${modelUsed} tokens=${data.usage?.total_tokens ?? "?"}`);
+  console.log(`[json] ${modelUsed} tokens=${data.usage?.total_tokens ?? "?"}`);
 
   const text = cleanReply(data.choices?.[0]?.message?.content ?? "")
     .replace(/^```(?:json)?\s*|\s*```$/g, "");
@@ -287,11 +298,19 @@ export async function runJsonCompletion({
   }
 }
 
+/**
+ * The tool loop of one turn. Returns the model's reply ("" when it had nothing to say). Tool results
+ * are the caller's to keep: when this throws (busy, cancelled), whatever already ran has still happened.
+ */
 export async function runAssistantTurn({
   systemPrompt,
   userPrompt,
   getTools,
   executeTool,
+  onRound,
+  finishedReply,
+  objection,
+  signal,
   maxToolRounds = 6,
 }: {
   systemPrompt: string;
@@ -299,18 +318,26 @@ export async function runAssistantTurn({
   /** Read before every round: a tool call can make more tools available for the next one. */
   getTools: () => any[];
   executeTool: (name: string, args: any) => Promise<any>;
+  /** Called before each model call */
+  onRound?: (round: number) => void;
+  /** Checked after a round's tools ran: a text ends the turn without another model call */
+  finishedReply?: () => string | null;
+  /** What is wrong with a final reply, if anything; the model gets one chance to put it right */
+  objection?: (reply: string) => string | null;
+  signal?: AbortSignal;
   maxToolRounds?: number;
-}): Promise<{ reply: string; actions: ToolExecutedAction[]; modelUsed: string }> {
+}): Promise<string> {
   const messages: GroqMessage[] = [
     { role: "system", content: systemPrompt },
     { role: "user", content: userPrompt },
   ];
-  const actions: ToolExecutedAction[] = [];
-
   let currentOrder = getModelOrder();
-  let modelUsed = currentOrder[0].id;
+  let objected = false;
 
   for (let round = 0; round < maxToolRounds; round++) {
+    if (signal?.aborted) throw new AssistantCancelledError();
+    onRound?.(round);
+
     const groqTools = toGroqTools(getTools());
     const approxTokens = Math.ceil(
       (JSON.stringify(messages).length + JSON.stringify(groqTools ?? []).length) / 3.5
@@ -319,23 +346,11 @@ export async function runAssistantTurn({
       console.warn(`[assistant] request ≈${approxTokens} tokens — close to the 8K TPM limit`);
     }
 
-    // The last round has to end in words, so the user never gets a canned reply
+    // The last round has to end in words
     const toolChoice: ToolChoice = round === maxToolRounds - 1 ? "none" : "auto";
-
-    let response: Awaited<ReturnType<typeof callGroqWithFallback>>;
-    try {
-      response = await callGroqWithFallback(currentOrder, messages, groqTools, toolChoice);
-    } catch (err) {
-      // Changes already made must still reach the client, or its data goes stale silently
-      if (err instanceof AssistantBusyError && actions.length > 0) {
-        return { reply: BUSY_AFTER_ACTIONS_REPLY, actions, modelUsed };
-      }
-      throw err;
-    }
-    const { data, modelUsed: usedThisRound } = response;
-    modelUsed = usedThisRound;
+    const { data, modelUsed } = await callGroqWithFallback(currentOrder, messages, groqTools, toolChoice, { signal });
     // Stick with the winning model for the remaining rounds, others stay as fallbacks
-    currentOrder = startingWith(usedThisRound);
+    currentOrder = startingWith(modelUsed);
 
     console.log(
       `[assistant] ${modelUsed} round=${round} tokens=${data.usage?.total_tokens ?? "?"}`
@@ -343,21 +358,23 @@ export async function runAssistantTurn({
 
     const msg = data.choices?.[0]?.message;
     const toolCalls: ToolCall[] = msg?.tool_calls ?? [];
-
     if (toolCalls.length === 0) {
-      const reply =
-        cleanReply(msg?.content ?? "") ||
-        "Sorry, I couldn't put together a reply just now. Could you try again?";
-      return { reply, actions, modelUsed };
+      const text = cleanReply(msg?.content ?? "");
+      const problem = objected ? null : objection?.(text);
+      if (!problem || round === maxToolRounds - 1) return text;
+      objected = true;
+      messages.push({ role: "assistant", content: text }, { role: "user", content: problem });
+      continue;
     }
 
     // Echo the assistant message with ALL its tool_calls, then answer each one
     messages.push({ role: "assistant", content: msg.content ?? null, tool_calls: toolCalls });
 
     for (const call of toolCalls) {
+      if (signal?.aborted) throw new AssistantCancelledError();
       let args: any = {};
       try {
-        args = JSON.parse(call.function.arguments || "{}");
+        args = JSON.parse(call.function.arguments || "{}") ?? {};
       } catch {
         /* malformed args → run with {} and let the tool report its own error */
       }
@@ -369,11 +386,12 @@ export async function runAssistantTurn({
         console.error(`[assistant] tool ${call.function.name} failed:`, err);
         result = { error: "Tool execution failed." };
       }
-
-      actions.push({ name: call.function.name, args, result });
       messages.push({ role: "tool", tool_call_id: call.id, content: serializeToolResult(result) });
     }
+
+    const reply = finishedReply?.();
+    if (reply) return reply;
   }
 
-  return { reply: BUSY_AFTER_ACTIONS_REPLY, actions, modelUsed };
+  return "";
 }

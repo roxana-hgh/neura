@@ -24,6 +24,7 @@ const focus = {
   timer: {
     endsAt: "Ends at {{time}}",
     focused: "{{duration}} focused",
+    workingOn: "Working on",
     pickLength: "Pick a length and start",
     reset: "Reset",
     pause: "Pause",
@@ -34,6 +35,12 @@ const focus = {
     minutesLess: "{{count}} minutes less",
     minutesMore: "{{count}} minutes more",
     lengthLabel: "Session length in minutes",
+  },
+  weekly: {
+    title: "Focus & habits",
+    minutesThisWeek: "{{count}} min focused this week",
+    focusMinutes: "Focus (min)",
+    habitPercent: "Habits %",
   },
   overview: {
     today: "Today",

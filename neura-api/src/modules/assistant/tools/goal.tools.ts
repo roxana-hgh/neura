@@ -157,7 +157,7 @@ export const GOAL_TOOLS = [
       {
         name: "delete_goal",
         description:
-          "Permanently delete a goal and its sub-goals; tasks and notes stay. Only after the user confirmed it in this chat.",
+          "Permanently delete a goal and its sub-goals; tasks and notes stay. Shown to the user for approval first.",
         parameters: {
           type: "object",
           properties: {

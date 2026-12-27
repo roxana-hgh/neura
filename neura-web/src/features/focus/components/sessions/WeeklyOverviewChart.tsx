@@ -16,8 +16,8 @@ const dateKey = (d: Date) => format(d, "yyyy-MM-dd");
 function WeeklyOverviewChart({ className }: { className?: string }) {
   const { t } = useTranslation();
   const chartConfig = {
-    focusMinutes: { label: t("dashboard.weekly.focusMinutes"), color: "var(--chart-3)" },
-    habitPercent: { label: t("dashboard.weekly.habitPercent"), color: "var(--chart-2)" },
+    focusMinutes: { label: t("focus.weekly.focusMinutes"), color: "var(--chart-3)" },
+    habitPercent: { label: t("focus.weekly.habitPercent"), color: "var(--chart-2)" },
   } satisfies ChartConfig;
   const today = startOfDay(new Date());
   const { data: habitsData, isPending: habitsPending } = useHabits(
@@ -73,8 +73,8 @@ function WeeklyOverviewChart({ className }: { className?: string }) {
   return (
     <SectionCard
       icon={<Activity className="size-4 text-muted-foreground" />}
-      title={t("dashboard.weekly.title")}
-      description={t("dashboard.weekly.minutesThisWeek", { count: totalFocus })}
+      title={t("focus.weekly.title")}
+      description={t("focus.weekly.minutesThisWeek", { count: totalFocus })}
       className={cn("h-full", className)}
       contentClassName="flex flex-col"
     >

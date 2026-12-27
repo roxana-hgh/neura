@@ -145,7 +145,7 @@ src/
 │   │   └── utils/                 # colorMapper (NOTE_COLORS), textPreview (stripHtml, getNotePreview, formatNoteDate)
 │   ├── habits/
 │   │   ├── components/            # CreateHabitModal, EditHabitModal, HabitListModal, HabitViewTabs,
-│   │   │                          # WeekGrid, MonthCalendar, YearHeatmap, DaySquare, HabitHeatmapCard
+│   │   │                          # WeekGrid, MonthCalendar, YearHeatmap, DaySquare
 │   │   ├── hooks/                 # useHabits (+ create/update/delete, optimistic toggle entry)
 │   │   ├── lib/                   # habitDate (unitToDays, habitDueDate)
 │   │   ├── pages/                 # HabitsPage
@@ -161,17 +161,24 @@ src/
 │   │   ├── stores/                # focusTimerStore (running timer state)
 │   │   ├── types/                 # focusSession.ts
 │   │   └── utils/                 # time (formatting helpers)
-│   ├── assistant/
-│   │   ├── components/            # ChatMessage (+ AssistantAvatar, capture cards in the thread), MarkdownMessage, ActionBadge,
-│   │   │   │                      # MentionPicker, QuickActions, TypingIndicator
+│   ├── assistant/                 # "Ask Neura", see "AI assistant"
+│   │   ├── components/            # NeuraSignal (the mark, one state at a time), WorkspaceHeader, WelcomePanel (empty state),
+│   │   │   │                      # ChatMessage (UserMessage, NeuraMessage, NeuraRow, Problem), ActivityTimeline, Composer,
+│   │   │   │                      # ShortcutsMenu, ContextPanel (sources), HistorySheet, ItemLink (task in place, rest by link),
+│   │   │   │                      # ActionBadge (+ Undo), MarkdownMessage, MentionPicker
+│   │   │   ├── preview/           # ActionPreview (approve / edit / reject a proposal), OperationRow, OperationEditor
 │   │   │   └── capture/           # CaptureReview (editable list + Save / Cancel / Ask instead), CaptureItemCard (kind, title, fields)
-│   │   ├── hooks/                 # useAssistant (chat, modes incl. client-only "capture", @mentions, updateMessage),
-│   │   │                          # useCapture (requestParse, useParseCapture, useCommitCapture), useDailyPlan (dashboard card)
-│   │   ├── lib/                   # mentionItems (MentionItem, MENTION_STYLES, filterMentionItems),
-│   │   │                          # toolActions (TOOL_ACTIONS: badge verb, queries to refresh, link per tool),
-│   │   │                          # captureKinds (KIND_STYLES, KIND_FIELDS, looksLikeQuestion, switchKind, toCommitItem)
-│   │   ├── types/                 # capture.ts: CaptureKind, CaptureItem
-│   │   └── pages/                 # AssistantPage (uses tasks + habits hooks for @mentions)
+│   │   ├── hooks/                 # useAssistant (send, stop, retry; runs outlive the page), useConversations (list, open, delete,
+│   │   │                          # excluded context, capture state), useProposals (approve / reject / edit / undo),
+│   │   │                          # useCapture (parse, commit, in chat), useMentionItems, useAskNeura (ask from anywhere:
+│   │   │                          # new conversation + navigate), useDailyBriefing (dashboard summary, one automatic try an hour)
+│   │   ├── lib/                   # agentState (pure: allowed transitions, reduceRun, agentStateOf), signal (state → mark),
+│   │   │                          # runStream (NDJSON reader), activitySteps (step wording), operationFields (labels, from → to,
+│   │   │                          # EDITABLE), itemKinds (icon, label, path), modes, mentionItems, captureKinds,
+│   │   │                          # toolActions (TOOL_ACTIONS: badge verb, queries to refresh, link per tool)
+│   │   ├── stores/                # assistantStore (open conversation, unsent draft, panel, the running request; sessionStorage)
+│   │   ├── types/                 # agent.ts (mirrors the API's assistant.types.ts), capture.ts
+│   │   └── pages/                 # AssistantPage
 │   ├── goals/
 │   │   ├── components/            # GoalCard (+ GoalStatusBadge), GoalProgressBar, GoalFormDialog (create/edit goal or
 │   │   │                          # sub-goal; quick form + "More options"), GoalProgressPanel (+ UpdateProgressPopover),
@@ -243,21 +250,16 @@ src/
 │   │   ├── schemas/               # profile.schema
 │   │   └── types/                 # user.ts: User
 │   └── dashboard/
-│       ├── components/            # DashboardHero ("today's focus": greeting, progress ring, NowNext, DayRuler,
-│       │                          # HabitCheckIn, IntentionsCard; both use ChipRow: one line of chips, rest behind an "N more" chip), TodayStats (4 tiles), AIBriefing (daily_plan on a button,
-│       │                          # kept for the day in sessionStorage), TodayTimeline
-│       │                          # (today by the clock: events, timed tasks, reminders, "now" line), PriorityTasks,
-│       │                          # UpcomingCard (next 6 days), LifeReminders (reminders + life-tagged tasks), ActiveLists
-│       │                          # (shopping + task lists), IntentionsCard ("These days"), GoalsCard, WeeklyOverviewChart
-│       ├── hooks/                 # useDashboardAgenda (tasks + events today..+6 + reminders → derived sections, ticking
-│       │                          # `now`), useIntentions
-│       ├── utils/                 # agenda (pure: buildTimeline, priorityTasks, upcomingDays, lifeItems, todaySummary;
-│       │                          # isLifeTask = tag like Bills / Meal / Call / Home / قبض), styles (FOCUS_RING, PRESSABLE,
-│       │                          # TYPE roles: label / title / meta / figure, CHIP_ROW)
+│       ├── components/            # TodayHeader, DailyBriefing, PriorityTasks, TodayTimeline, HabitsToday (week grid), Upcoming,
+│       │                          # GoalsOverview, QuickAccess (both in QuietSection), IntentionsCard ("These days", ChipRow),
+│       │                          # LoadError, RowSkeleton
+│       ├── hooks/                 # useDashboardAgenda (tasks + events + reminders for 30 days → derived sections, ticking `now`),
+│       │                          # useIntentions
+│       ├── stores/                # dashboardStore (briefing open, open sections, insights dismissed for a week; persisted)
+│       ├── utils/                 # agenda (pure: timeline, priorities, upcoming), briefing (pure: nextStep, insights,
+│       │                          # factSummary, dayFingerprint), styles (FOCUS_RING, PRESSABLE, TYPE, CHIP_ROW)
 │       ├── types/                 # intention.ts
-│       └── pages/                 # DashboardPage, one 12-col grid: focus hero (8) | AI briefing (4) → TodayStats → timeline (7)
-│                                  # | priority (5) → upcoming | life reminders → lists → goals, habits, weekly chart (4 each);
-│                                  # one shared TaskDetail / event dialog. Hierarchy by weight / colour, not bigger sizes
+│       └── pages/                 # DashboardPage (see "Dashboard")
 ├── components/
 │   ├── ui/                        # shadcn/ui primitives: stock, except the restyled button / field / dialog files (see "UI")
 │   └── shared/
@@ -297,7 +299,7 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
 | `/note/:id` | `NoteEditorPage` (`/note/new` for a new note) |
 | `/notes/add`, `/note/:id/edit` | Legacy URLs, redirect / render `NoteEditorPage` |
 | `/habits` | `HabitsPage` |
-| `/focus` | `FocusTimerPage` |
+| `/focus` | `FocusTimerPage` (`?task=<id>` names the session after that task) |
 | `/goals` | `GoalsPage` |
 | `/goal/:id` | `GoalDetailPage` (also used for a sub-goal) |
 | `/reminders` | `RemindersPage` |
@@ -325,7 +327,9 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
 - Features should not import from each other. Allowed exceptions:
   - `dashboard` imports from all features
   - `layouts/SidebarNav` imports from `tasks`; `layouts/CaptureBar` uses `assistant` (capture hooks, `CaptureReview`, `useAssistant`); `layouts/MobileDock` uses `tasks` and `brainstorms` hooks
-  - `assistant/pages/AssistantPage` uses the `tasks`, `habits`, `goals`, `notes`, `reminders` and `brainstorms` list hooks for @mentions
+  - `assistant/hooks/useMentionItems` uses the `tasks`, `habits`, `goals`, `notes`, `reminders` and `brainstorms` list hooks for "/" mentions; `AssistantPage` opens tasks in place (`TaskDetail`, `useTask`); `HistorySheet` uses `events/lib/eventTime`
+  - `layouts/UserProfileMenu` and `settings/SessionSection` use `forgetDailyBriefing` (assistant) on sign-out
+  - `focus` uses `tasks` (the task it was started from) and `habits` (`WeeklyOverviewChart`)
   - `goals` uses `reminders` (`ReminderList`, `ReminderFormDialog`, `formatWhen`)
   - `events` uses `reminders/lib/reminderTime` (repeat labels, `describeRepeat`, `combineDateTime`, `userTimeZone`); `tasks` calendar (`CalendarPage`, month / week / day views, `CalendarDaySheet`) uses `events` (chips, cards, `EventFormDialog`, `EventDetailsDialog`, `useCalendarEvents`)
   - `tasks/TaskDetail` and `notes/NoteEditor` use `reminders/ReminderFormDialog` ("Remind me")
@@ -360,7 +364,7 @@ Everything under `/` is wrapped in `ProtectedRoute` + `AppLayout`:
 - **Modal footers** are a row under a hairline (`border-t border-border/70`, no tint): `ModalActions` / `ModalFooter` in `ResponsiveModal`, or `DialogFooter` in a plain `Dialog` (it bleeds to the dialog's edges, so put it last in `DialogContent`). Order: optional `leading` / `sm:me-auto` action on the left, then **Cancel (`outline`) → primary** on the right; on phones the buttons fill the width at h-9.
 - Add new primitives with the shadcn CLI. `components.json` aliases: `@/components`, `@/components/ui`, `@/lib`, `@/lib/utils`, `@/hooks`.
 - Light/dark theming is done with CSS variables in `index.css`.
-- **Colour roles:** `primary` (natural warm charcoal; off-white in dark) is the one accent and only for actions (main button, ticks, progress, active item, focus); `text-primary` reads the darker `--primary-ink`. The `--pastel-*` tokens (`bg-pastel-mint text-pastel-mint-foreground`, …) are identity only: tags, habit / list colours. Section icons (sidebar, `PageHeader`'s `FeatureMark`, picked by route) come from `lib/features.ts` (`FEATURES`) and are one neutral colour, as is the `EmptyState` tile; no per-section tints.
+- **Colour roles:** `primary` (natural warm charcoal; off-white in dark) is the one accent and only for actions (main button, ticks, progress, active item, focus); `text-primary` reads the darker `--primary-ink`. The `--pastel-*` tokens (`bg-pastel-mint text-pastel-mint-foreground`, …) are identity only: tags, habit / list colours. Section icons (sidebar, `PageHeader`'s `FeatureMark`, picked by route) come from `lib/features.ts` (`FEATURES`) and are one neutral colour, as is the `EmptyState` tile; no per-section tints. `--signal` (violet) is Neura's own colour: its mark and "used in this answer", nothing else. `--success` / `--warning` / `--info` are for a status that means it.
 
 **API field naming**
 - The frontend sends snake_case fields for tasks (`due_date`, `list_id`). The API maps them to Prisma camelCase (`dueDate`, `listId`).
@@ -470,7 +474,7 @@ Two layers; the second is optional per device.
 - Flow: text → `POST /capture/parse` (**one** small AI call, no tools, JSON mode, `gpt-oss-20b` first) → editable cards (`CaptureReview`): change the kind (task / event / reminder / shopping / idea / note), title, date, time, place, products, list → **Save** → `POST /capture/commit`, which runs the assistant's create tools with **no AI call**. One failing item stays with its error; the rest are saved.
 - Kinds: appointment → event; things to buy → shopping (picks an existing list); "remind me" → reminder; ideas → brainstorm; info to keep → note; anything else → task. Read / watch later, meals and bills are tasks tagged "Read later" / "Meal" / "Bills" (tag created on first use).
 - Questions skip the parse call when `looksLikeQuestion` matches (client regex); otherwise the model can answer `{ ask: true }`. Both go to the chat (`/assistant`). "Ask instead" on the cards does the same.
-- In the chat, a capture is an assistant message with `capture: { status, items, saved }` (persisted with the conversation); later turns see it as a one-line summary of what was saved.
+- In the chat (`POST /assistant/capture`), a capture is an assistant message with `capture: { status, items, saved }`, stored with the conversation; later turns see it as a one-line summary of what was saved.
 - The chat assistant also files bare notes-to-self directly (prompt rule), without the review step.
 
 ### Brainstorms (`/brainstorms`)
@@ -638,11 +642,18 @@ neura-api/
         │   ├── reminders.routes.ts / reminders.controller.ts / reminders.service.ts
         │   └── reminders.utils.ts  # nextOccurrence (recurrence, @date-fns/tz), zonedTime
         └── assistant/
-            ├── assistant.routes.ts / assistant.controller.ts  # 503 + Retry-After when every model is busy
-            ├── assistant.service.ts   # Builds the user prompt, runs the tool loop, filters mutating actions
-            ├── assistant.prompts.ts   # SYSTEM_PROMPT, QUICK_INSTRUCTIONS (per quick-action mode), MUTATING_TOOLS
-            ├── assistant.context.ts   # Task / habit / profile / workspace snapshots embedded in the prompt
-            ├── assistant.toolbox.ts   # Tool areas, which ones a request gets (selectAreas), load_tools, dispatch
+            ├── assistant.routes.ts / assistant.controller.ts  # NDJSON stream, conversations, proposals, capture
+            ├── assistant.service.ts       # runTurn (one turn: prompt, tool loop, events, storing), cancelRun, captureInChat
+            ├── assistant.operations.ts    # OPERATIONS (every data-changing tool), needsApproval, draft / edit / apply / undo one change
+            ├── assistant.proposals.ts     # Stored proposals: approve (atomic claim), reject, edit, undo
+            ├── assistant.briefing.ts      # briefDay: facts of the day → the dashboard summary, checked before it's sent
+            ├── assistant.drafts.ts        # The approval gate of a turn: propose_changes, revise_draft, holding risky direct calls
+            ├── assistant.conversations.ts # Stored conversations and messages, search, excluded context
+            ├── assistant.sources.ts       # Which records an answer is based on
+            ├── assistant.types.ts         # Shapes stored as JSON and streamed; mirrored in the web app's types/agent.ts
+            ├── assistant.prompts.ts       # SYSTEM_PROMPT, QUICK_INSTRUCTIONS (per quick-action mode), isPlanning
+            ├── assistant.context.ts       # Task / habit / profile / workspace snapshots embedded in the prompt
+            ├── assistant.toolbox.ts       # Tool areas, which ones a request gets (selectAreas), load_tools, dispatch
             └── tools/
                 ├── tool.utils.ts      # ToolContext (userId, todayKey, timeZone), argument validation, clip
                 ├── task.tools.ts      # Core: list/create/update/delete_task. task_details: get_task, add_subtasks,
@@ -714,9 +725,10 @@ neura-api/
 - Tool schemas use Gemini-style `functionDeclarations` groups. `toGroqTools` in `lib/groq.ts` converts them to OpenAI/Groq format.
 - To add a tool:
   1. Add the schema and a `case` in `execute*Tool`.
-  2. If the tool changes data, add its name to `MUTATING_TOOLS` in `assistant.prompts.ts`.
+  2. If the tool changes data, add it to `OPERATIONS` in `assistant.operations.ts` (kind, action, id argument), and to `needsApproval` when it is destructive. A tool missing there runs unnoticed: no approval, no badge.
   3. If it changes data, add it to `TOOL_ACTIONS` in `neura-web/.../assistant/lib/toolActions.ts`, and return `{ created | updated | deleted: { id, title, meta? } }` so `ActionBadge` can show it.
-  4. A new file needs its group registered in `assistant.toolbox.ts`.
+  4. If drafts of it should be editable, add its fields to `EDITABLE` on both sides (`assistant.operations.ts`, web `lib/operationFields.ts`).
+  5. A new file needs its group registered in `assistant.toolbox.ts`.
 - Each model has an 8K tokens-per-minute limit, and every schema counts on every round. Only the core group is always sent; the rest are areas, added by keyword / mode / @mention (`selectAreas`) or by the model through `load_tools`. Keep descriptions short and add new tools to an area, not to core.
 - Tools call the module's service rather than duplicating its logic. Throw `HttpError` for expected failures: the toolbox returns the message to the model so it can correct itself. Goal and reminder tools reuse the controllers' `parseBody`, so their fields are snake_case.
 - Notes hold inline images as data URLs, so tools only exchange plain text (`htmlToText` / `textToHtml`), and a full rewrite is refused for a note with images.
@@ -757,7 +769,7 @@ neura-api/
 | `/shopping` | `GET /lists` (with `itemCount`, `checkedCount`, `total`, `remainingTotal`, `preview`), `POST /lists` (`{ name, color? }`, max 50), `PATCH /lists/reorder` (`{ ids }`), `GET /lists/:id` (with `items`), `PATCH /lists/:id`, `DELETE /lists/:id`, `POST /lists/:id/items` (one item or `{ items: [...] }`: `name`, `quantity`, `unit`, `category`, `price`, `note`), `PATCH /lists/:id/items/reorder`, `DELETE /lists/:id/items/checked`, `POST /lists/:id/uncheck-all`, `PATCH /items/:id` (partial + `checked`), `DELETE /items/:id`, `GET /suggestions` |
 | `/search` | `GET /?q=&types=tasks,goals,…&limit=` (q 1–100 chars, limit per type default 6, max 20). Returns `{ tasks, goals, notes, reminders, habits, brainstorms, lists, shopping }` with a `snippet` around the match |
 | `/capture` | `POST /parse` (`{ text, clientDate?, language? }` → `{ ask, items }`; shares the assistant's rate limits, 503 busy like it), `POST /commit` (`{ items (max 10), clientDate?, timeZone?, language? }` → `{ actions }` in the assistant's tool-action shape) |
-| `/assistant` | `POST /` with `{ mode, question, history, references?, clientDate?, timeZone?, language? }` (`language`: `en` \| `fa`, the UI language); mode `daily_plan` powers the dashboard card |
+| `/assistant` | `POST /` (`{ mode: "daily_plan", nextTaskId?, clientDate, timeZone, language }` → `{ summary }`, the dashboard briefing), `POST /stream` (`{ runId, messageId, conversationId?, mode, question, references?, clientDate, timeZone, language }` → NDJSON events), `POST /runs/:id/cancel`, `POST /capture`, `GET /conversations?q=`, `GET` / `DELETE /conversations/:id`, `PUT /conversations/:id/excluded` (`{ ids }`), `PUT /messages/:id/capture`, `POST /messages/:id/actions/:index/undo`, `POST /proposals/:id/approve` and `/reject` (`{ ids? }`), `PATCH /proposals/:id/operations/:opId` (`{ args }`), `POST /proposals/:id/operations/:opId/undo` |
 
 `GET /health` (no `/api` prefix) returns `{ status: "ok" }`.
 
@@ -799,21 +811,29 @@ neura-api/
 - `ShoppingList`: name, color, position, userId. Has many items (cascade).
 - `ShoppingItem`: name, quantity / unit, category, price (estimated, whole line), note, checked / checkedAt, position, listId, userId.
 
+- `Conversation`: title, excludedIds (records it may not use), userId. Has many `ConversationMessage` (role, content, `data` JSON: activities, sources, actions, proposalId, how it ended) and `AssistantProposal` (title, summary, status, `operations` JSON).
 - `Intention`: title, userId. "These days" focuses on the dashboard (not tasks); also sent to the assistant in the profile block.
 
 All IDs are `cuid()` strings. Child rows are cascade-deleted with their user.
 
-### AI assistant flow
+### AI assistant
 
-1. The frontend `useAssistant` posts a request to `POST /api/assistant`. The body is `{ mode, question?, history?, references?, clientDate?, timeZone? }`, where `references` are the @mentioned items.
-2. `assistant.service` builds the request text.
-   - `mode` picks a canned instruction from `QUICK_INSTRUCTIONS`. If the mode is unknown, the free-text `question` is used instead.
-   - The user prompt includes:
-     - today's date
-     - profile info
-     - task, habit and workspace (goals, reminders, inbox, notes, focus) snapshots from `assistant.context.ts`
-     - sanitized references
-     - the last 6 chat turns
-3. `lib/groq.ts` runs the tool-calling loop with `SYSTEM_PROMPT`. It rotates through a model pool when a model is rate-limited. When every model is busy it throws `AssistantBusyError`, and the controller answers `503` with a `Retry-After` header.
-4. Tool calls run through `assistant.toolbox.ts` into `tools/*.tools.ts`, always scoped to the user. The tool list is re-read every round (up to 6; the last one must answer in text), so `load_tools` takes effect on the next round. Only data-changing actions (`MUTATING_TOOLS`) are returned to the client, which shows them as `ActionBadge`s that link to the item. The user's `assistantInstructions` are appended to the system prompt; they can't lift the confirmation rules. Mode `daily_plan` sends no tools.
-5. The assistant replies in the user's language. Both Persian and English are supported. Mode `daily_plan` powers the dashboard card.
+"Neura is the navigator of the workspace, not a chatbot in it." Three rules hold everything together: nothing shown is simulated, a draft never looks saved, and the approval rules are code, not prompt text.
+
+1. `useAssistant` posts to `/assistant/stream` and reads events: `start`, `phase`, `activity` (one real step, `active` → `done` / `failed`), `done` (message + proposal), `title`, `error`. `lib/agentState.ts` turns them into exactly one `AgentState`; every label, the mark and the timeline follow from it.
+2. The server owns the conversation. A message is stored under the client's `messageId`, so sending it again returns the stored answer or replaces a failed one. A closed connection doesn't stop the run; only Stop (`/runs/:id/cancel`) does. After a reload the web polls until the answer is there.
+3. `assistant.service` builds the prompt (date, profile, task / habit / workspace snapshots, references, open draft, recent turns; excluded records removed) and `lib/groq.ts` runs the tool loop (up to 6 rounds, rotating through the model pool; `AssistantBusyError` when all are busy).
+4. **What needs approval** (`assistant.drafts.ts`, `needsApproval`): deletes, bulk updates, closing a goal, rewriting a note, any change in a planning request, and reorganising more than one record in a turn. Everything else that was clearly asked for runs at once and gets a badge with Undo where that is safe.
+5. **Proposals** are stored operations (real tool calls with checked arguments). Approve claims the proposal atomically, runs the chosen operations one by one, and refuses a record that was changed or deleted since. Failed ones can be edited or retried; finished ones never run twice. The request after a rejection is proposed again, never applied directly. A follow-up request revises the open draft in place.
+6. Changes the server refused while drafting are stored as `refused` and always shown, whatever the model's reply claims. A plan can't mark tasks as done unless the user said they are, and one that skips all of the day's open tasks is sent back to the model once.
+7. How an answer ended (`error`, `cancelled`, `interrupted`, empty reply with a proposal) is data; the web words it, so it follows the language.
+8. The user's `assistantInstructions` are appended to the system prompt; they can't lift the approval rules. The assistant replies in the user's language (Persian and English). Mode `daily_plan` has no tools and isn't stored.
+9. A planning reply that talks of a draft when none exists (`claimsDraft`) is sent back to the model once, and dropped if it says so again.
+
+### Dashboard ("Today")
+
+- Order: header (date + the day's numbers as links) → Daily briefing → one 12-column grid: Priority tasks | Timeline, Habits this week | Upcoming & reminders, Goals (+ "These days") | Quick access. Cards of a row share their height; keep it one grid, not two independent columns. Single column below `lg`, Goals and Quick access folded on phones.
+- Each record has one home, and overdue is counted only in Priority tasks.
+- **Rules decide, the AI only words it.** Next step and insights are pure functions (`utils/briefing.ts`) over live data; `assistant.briefing.ts` writes a short summary from facts and rejects numbers that aren't in them. Without AI the card shows the plain facts.
+- **AI calls:** `useDailyBriefing` tries by itself at most once an hour per account, day and language (localStorage, failed tries count, not while collapsed), otherwise only from the refresh button. Never add a refetch on load or focus. `forgetDailyBriefing` clears it on sign-out.
+- Everything "with Neura" goes through `useAskNeura`; changes come back as a proposal to approve (modes `review_overdue`, `find_time`).

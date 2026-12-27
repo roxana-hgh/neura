@@ -80,15 +80,6 @@ const habits: typeof en = {
     thisWeek: "این هفته",
     streak: "زنجیره {{count}} روزه",
   },
-  card: {
-    title: "عادت‌های این هفته",
-    vsLastWeek: "نسبت به هفته قبل",
-    empty: "هنوز عادتی نداری",
-    emptyHint: "با یک چیز کوچک شروع کن. بردهای کوچک روزانه جمع می‌شوند.",
-    create: "ساخت عادت",
-    more_one: "+{{count}} عادت دیگر",
-    more_other: "+{{count}} عادت دیگر",
-  },
   header: {
     week: "هفته",
     month: "ماه",

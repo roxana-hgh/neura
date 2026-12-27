@@ -8,17 +8,22 @@ import { defaultSessionName, formatDuration } from "@/features/focus/utils/time"
 import { toast } from "@/lib/toast";
 import { useTranslation } from "react-i18next";
 
-interface Props { pendingSession: CompletedFocusSession | null; onClose: () => void; }
-
-// Keyed by session, so the form starts fresh for every finished session
-function SessionSaveDialog({ pendingSession, onClose }: Props) {
-  if (!pendingSession) return null;
-  return <SessionSaveForm key={pendingSession.startTime.getTime()} pendingSession={pendingSession} onClose={onClose} />;
+interface Props {
+  pendingSession: CompletedFocusSession | null;
+  /** The task it was for */
+  defaultName?: string;
+  onClose: () => void;
 }
 
-function SessionSaveForm({ pendingSession, onClose }: { pendingSession: CompletedFocusSession; onClose: () => void }) {
+// Keyed by session, so the form starts fresh for every finished session
+function SessionSaveDialog({ pendingSession, defaultName, onClose }: Props) {
+  if (!pendingSession) return null;
+  return <SessionSaveForm key={pendingSession.startTime.getTime()} pendingSession={pendingSession} defaultName={defaultName} onClose={onClose} />;
+}
+
+function SessionSaveForm({ pendingSession, defaultName, onClose }: Props & { pendingSession: CompletedFocusSession }) {
   const { t } = useTranslation();
-  const [name, setName] = useState(() => defaultSessionName(pendingSession.startTime));
+  const [name, setName] = useState(() => defaultName ?? defaultSessionName(pendingSession.startTime));
   const [description, setDescription] = useState("");
   const [tag, setTag] = useState<FocusSessionTag | undefined>();
   const { mutate: createSession, isPending } = useCreateFocusSession();
