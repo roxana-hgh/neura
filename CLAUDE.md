@@ -97,7 +97,7 @@ src/
 │   ├── bottomChrome.ts            # hidesDock / showsCaptureBar(pathname), DOCK_SPACE_CLASS (`--dock-space`), CAPTURE_SPACE_CLASS
 │   ├── CaptureBar.tsx             # Prompt bar at the bottom of every page (not the note editor or /assistant): quick capture
 │   │                              # with AI review cards, questions go to the assistant (see "Quick capture")
-│   ├── NeuraLogo.tsx              # Brain mark tile, shared by SidebarNav and Header
+│   ├── NeuraLogo.tsx              # Titanium N tile (same mark as the favicon), shared by SidebarNav, Header, sign-in and 404
 │   ├── SidebarNav.tsx             # Main navigation menu (also lists task lists, "add list")
 │   └── UserProfileMenu.tsx        # Avatar dropdown, sign out
 ├── features/

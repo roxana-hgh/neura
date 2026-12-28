@@ -1,13 +1,34 @@
+import { useId } from "react";
 import { cn } from "@/lib/utils";
 
-/** The brain mark on a primary tile (sidebar header, mobile header). */
+/** The titanium N on its dark tile, the same mark as the favicon (sidebar, mobile header, sign-in, 404). */
 function NeuraLogo({ className }: { className?: string }) {
+  // the gradients need ids of their own: the mark can be on the page more than once
+  const id = useId();
   return (
-    <span className={cn("logo flex size-7 shrink-0 items-center justify-center rounded bg-primary p-1.5 text-primary-foreground", className)}>
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" className="size-full" aria-hidden="true">
+    <span className={cn("logo flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#111210] p-1 ring-1 ring-white/10 ring-inset", className)}>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="130 129 252 254" className="size-full" aria-hidden="true">
+        <defs>
+          <linearGradient id={`${id}l`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#393a37" />
+            <stop offset="0.7" stopColor="#c9cbc8" />
+          </linearGradient>
+          <linearGradient id={`${id}r`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0.25" stopColor="#c9cbc8" />
+            <stop offset="1" stopColor="#393a37" />
+          </linearGradient>
+          <linearGradient id={`${id}b`} x1="0.1" y1="0" x2="0.9" y2="1">
+            <stop offset="0" stopColor="#b8bab9" />
+            <stop offset="0.3" stopColor="#e4e5e2" />
+            <stop offset="0.62" stopColor="#b8bab9" />
+            <stop offset="1" stopColor="#888c8b" />
+          </linearGradient>
+        </defs>
+        <rect x="137" y="200" width="69" height="177" rx="34.5" fill={`url(#${id}l)`} />
+        <rect x="306" y="135" width="69" height="177" rx="34.5" fill={`url(#${id}r)`} />
         <path
-          fill="currentColor"
-          d="M184 0c30.9 0 56 25.1 56 56v400c0 30.9-25.1 56-56 56c-28.9 0-52.7-21.9-55.7-50.1c-5.2 1.4-10.7 2.1-16.3 2.1c-35.3 0-64-28.7-64-64c0-7.4 1.3-14.6 3.6-21.2C21.4 367.4 0 338.2 0 304c0-31.9 18.7-59.5 45.8-72.3C37.1 220.8 32 207 32 192c0-30.7 21.6-56.3 50.4-62.6C80.8 123.9 80 118 80 112c0-29.9 20.6-55.1 48.3-62.1c3-28 26.8-49.9 55.7-49.9m144 0c28.9 0 52.6 21.9 55.7 49.9C411.5 56.9 432 82 432 112c0 6-.8 11.9-2.4 17.4c28.8 6.2 50.4 31.9 50.4 62.6c0 15-5.1 28.8-13.8 39.7c27.1 12.8 45.8 40.4 45.8 72.3c0 34.2-21.4 63.4-51.6 74.8c2.3 6.6 3.6 13.8 3.6 21.2c0 35.3-28.7 64-64 64c-5.6 0-11.1-.7-16.3-2.1c-3 28.2-26.8 50.1-55.7 50.1c-30.9 0-56-25.1-56-56V56c0-30.9 25.1-56 56-56"
+          fill={`url(#${id}b)`}
+          d="M137 250V205C137 162 163 135 195 135C222 135 238 150 250 170L308 268C318 285 328 297 343 297C360 297 375 283 375 262V307C375 350 349 377 317 377C290 377 274 362 262 342L204 244C194 227 184 215 169 215C152 215 137 229 137 250Z"
         />
       </svg>
     </span>

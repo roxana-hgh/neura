@@ -3,17 +3,26 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Neura | Your second brain, organized</title>
-    <meta name="description" content="Tasks, notes, habits, goals, reminders and a focus timer in one calm workspace, with an AI assistant that speaks Persian and English." />
-    <meta name="theme-color" content="#0a0a09" />
-    <meta property="og:title" content="Neura | Your second brain, organized" />
-    <meta property="og:description" content="Tasks, notes, habits, goals and reminders in one calm workspace, with an AI assistant that gets things done." />
+    <title>Neura | Your personal AI navigator</title>
+    <meta name="description" content="One intelligent space to understand your priorities, organize your world and move forward with clarity. Neura connects your tasks, calendar, goals, habits and notes, and asks before it changes anything important." />
+    <meta name="theme-color" content="#111210" />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/screens/en/dashboard-1280.webp" />
+    <meta property="og:site_name" content="Neura" />
+    <meta property="og:title" content="Your world, understood. Your next move, clearer." />
+    <meta property="og:description" content="Your personal AI navigator, connecting the pieces of your world and helping you turn complexity into progress." />
+    <!-- __SITE_URL__ is filled in by scripts/prerender.mjs -->
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:image" content="__SITE_URL__/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Loose titanium threads gathering into a folded letter N, beside the line Your world, understood. Your next move, clearer." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icons/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(min-width: 40rem)" imagesrcset="/render/hero-a-1440.webp 1440w, /render/hero-a-2560.webp 2560w" imagesizes="max(100vw, 178svh)" />
+    <link rel="preload" as="image" type="image/webp" fetchpriority="high" media="not all and (min-width: 40rem)" imagesrcset="/render/hero-m-a-800.webp 800w, /render/hero-m-a-1200.webp 1200w" imagesizes="100vw" />
     <script>
       document.documentElement.classList.add("js");
       try {

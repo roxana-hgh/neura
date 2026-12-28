@@ -1,14 +1,8 @@
 import { useEffect } from "react";
-import Lenis from "lenis";
 
-/**
- * Smooth scrolling (Lenis) and the page's one reveal. Both stay off under reduced motion;
- * the reveal is gated by the `js` class, so nothing is hidden when scripts don't run.
- */
+/** The page's one reveal. Gated by the `js` class, so nothing is hidden when scripts don't run. */
 export function useMotionSetup() {
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => {
         if (e.isIntersecting) {
@@ -16,16 +10,9 @@ export function useMotionSetup() {
           io.unobserve(e.target);
         }
       }),
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
     );
-    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-
-    if (reduce) return () => io.disconnect();
-
-    const lenis = new Lenis({ duration: 1.1, anchors: { offset: -72 }, autoRaf: true });
-    return () => {
-      io.disconnect();
-      lenis.destroy();
-    };
+    document.querySelectorAll(".reveal, .threads").forEach((el) => io.observe(el));
+    return () => io.disconnect();
   }, []);
 }

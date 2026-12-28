@@ -14,5 +14,5 @@ const tree = (
 );
 
 // The production build is prerendered (scripts/prerender.mjs); the dev server starts empty.
-if (root.hasChildNodes()) hydrateRoot(root, tree);
+if (root.firstElementChild) hydrateRoot(root, tree);
 else createRoot(root).render(tree);

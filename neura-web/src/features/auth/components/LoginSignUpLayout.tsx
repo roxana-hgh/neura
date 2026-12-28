@@ -2,19 +2,7 @@ import type { ReactNode } from "react";
 import { CheckCircle2, Flame, Languages, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "@/hooks/useLanguage";
-
-const BRAIN_PATH =
-  "M184 0c30.9 0 56 25.1 56 56v400c0 30.9-25.1 56-56 56c-28.9 0-52.7-21.9-55.7-50.1c-5.2 1.4-10.7 2.1-16.3 2.1c-35.3 0-64-28.7-64-64c0-7.4 1.3-14.6 3.6-21.2C21.4 367.4 0 338.2 0 304c0-31.9 18.7-59.5 45.8-72.3C37.1 220.8 32 207 32 192c0-30.7 21.6-56.3 50.4-62.6C80.8 123.9 80 118 80 112c0-29.9 20.6-55.1 48.3-62.1c3-28 26.8-49.9 55.7-49.9m144 0c28.9 0 52.6 21.9 55.7 49.9C411.5 56.9 432 82 432 112c0 6-.8 11.9-2.4 17.4c28.8 6.2 50.4 31.9 50.4 62.6c0 15-5.1 28.8-13.8 39.7c27.1 12.8 45.8 40.4 45.8 72.3c0 34.2-21.4 63.4-51.6 74.8c2.3 6.6 3.6 13.8 3.6 21.2c0 35.3-28.7 64-64 64c-5.6 0-11.1-.7-16.3-2.1c-3 28.2-26.8 50.1-55.7 50.1c-30.9 0-56-25.1-56-56V56c0-30.9 25.1-56 56-56";
-
-function LogoMark({ className }: { className?: string }) {
-  return (
-    <span className={`flex size-8 items-center justify-center rounded-lg ${className ?? ""}`}>
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 512 512">
-        <path fill="currentColor" d={BRAIN_PATH} />
-      </svg>
-    </span>
-  );
-}
+import NeuraLogo from "@/layouts/NeuraLogo";
 
 const TASKS = [
   { title: "auth.brand.sampleTask1", done: true },
@@ -68,7 +56,7 @@ function LoginSignUpLayout({ title, subtitle, footer, children }: Props) {
         />
 
         <div className="relative flex items-center gap-2.5">
-          <LogoMark className="bg-white text-neutral-900" />
+          <NeuraLogo className="size-8 p-1.5" />
           <span className="text-sm font-semibold tracking-[0.2em]">NEURA</span>
         </div>
 
@@ -130,7 +118,7 @@ function LoginSignUpLayout({ title, subtitle, footer, children }: Props) {
 
         <div className="relative mx-auto flex w-full max-w-88 flex-1 flex-col justify-center py-6">
           <div className="mb-6 flex items-center gap-2.5 lg:hidden">
-            <LogoMark className="bg-white text-neutral-900" />
+            <NeuraLogo className="size-8 p-1.5" />
             <span className="text-sm font-semibold tracking-[0.2em]">NEURA</span>
           </div>
 

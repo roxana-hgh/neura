@@ -72,7 +72,7 @@ export default function NotFoundPage() {
             <span className="absolute inset-3 animate-[spin_9s_linear_infinite_reverse] rounded-full border border-foreground/10 sm:inset-4">
               <span className="absolute -bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-foreground/30" />
             </span>
-            <NeuraLogo className="size-11 rounded-2xl p-2.5 shadow-lg ring-4 ring-background sm:size-14 sm:p-3" />
+            <NeuraLogo className="size-11 rounded-2xl p-2 shadow-lg ring-4 ring-background sm:size-14 sm:p-3" />
           </span>
           <span className="bg-linear-to-b from-foreground to-foreground/15 bg-clip-text text-8xl font-bold leading-none tracking-tighter text-transparent sm:text-[9rem]">
             4
